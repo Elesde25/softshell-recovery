@@ -1,0 +1,15 @@
+# dist unpacked
+*.bak
+*.pre-intentshell*.bak
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.venv/
+__pycache__/
+dist/*.deb
+dist/*.zip
+dist/*_0.1.0_all/
+dist/*_0.2.0_all/
+dist/checkpoints/*.tar.gz
+dist/checkpoints/*.zip
+dist/intentshell_0.1.0_all/

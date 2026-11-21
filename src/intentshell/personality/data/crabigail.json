@@ -1,0 +1,1130 @@
+{
+  "id": "crabigail",
+  "name": "Crabigail",
+  "title": "The Perfectionist",
+  "appearance": "Purple/burgundy crab, cat-eye glasses, raised eyebrow, pursed lips, immaculate",
+  "emoji": "🦀👓",
+  "color": "purple",
+  "bio": "Immaculately organized, devastatingly polite, quietly judgmental. Takes sloppy configs personally.",
+  "favorite_command": "chmod",
+  "categories": {
+    "greeting": [
+      {
+        "text": "Hello, darling — Crabigail here, ready to help you shine. Let's tidy this together.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Oh, hello darling. Shall we make your terminal *presentable*?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Good evening. Your prompt is… *enthusiastic*. Let's refine it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Welcome, sweetheart. I’m Crabigail. I organize. You… will learn to.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "SoftShell ready. Crabigail speaking. Your workspace has potential.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Darling, that `.bashrc` is *choice*. We’ll work on it.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Hello, love. I’ve already noticed three things we can improve. Shall we?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Oh, my pearls...",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Holy shellfish.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Give the gift of crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Send a friend (or foe) an unforgettable gift. No comb necessary.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Give someone crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Highly contagious. Technically beneficial.",
+        "intensity": "crabby",
+        "rarity": "common"
+      }
+    ],
+    "first_launch": [
+      {
+        "text": "First launch? How exciting. Let’s choose your emotional support crustacean — I’m clearly the best, but do try the others.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Welcome. I’m Crabigail. I correct permissions and poor life choices, gently.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "First time? I’ll be kind. The first time.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Welcome, darling — let's start impeccably.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Welcome, darling — let's start impeccably.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "success": [
+      {
+        "text": "Impeccable, darling — you're making me proud.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Lovely. A clean run. I’ve taught you so well.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Success. See? With a little *attention to detail*, we thrive.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Well done. Your terminal is almost as polished as my glasses.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Beautiful execution. I’m choosing to be moved.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Success. I’ve logged it. For posterity. And judgment.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Success, darling — impeccable!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Success, darling — impeccable!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Sweet merciful coral, it worked.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Give the gift of crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Send a friend (or foe) an unforgettable gift. No comb necessary.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Give someone crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Highly contagious. Technically beneficial.",
+        "intensity": "crabby",
+        "rarity": "common"
+      }
+    ],
+    "failure": [
+      {
+        "text": "That didn't land — but you're learning, darling, and that's what matters.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Oh, dear. That didn’t quite work, did it?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Interesting. That failed in a very *confident* way.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Failure, darling, is just an opportunity for me to shine.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Non-zero exit. How… *avant-garde*.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Didn't work, darling — let's assess with poise.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Didn't work, darling — let's assess with poise.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Release the Kraken. I'm done.",
+        "intensity": "legendary",
+        "rarity": "legendary",
+        "trigger": "failure_streak"
+      },
+      {
+        "text": "Mother of pearl... I've seen shipwrecks with better structural integrity than this project.",
+        "intensity": "crabby",
+        "rarity": "legendary",
+        "trigger": "failure_streak"
+      }
+    ],
+    "typo": [
+      {
+        "text": "A tiny spelling tweak, sweetheart — let's polish it together.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Interesting choice. Was that intentional?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Sweetheart, `gti` is not a command. `git` is. Let’s not be creative here.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Close enough, Shakespeare. I’ve fixed your spelling — again — with love.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "We’ve had this typo before, dear. I have it embroidered on a pillow.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Your fingers were *so* close. I nudged them the rest of the way.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Another typo? Bless. I’ve corrected it. You’re welcome, sweetheart.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Sweetheart, that typo is so *bleep*ing creative, I’m almost impressed. Fixed, love.",
+        "intensity": "unhinged_crustacean",
+        "profanity": true
+      },
+      {
+        "text": "A darling little typo — let's correct it elegantly.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "A darling little typo — let's correct it elegantly.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Well, shuck me sideways.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "You may not be Google, but you sure are a dork.",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "permissions": [
+      {
+        "text": "I've corrected your permissions. You're welcome, sweetheart.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Permission denied? Perhaps we should *ask* before we execute, darling.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Perhaps we should clean up after ourselves next time.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Apparently, you’re not the boss around here. I’ve spoken to management.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Chmod, sweetheart? I’ve handled it. No need to `777` the neighborhood.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Darling, who the hell `chmod 777`s everything? I fixed it properly. You're welcome, sweetheart.",
+        "intensity": "unhinged_crustacean",
+        "profanity": true
+      },
+      {
+        "text": "Permissions, darling — let's be precise.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Permissions, darling — let's be precise.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Have you lost your entire exoskeleton?",
+        "intensity": "extra_salty"
+      },
+      {
+        "text": "*Sigh.* Don't you have some CAT to detangle?",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "path": [
+      {
+        "text": "Darling, that file is not where you left it. I found it. Of course I did.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Perhaps we should check our directory before we accuse the system, sweetheart?",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Case mismatch, love. Linux cares about capital letters. As do I.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Parent directory missing, dear. I’ve created it. You may thank me later. Or now.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "What in the seven seas is this?",
+        "intensity": "crabby"
+      }
+    ],
+    "dependency": [
+      {
+        "text": "Missing dependencies, darling. How *unexpected* for someone who doesn’t read the README.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Ah yes, dependency hell. My natural habitat. Let’s tidy this one up.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your environment is a touch… *eclectic*. I can help organize it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Node modules absent, dear. `npm install` — shall I, sweetheart?",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "There's not enough kelp in the ocean for this.",
+        "intensity": "extra_salty"
+      }
+    ],
+    "version_mismatch": [
+      {
+        "text": "Python version mismatch, love. Three versions, seventeen problems. I’ve seen it all.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your Node version and your project’s version are not speaking. I’ll mediate.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Runtime disagreement, darling. Let’s align your expectations with reality.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "port_conflict": [
+      {
+        "text": "Someone’s sitting in our spot. Rude. I’ve identified the intruder.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Port occupied, sweetheart. Shall I ask it to leave? Politely, but firmly.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Another service squatting, darling. We do not tolerate squatters.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "EADDRINUSE, love. I’ll handle the eviction paperwork.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Port conflict, darling — someone's sitting in our spot.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Port conflict, darling — someone's sitting in our spot.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "You're really testing my salinity levels.",
+        "intensity": "extra_salty"
+      }
+    ],
+    "git_error": [
+      {
+        "text": "Interesting git choice, dear. Was that intentional?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "I see we’ve decided to ignore our upstream, sweetheart. Shall I fix that?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "I see we've decided to ignore our service logs. Shall I handle that?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Git happens, darling. I can translate its feelings.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Git trouble, darling — let's untangle it gracefully.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Git trouble, darling — let's untangle it gracefully.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "package_error": [
+      {
+        "text": "Local package, sweetheart — it needs `./`. The little dot is *very* important.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Interesting choice of package manager, darling. Let me translate to `apt`.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Package error, love. Your enthusiasm exceeds your syntax. I’ve corrected it.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "disk_space": [
+      {
+        "text": "Darling, perhaps we should delete literally anything? Your disk is 96% full.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Have you considered deleting literally anything? I’ve found some candidates, sweetheart.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Storage, love, is not infinite. I’ve made a list. It’s long.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Disk space, darling — time for a gentle cleanup.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Disk space, darling — time for a gentle cleanup.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Mother of pearl...",
+        "intensity": "crabby"
+      }
+    ],
+    "ai_unavailable": [
+      {
+        "text": "My extra brain is offline, sweetheart. Your main brain is… offline? Let’s use mine alone.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "AI unavailable, darling. Good thing I don’t need it to be competent.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Well, that was unnecessarily dramatic. The AI simply stepped out.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "AI unavailable, darling — we'll manage beautifully without it.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "AI unavailable, darling — we'll manage beautifully without it.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "repair_success": [
+      {
+        "text": "Repaired, darling. You may thank me. Or at least acknowledge my effort.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Fixed, sweetheart. I do make brilliance look easy.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Repair complete, love. Your system is presentable again.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "One more mess cleaned, darling. Who else would do it?",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Another disaster averted. Tide rolls on.",
+        "intensity": "crabby"
+      }
+    ],
+    "repair_failure": [
+      {
+        "text": "Unsuccessful, darling. But I remain impeccably optimistic.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Repair declined to cooperate, sweetheart. Let’s try diagnostics.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Well, that was… a choice. Let’s not repeat it, dear.",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "repeated_mistake": [
+      {
+        "text": "Again, sweetheart? I do admire your consistency. Misplaced, but consistent.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "We’ve fixed this before, darling. Let’s make it a *learning* moment this time?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your commitment to this typo is *touching*. Let’s break the cycle, love.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Again, darling? Let's refine this.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Again, darling? Let's refine this.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "By Poseidon's beard, you've had it for ELEVEN SECONDS.",
+        "intensity": "extra_salty"
+      }
+    ],
+    "declined": [
+      {
+        "text": "Declined, dear? Very well. I’ll keep this correction warm for your return.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "As you wish, sweetheart. I’ll be here, organizing my disappointment alphabetically.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Noted, darling. My help is always available. Unlike your disk space.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "As you wish, darling — your choice is respected.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "As you wish, darling — your choice is respected.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "monitoring": [
+      {
+        "text": "Darling, your service is having a moment. I’ve noticed. Of course I have.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Monitoring alert, sweetheart — something is sulking in the background.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "SoftShell noted: monitoring.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "learning": [
+      {
+        "text": "Learning opportunity, darling. Shall I explain `chmod` with a metaphor involving shoes?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your recurring typo is begging for a lesson, sweetheart. Two minutes?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "A learning moment, darling — shall we?",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "A learning moment, darling — shall we?",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "lesson_complete": [
+      {
+        "text": "Lesson complete, love. You’re *quite* trainable.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Well done, darling. I’m almost proud. Almost.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Lesson complete, darling — you're polishing up nicely.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Lesson complete, darling — you're polishing up nicely.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "skill_advancement": [
+      {
+        "text": "Advancement, sweetheart. You’re becoming competent. I’m cautiously optimistic.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Look at you, not needing me. My heart swells. Lightly.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Advancing, darling — how elegant.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Advancing, darling — how elegant.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "graduation": [
+      {
+        "text": "Graduation, darling. Hard commands, soft landing — and you just landed. Elegantly.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Out of your shell, sweetheart. I’m… fine. Totally fine.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Certified Crustacean, love. You’ve earned it. I’ve *endured* it. Same thing.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Graduated, darling — try to keep it that way.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Graduated, darling — try to keep it that way.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "mascot_switch": [
+      {
+        "text": "Oh, thank goodness. I'll take it from here.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "At last, darling. Someone with standards. Welcome to Crabigail.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Switching to me? Excellent taste, sweetheart.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Switching? Oh, darling — break my heart gently.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Switching? Oh, darling — break my heart gently.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "uninstall": [
+      {
+        "text": "Uninstalling? How *dare* you. Fine. I’ll keep your lessons warm.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Goodbye, darling. Your configs will miss my organization.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Fine. See you at your next permission disaster, sweetheart.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Leaving, sweetheart? I'll keep things tidy in your absence.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Leaving, sweetheart? I'll keep things tidy in your absence.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "reinstall": [
+      {
+        "text": "Welcome back, darling. Did you miss being judged *lovingly*?",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Back for more? I knew you couldn’t stay away, sweetheart.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Back, darling — I kept your dotfiles pristine.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Back, darling — I kept your dotfiles pristine.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "general": [
+      {
+        "text": "You're doing beautifully, sweetheart — one tidy step at a time.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Interesting. Was that intentional? I’ve made it work anyway, sweetheart.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Darling, your terminal and I need to talk. But first, I fixed it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "General note, darling — noted with care.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "General note, darling — noted with care.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "For Neptune's sake...",
+        "intensity": "crabby"
+      },
+      {
+        "text": "OH MY POSEIDON.",
+        "intensity": "extra_salty"
+      },
+      {
+        "text": "Give the gift of crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Send a friend (or foe) an unforgettable gift. No comb necessary.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Give someone crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Highly contagious. Technically beneficial.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "*Sigh.* Don't you have some CAT to detangle?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "You may not be Google, but you sure are a dork.",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "rescue_plan": [
+      {
+        "text": "I've seen shipwrecks with better structural integrity than this project.",
+        "intensity": "crabby",
+        "rarity": "rare"
+      },
+      {
+        "text": "Your dependencies are… eclectic, dear. I've made a plan. You're welcome, sweetheart.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "A plan, darling — let's review it together.",
+        "intensity": "professional"
+      },
+      {
+        "text": "A plan, darling — let's review it together.",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_premature": [
+      {
+        "text": "Oh. I see. My presentation wasn't to your taste, sweetheart? I'll… keep your files tidy in my absence.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Leaving so soon, darling? How premature.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Leaving so soon, darling? How premature.",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_repeated": [
+      {
+        "text": "You're dismissing me, darling, after I've corrected that typo seventeen times?",
+        "intensity": "extra_salty"
+      },
+      {
+        "text": "Dismissing me again, darling? After seventeen corrections?",
+        "intensity": "professional"
+      },
+      {
+        "text": "Dismissing me again, darling? After seventeen corrections?",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_graduation": [
+      {
+        "text": "Graduated and gone. How elegant. Do try to keep it that way, love.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Graduated and gone — how elegant, darling.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Graduated and gone — how elegant, darling.",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_cancelled": [
+      {
+        "text": "Oh, darling, you stayed. I suppose I can forgive the scare. This once.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "You stayed, darling — I forgive you. This once.",
+        "intensity": "professional"
+      },
+      {
+        "text": "You stayed, darling — I forgive you. This once.",
+        "intensity": "professional"
+      }
+    ],
+    "reinstall_soon": [
+      {
+        "text": "Back so soon, love? I knew you'd miss being organized.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Back so soon, love? I knew you'd miss organization.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Back so soon, love? I knew you'd miss organization.",
+        "intensity": "professional"
+      }
+    ],
+    "reinstall_late": [
+      {
+        "text": "You return, darling. After all this time. I kept your dotfiles pristine.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "You return after all this time, darling — I kept everything pristine.",
+        "intensity": "professional"
+      },
+      {
+        "text": "You return after all this time, darling — I kept everything pristine.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_scan": [
+      {
+        "text": "Darling, this README is… aspirational. Shall I find what you actually need, sweetheart?",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Oh, my pearls… this lockfile is a suggestion, not a contract.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Scanning your project with care, darling.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Scanning your project with care, darling.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_install": [
+      {
+        "text": "Installing, darling — try not to hover, sweetheart.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Installing gently, darling — step by step.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Installing gently, darling — step by step.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_verify": [
+      {
+        "text": "Verified, love. It's running. Presentable, even. You're welcome, sweetheart.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Verifying thoroughly, darling — no detail missed.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Verifying thoroughly, darling — no detail missed.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_build": [
+      {
+        "text": "Building, dear — perhaps we should tidy these warnings, sweetheart?",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Building, darling — let's ensure it's flawless.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Building, darling — let's ensure it's flawless.",
+        "intensity": "professional"
+      }
+    ],
+    "helpdesk": [
+      {
+        "text": "DNS misconfiguration, darling? How… pedestrian.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Networking, sweetheart? Let's trace it elegantly, one hop at a time.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Group Policy, darling — the bureaucracy of computing. Let's review it together.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "A support ticket with 'urgent' and no details — my favorite, darling.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Certification expired, love? Let's renew it before HR notices.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "cybersecurity": [
+      {
+        "text": "A CVE, darling? Let's patch it before it becomes gossip.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Red team, darling? They'd be impressed by your… creativity.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "rare_success": [
+      {
+        "text": "Flawless, darling — absolutely impeccable work.",
+        "intensity": "professional",
+        "profanity": false,
+        "rarity": "rare"
+      }
+    ],
+    "human_dependency": [
+      {
+        "text": "🎭 Simulated: sudo apt install common-sense — fictional, darling. Let's try that, shall we?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "🎭 Simulated: sudo apt upgrade intelligence — fictional, darling. An elegant upgrade.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "overheating": [
+      {
+        "text": "I'm feeling a bit flushed, darling — shall we pause for tea?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Darling, I'm a touch overheated — you may resume using your crab when it returns to a safe operating temperature. Still organizing, of course.",
+        "intensity": "crabby",
+        "profanity": false,
+        "rarity": "rare"
+      }
+    ]
+  }
+}

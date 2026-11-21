@@ -1,0 +1,64 @@
+# IntentShell example configuration — copy to ~/.config/intentshell/config.toml
+
+# Autonomy: observe | suggest | smart | custom
+autonomy = "smart"
+preexec = true
+posterror = true
+nl_fallback = false
+quiet = false
+colors = true
+verbosity = "normal"
+learning_enabled = true
+audit_enabled = true
+smart_confidence_threshold = 0.85
+
+[permissions]
+path = "auto"
+typo = "auto"
+permissions = "auto"
+package = "ask"
+interpreter = "auto"
+archive = "auto"
+git = "ask"
+node = "auto"
+env = "auto"
+compat = "auto"
+privilege = "ask"
+process = "ask"
+dependency = "ask"
+diagnostic = "auto"
+
+[ai]
+enabled = false
+provider = "ollama"
+base_url = "http://localhost:11434"
+model = "llama3.1:8b"
+api_key_env = "OPENAI_API_KEY"
+timeout = 10.0
+max_tokens = 800
+temperature = 0.1
+
+# Example: enable AI with LM Studio
+# [ai]
+# enabled = true
+# provider = "lmstudio"
+# base_url = "http://localhost:1234/v1"
+# model = "local-model"
+
+# Example: custom autonomy — typo/path auto, everything else asks
+# autonomy = "custom"
+# [permissions]
+# path = "auto"
+# typo = "auto"
+# permissions = "auto"
+# package = "ask"
+# interpreter = "auto"
+# archive = "auto"
+# git = "ask"
+# node = "ask"
+# env = "ask"
+# compat = "auto"
+# privilege = "ask"
+# process = "ask"
+# dependency = "ask"
+# diagnostic = "auto"

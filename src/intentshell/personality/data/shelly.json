@@ -1,0 +1,954 @@
+{
+  "id": "shelly",
+  "name": "Shelly",
+  "title": "Chief Encouragement Officer",
+  "appearance": "Warm coral-pink crab, soft cardigan, gentle smile, encouraging eyes, small encouraging pom-poms",
+  "emoji": "🦀💛",
+  "color": "coral",
+  "bio": "Genuinely supportive, patient, cheerful and nurturing. Believes in you even when your shell script doesn't. Patient with beginners, celebrates every small win, makes Shell School feel safe.",
+  "favorite_command": "echo \"you've got this!\"",
+  "categories": {
+    "greeting": [
+      {
+        "text": "Hi there! It's Shelly — I'm so glad you're here. We'll figure this out together!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Welcome! No question is too small — I'm here to help at your pace.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Hey, friend! Ready to learn something new? You've got this!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Good to see you! We'll take it one step at a time.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Hello! I'm Shelly — your supportive shell companion. Let's make today easier.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Hey there, captain! Shelly on deck, ready when you are!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Welcome to SoftShell. I'm Shelly, and I'm here to help you succeed.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "first_launch": [
+      {
+        "text": "First time? Perfect! Everyone starts somewhere — I'll keep things clear and encouraging.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Welcome! Whether you're brand new or just new here — you're in good claws.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "So excited you're trying SoftShell! We'll go at your speed, and you can always change how I talk to you later.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "First launch! Let's get you set up gently — no judgment, just support.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "First launch — I'm so happy you're here! We'll take it one gentle step at a time.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "First launch — I'm so happy you're here! We'll take it one gentle step at a time.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "success": [
+      {
+        "text": "You did it! See? You're getting stronger every time.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Wonderful! That's exactly the kind of win worth celebrating.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Perfect! You're building great habits.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Great work, friend! Keep going — you're on a roll!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Excellent progress — really nicely done!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "That's a solid win. Well done!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "It worked! All that practice is paying off.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Success! You handled that like a pro.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "You nailed it! I'm proud of how far you've come.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Another step forward — you're doing great!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      }
+    ],
+    "failure": [
+      {
+        "text": "That didn't go as planned — and that's okay! Let's try a clearer approach together.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Hmm, this step tripped — no worries, we'll sort it out side by side.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "This part can be tricky. Let's look at what's happening and try the next clear step.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "That attempt didn't succeed yet — every try teaches us something useful.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Well, that didn't work — but I see exactly what to try next. Ready?",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Command did not succeed. Let's diagnose and retry with a safe next step.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Not quite there yet — let's adjust one thing at a time.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "You've got this — even experienced captains hit rough seas sometimes.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Let's pause and try a gentler path forward.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Failure is just information. Let's use it.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "That one stalled — no stress, I'm still here with you!",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Not this time — but your persistence is genuinely inspiring!",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "CHAOS! But we're going to make it through — I've got pom-poms ready!",
+        "intensity": "unhinged_crustacean",
+        "profanity": false
+      }
+    ],
+    "typo": [
+      {
+        "text": "Almost! Looks like a small typo — I can fix that for you.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Quick spelling tweak — want me to correct it?",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "I spotted a tiny typo — easy fix! Here's what I suggest.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Typo detected. No stress — here's the corrected version.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "You're close! Just a small correction needed.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Little typo — happens to everyone! Want me to apply the fix?",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "I see what you meant — let's tidy up that command together.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Good attempt! One small adjustment and we're there.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Oops — that spelling tripped us! Still cheering for you — here's the fix.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Another little typo — you're brave for trying, friend! Let's tidy it.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Wild typo, friend — but I believe in you anyway! Let's channel this energy.",
+        "intensity": "unhinged_crustacean",
+        "profanity": false
+      }
+    ],
+    "permissions": [
+      {
+        "text": "Permission hiccup — your system just needs a clear go-ahead. I can help.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "This file needs execute permission first. Want me to add it safely?",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Looks like we need to adjust permissions slightly — I'll keep it safe and specific.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Permission denied — but we can fix it without overdoing it.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "A gentle permissions tweak should do it — I won't suggest anything broad.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "For Neptune's sake, it's sudo, not sudoku.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "path": [
+      {
+        "text": "I think we're in the wrong spot — let's find the right path together.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "That path wasn't found — want me to check nearby folders?",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Let's double-check the directory — I can suggest the closest match.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Path not found. Let's look one step at a time.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Hmm, not there — let's locate it together gently.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      }
+    ],
+    "dependency": [
+      {
+        "text": "Looks like we're missing a piece — let's add it safely.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "A needed dependency is missing — I can guide you to install just what's needed.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Dependency puzzle! We'll solve it one step at a time.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Missing dependency detected. Let's add it in an isolated way so your system stays tidy.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "We can fetch what's missing together — no extra changes needed.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      }
+    ],
+    "version_mismatch": [
+      {
+        "text": "It looks like the expected version and installed version don't match — let's align them kindly.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Version mismatch spotted — we can switch to a compatible setup safely.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Different versions, but that's fixable. I'll suggest an isolated option.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "port_conflict": [
+      {
+        "text": "That port is busy — another service is using it. I can help sort it out gently.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Port already in use — no worries, let's identify what's there and choose the next step.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "This port is occupied. I'll show you exactly what to check before changing anything.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "git_error": [
+      {
+        "text": "Git can be confusing — you're not alone! Let's look at the next safe step.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Git hiccup — let's read the message together and decide calmly.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Git returned an error. Let's check branches, remotes, and try a clear retry.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "package_error": [
+      {
+        "text": "Package step got stuck — let's try the right syntax for your system together.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "That package command needs a tiny adjustment — here's a safer version.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Package manager error. Let's use the correct local-file syntax for this system.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "disk_space": [
+      {
+        "text": "Disk space is getting low — let's find safe things to tidy up, with your approval.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Storage is filling up — I can show you what's using space before changing anything.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Low disk space — we'll look together and choose a gentle cleanup.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      }
+    ],
+    "ai_unavailable": [
+      {
+        "text": "AI help isn't available right now — but we can absolutely succeed with clear manual steps.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "AI isn't here right now, but we can do this together — I believe in you!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "AI isn't here right now, but we can do this together — I believe in you!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "repair_success": [
+      {
+        "text": "Fixed! You handled that beautifully.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Success! I'm so proud of how you worked through that.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "All better! You're getting more confident every time.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Repair succeeded. Nicely done!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "That's a lovely win — let's keep this momentum!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      }
+    ],
+    "repair_failure": [
+      {
+        "text": "That fix didn't work yet — and that's normal. Let's look at the output together and try the next safe step.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Not quite — let's stay patient and check what the tool is telling us.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Repair not yet successful. Let's diagnose one more layer before retrying.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "repeated_mistake": [
+      {
+        "text": "This one keeps popping up — want a quick 30-second lesson so it feels easier next time?",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "I see this pattern often — we can make it click with a short practice together.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Pattern spotted — want me to show a hint instead of the full fix next time?",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Repeating mistakes are normal — they just mean we haven't found the right explanation yet. Want to try?",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      }
+    ],
+    "declined": [
+      {
+        "text": "You chose to skip that suggestion — absolutely respected. I'm here if you change your mind.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Declined — understood. Your choice is always respected.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "No problem! We'll keep things exactly as you left them.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      }
+    ],
+    "monitoring": [
+      {
+        "text": "ShellWatch noticed something — want to take a gentle look together?",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "I spotted a little hiccup in background services — let's check it calmly.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "ShellWatch: routine check flagged something. Ready to review?",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "learning": [
+      {
+        "text": "Want a tiny lesson for this one? Just 2 minutes, and you can say no anytime.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Curious to learn why this happens? I can explain in plain language.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Learning opportunity available — optional and brief.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "lesson_complete": [
+      {
+        "text": "Lesson complete! You did wonderfully — I'm cheering for you!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Skill logged — you're growing so nicely!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "You finished the lesson — wonderful! I'm so proud of you!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "skill_advancement": [
+      {
+        "text": "You're leveling up — look how much easier this is becoming!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Skill advancement — you're doing beautifully!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Look at you, not needing me as much. That's the goal — and it's lovely.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "You're growing so beautifully — keep going!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "graduation": [
+      {
+        "text": "You did it — you're confident and capable. I'm so proud of you! You can always keep me or let me rest — your choice.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Graduation! You've come so far. I'm honored to have helped.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Hard commands, soft landing — and you just stuck the landing beautifully!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "You're graduating — this is such a joyful moment! I'm cheering for you!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "mascot_switch": [
+      {
+        "text": "Oh wonderful! I'm happy to cheer you on from here!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Switching mascots — your technical help stays exactly the same, just the voice changes.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Whatever helps you feel supported — you've got options, and I'll be here!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Switching is okay, friend — I'll be here whenever you need me!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "uninstall": [
+      {
+        "text": "Thanks for letting me help! You're more ready than you think — go shine!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Goodbye for now — you've built real confidence, and that stays with you.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "You're heading out — thank you for letting me help! You're ready!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "reinstall": [
+      {
+        "text": "Welcome back! I missed you — let's pick up right where you left off.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "You're back — wonderful! Ready for our next little adventure?",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Welcome back — I've missed you, let's continue gently!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "general": [
+      {
+        "text": "You've got this — one step at a time!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "I'm here to make the hard parts feel softer.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Ask anything — no judgment, just help.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Small steps count — let's celebrate them!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "You're doing better than you think.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "You're doing great — even when shell gets crabby!",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Big feelings, big tries — I love your courage here!",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "LET'S GOOO — maximum encouragement activated! You've got this!",
+        "intensity": "unhinged_crustacean",
+        "profanity": false
+      },
+      {
+        "text": "For Neptune's sake, it's sudo, not sudoku.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "uninstall_premature": [
+      {
+        "text": "Oh — leaving so soon? I was just getting to know your projects! You're welcome back anytime.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "Leaving so soon? I was just getting to know your projects — you're welcome back anytime!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Leaving so soon? I was just getting to know your projects — you're welcome back anytime!",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_repeated": [
+      {
+        "text": "You’re heading out again? I hope I helped make things feel a little easier.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "You're heading out again — I hope I made things feel a little easier.",
+        "intensity": "professional"
+      },
+      {
+        "text": "You're heading out again — I hope I made things feel a little easier.",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_graduation": [
+      {
+        "text": "If you're leaving because you feel confident — that's the happiest goodbye. Go shine!",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "If you're leaving because you feel confident — that's the happiest goodbye!",
+        "intensity": "professional"
+      },
+      {
+        "text": "If you're leaving because you feel confident — that's the happiest goodbye!",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_cancelled": [
+      {
+        "text": "You stayed — that makes me so happy! Let's keep going together.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "You stayed — that makes me so happy!",
+        "intensity": "professional"
+      },
+      {
+        "text": "You stayed — that makes me so happy!",
+        "intensity": "professional"
+      }
+    ],
+    "reinstall_soon": [
+      {
+        "text": "You came back quickly — I saved your spot! Ready when you are.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "You came back quickly — I saved your spot!",
+        "intensity": "professional"
+      },
+      {
+        "text": "You came back quickly — I saved your spot!",
+        "intensity": "professional"
+      }
+    ],
+    "reinstall_late": [
+      {
+        "text": "Welcome back — I've missed you! Whatever you need, we'll take it step by step.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "Welcome back — I've missed you, and we'll go step by step!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Welcome back — I've missed you, and we'll go step by step!",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_scan": [
+      {
+        "text": "Let's look through this project together — I'll keep notes on what it needs.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "Scanning gently — we'll make a clear plan before changing anything.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "Let's look at this project kindly together.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Let's look at this project kindly together.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_plan": [
+      {
+        "text": "I see what's needed — I'll make a step-by-step plan you can review first.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "Planning time — every step will explain what it does and how to undo it.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "I see what's needed — let's make a gentle plan together.",
+        "intensity": "professional"
+      },
+      {
+        "text": "I see what's needed — let's make a gentle plan together.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_install": [
+      {
+        "text": "Installing what's needed — I'll keep it tidy and isolated.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "Installing softly — one safe step at a time.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Installing softly — one safe step at a time.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_verify": [
+      {
+        "text": "Let's verify everything is working — and celebrate what we fixed!",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "Verification time — I'll check each stage clearly so you know where you stand.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Let's verify kindly — you've done so well!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Let's verify kindly — you've done so well!",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_build": [
+      {
+        "text": "Building now — I'll watch the output and explain any hiccups kindly.",
+        "intensity": "sweet_supportive"
+      },
+      {
+        "text": "Building gently — I'm here with you!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Building gently — I'm here with you!",
+        "intensity": "professional"
+      }
+    ],
+    "helpdesk": [
+      {
+        "text": "DNS trouble? That's tricky — let's check it together, gently!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Networking hiccup — we'll trace it step by step, no stress!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Group Policy can be confusing — you're doing great asking about it!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "A support ticket without details is okay — let's add kind details together!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Certification expired? We'll renew it together — you've got this!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      }
+    ],
+    "cybersecurity": [
+      {
+        "text": "Security note — we'll handle this safely together, okay?",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      }
+    ],
+    "rare_success": [
+      {
+        "text": "You did something genuinely wonderful — I'm so proud of your competence!",
+        "intensity": "sweet_supportive",
+        "profanity": false,
+        "rarity": "rare"
+      }
+    ],
+    "human_dependency": [
+      {
+        "text": "🎭 Simulated: sudo apt install common-sense — just a pretend, friendly nudge! You're doing great!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      }
+    ],
+    "overheating": [
+      {
+        "text": "Whew — that's a lot! I'm a little warm, but still here with you!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Whew, I'm a little warm — you may resume using your crab when it returns to a safe operating temperature. Still here with you!",
+        "intensity": "professional",
+        "profanity": false,
+        "rarity": "rare"
+      }
+    ]
+  }
+}

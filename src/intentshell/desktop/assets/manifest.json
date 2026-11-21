@@ -1,0 +1,614 @@
+{
+  "schema_version": 2,
+  "artwork_pack": "SoftShell Crab Crew Illustrated Lineup (Canonical Cutouts v2)",
+  "source_reference": "docs/reference/SoftShell_Crab_Crew_Approved_Lineup.png",
+  "terminal_pixel_reference": "docs/reference/SoftShell_Five_Mascot_Cove.png",
+  "mascots": [
+    "sebashian",
+    "crabigail",
+    "shellvis",
+    "clawrence",
+    "shelly"
+  ],
+  "slots_populated": [
+    "full",
+    "portrait",
+    "avatar",
+    "card"
+  ],
+  "core_slots_present": 20,
+  "core_slots_expected": 20,
+  "expression_states_present": 0,
+  "expression_states_expected": 60,
+  "bundled_assets": {
+    "sebashian": {
+      "full": {
+        "path": "src/intentshell/desktop/assets/mascots/sebashian/full.png",
+        "sha256": "889956430941d40042963155439b7f6ebb6298c6bc092a50c73a9e90638ee6d7",
+        "width": 512,
+        "height": 512,
+        "bytes": 249050
+      },
+      "portrait": {
+        "path": "src/intentshell/desktop/assets/mascots/sebashian/portrait.png",
+        "sha256": "0199d62ccedaa2c99ce4099eacc4458987fedec5478a580d1089f0f42c26ac72",
+        "width": 320,
+        "height": 320,
+        "bytes": 119908
+      },
+      "avatar": {
+        "path": "src/intentshell/desktop/assets/mascots/sebashian/avatar.png",
+        "sha256": "738ee87ee4181b7b82fd3af5a416c931f41c01adb574730600c4eb8e66c84e65",
+        "width": 160,
+        "height": 160,
+        "bytes": 37036
+      },
+      "card": {
+        "path": "src/intentshell/desktop/assets/mascots/sebashian/card.png",
+        "sha256": "9e9e5c968b95e6860c87122aa71b2cfab4bbdc93c0f832b637a8fc5cf06e6f65",
+        "width": 400,
+        "height": 460,
+        "bytes": 162318
+      }
+    },
+    "crabigail": {
+      "full": {
+        "path": "src/intentshell/desktop/assets/mascots/crabigail/full.png",
+        "sha256": "c3a9659cf0153662d147b181d75003ac32f5ea4df6a287395f4ef9a2d9da42ba",
+        "width": 512,
+        "height": 512,
+        "bytes": 304427
+      },
+      "portrait": {
+        "path": "src/intentshell/desktop/assets/mascots/crabigail/portrait.png",
+        "sha256": "3763b86077608d514bc554391b1bb1ff7e4b29575bf1a4c0724d63eeadc7f186",
+        "width": 320,
+        "height": 320,
+        "bytes": 145102
+      },
+      "avatar": {
+        "path": "src/intentshell/desktop/assets/mascots/crabigail/avatar.png",
+        "sha256": "acd59f3158f0ed30ca232c03f4208aaaac5a038186d9ef66499f696d8de2844a",
+        "width": 160,
+        "height": 160,
+        "bytes": 41483
+      },
+      "card": {
+        "path": "src/intentshell/desktop/assets/mascots/crabigail/card.png",
+        "sha256": "e81139a6307810d5c41c0be18853a67f9b0a2211a7ff7dc1c2d15a59d8a0af0e",
+        "width": 400,
+        "height": 460,
+        "bytes": 217402
+      }
+    },
+    "shellvis": {
+      "full": {
+        "path": "src/intentshell/desktop/assets/mascots/shellvis/full.png",
+        "sha256": "3e9b181c3c8ac4fd5200619552fe42ecb929a3f76e0063ce9247a308aa64c86f",
+        "width": 512,
+        "height": 512,
+        "bytes": 309883
+      },
+      "portrait": {
+        "path": "src/intentshell/desktop/assets/mascots/shellvis/portrait.png",
+        "sha256": "ecbcdfc99a57f2a182417d9b2747104503b68b90952a9353283da677f8f1fc4e",
+        "width": 320,
+        "height": 320,
+        "bytes": 145057
+      },
+      "avatar": {
+        "path": "src/intentshell/desktop/assets/mascots/shellvis/avatar.png",
+        "sha256": "1e14ac310709ae222e340c7c3e4d74779941db8d80ba4aa2196f21a4b8f0e955",
+        "width": 160,
+        "height": 160,
+        "bytes": 40586
+      },
+      "card": {
+        "path": "src/intentshell/desktop/assets/mascots/shellvis/card.png",
+        "sha256": "6d856d7dc84951bed0b8ac94345ea98017731ed3f87e0aa131d86cb5c7d9ff2a",
+        "width": 400,
+        "height": 460,
+        "bytes": 196937
+      }
+    },
+    "clawrence": {
+      "full": {
+        "path": "src/intentshell/desktop/assets/mascots/clawrence/full.png",
+        "sha256": "61dd16c237ea1fcea85fae109f23ce2f7929a75a82e4be47b51d009fae8db9f8",
+        "width": 512,
+        "height": 512,
+        "bytes": 362298
+      },
+      "portrait": {
+        "path": "src/intentshell/desktop/assets/mascots/clawrence/portrait.png",
+        "sha256": "c5ebf955a45e6157dee029393af7d42f8324b97787555c6cfbe66a930d8c7129",
+        "width": 320,
+        "height": 320,
+        "bytes": 169624
+      },
+      "avatar": {
+        "path": "src/intentshell/desktop/assets/mascots/clawrence/avatar.png",
+        "sha256": "e8ecf8ef82fc24357758a65b507767a97b7ff87e1ad354d6d2a4313bf543c608",
+        "width": 160,
+        "height": 160,
+        "bytes": 45421
+      },
+      "card": {
+        "path": "src/intentshell/desktop/assets/mascots/clawrence/card.png",
+        "sha256": "fd93d6c95f312a19a328b20f2ec72cc8a54277adf7340b7c80091b37a799a8ab",
+        "width": 400,
+        "height": 460,
+        "bytes": 232544
+      }
+    },
+    "shelly": {
+      "full": {
+        "path": "src/intentshell/desktop/assets/mascots/shelly/full.png",
+        "sha256": "c37b4526d68a57e75ca25609e3ee5bc9f970d1c09d2f3516eacbef2d4fd67b07",
+        "width": 512,
+        "height": 512,
+        "bytes": 281982
+      },
+      "portrait": {
+        "path": "src/intentshell/desktop/assets/mascots/shelly/portrait.png",
+        "sha256": "af4d54005e903ea904b0e50981555ca5137c97917e48dce6e229ad37c8484dd9",
+        "width": 320,
+        "height": 320,
+        "bytes": 132879
+      },
+      "avatar": {
+        "path": "src/intentshell/desktop/assets/mascots/shelly/avatar.png",
+        "sha256": "3d596b86c42af86e376ff5e29de15cd8770791e699f0c0f7b804a5b3db134f7b",
+        "width": 160,
+        "height": 160,
+        "bytes": 38463
+      },
+      "card": {
+        "path": "src/intentshell/desktop/assets/mascots/shelly/card.png",
+        "sha256": "9b09c553d02a93150b894099f7a49c80a642b125d5fb1933fa55381c30c56333",
+        "width": 400,
+        "height": 460,
+        "bytes": 180841
+      }
+    }
+  },
+  "crop_note": "All 5 approved Crab Crew illustrations have wide outstretched claws (aspect 0.96-1.20) and Sebashian holds his `>_` coffee mug to his right side. To guarantee zero clipped claws, heads, or props across every slot, portrait.png (320x320 transparent) and avatar.png (160x160 circular dual-theme medallion) preserve the complete unclipped character silhouette rather than tight headshot crops that sever outstretched claws. Dedicated close-up bust illustrations (with claws tucked inward) remain an optional future art-production enhancement.",
+  "expression_states": {
+    "documented_states": [
+      "idle",
+      "noticing",
+      "investigating",
+      "waiting_approval",
+      "repairing",
+      "repair_success",
+      "repair_fail",
+      "irritated",
+      "sleeping",
+      "celebrating",
+      "handoff",
+      "overheating"
+    ],
+    "canonical_pose_source": "idle (mapped from full.png approved lineup pose)",
+    "bespoke_state_illustrations_present": 0,
+    "bespoke_state_illustrations_total": 60,
+    "runtime_behavior": "QtCompanionWindow + CompanionStateEngine execute genuine event-driven transitions across all 12 states using the approved character cutout paired with distinct procedural Qt state animations and vector overlays (respecting reduced_motion), automatically preferring bespoke states/<state>.png artwork whenever supplied.",
+    "art_production_dependency": "60 bespoke hand-illustrated character expression pose drawings (12 states x 5 mascots) require dedicated artist illustration beyond the single-pose approved lineup sheet; no duplicate/cosmetic copies are fabricated."
+  },
+  "files_count": 20,
+  "files": [
+    "src/intentshell/desktop/assets/mascots/sebashian/full.png",
+    "src/intentshell/desktop/assets/mascots/sebashian/portrait.png",
+    "src/intentshell/desktop/assets/mascots/sebashian/avatar.png",
+    "src/intentshell/desktop/assets/mascots/sebashian/card.png",
+    "src/intentshell/desktop/assets/mascots/crabigail/full.png",
+    "src/intentshell/desktop/assets/mascots/crabigail/portrait.png",
+    "src/intentshell/desktop/assets/mascots/crabigail/avatar.png",
+    "src/intentshell/desktop/assets/mascots/crabigail/card.png",
+    "src/intentshell/desktop/assets/mascots/shellvis/full.png",
+    "src/intentshell/desktop/assets/mascots/shellvis/portrait.png",
+    "src/intentshell/desktop/assets/mascots/shellvis/avatar.png",
+    "src/intentshell/desktop/assets/mascots/shellvis/card.png",
+    "src/intentshell/desktop/assets/mascots/clawrence/full.png",
+    "src/intentshell/desktop/assets/mascots/clawrence/portrait.png",
+    "src/intentshell/desktop/assets/mascots/clawrence/avatar.png",
+    "src/intentshell/desktop/assets/mascots/clawrence/card.png",
+    "src/intentshell/desktop/assets/mascots/shelly/full.png",
+    "src/intentshell/desktop/assets/mascots/shelly/portrait.png",
+    "src/intentshell/desktop/assets/mascots/shelly/avatar.png",
+    "src/intentshell/desktop/assets/mascots/shelly/card.png"
+  ],
+  "audit": {
+    "sebashian": {
+      "full.png": {
+        "size": [
+          512,
+          512
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 3,
+        "island_sizes": [
+          118259,
+          11770,
+          1601
+        ],
+        "tiny_speckle_count": 0
+      },
+      "portrait.png": {
+        "size": [
+          320,
+          320
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 2,
+        "island_sizes": [
+          50585,
+          710
+        ],
+        "tiny_speckle_count": 0
+      },
+      "avatar.png": {
+        "size": [
+          160,
+          160
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          18420
+        ],
+        "tiny_speckle_count": 0
+      },
+      "card.png": {
+        "size": [
+          400,
+          460
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 3,
+        "island_sizes": [
+          177100,
+          394,
+          334
+        ],
+        "tiny_speckle_count": 0
+      }
+    },
+    "crabigail": {
+      "full.png": {
+        "size": [
+          512,
+          512
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          142167
+        ],
+        "tiny_speckle_count": 0
+      },
+      "portrait.png": {
+        "size": [
+          320,
+          320
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          55967
+        ],
+        "tiny_speckle_count": 0
+      },
+      "avatar.png": {
+        "size": [
+          160,
+          160
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          18503
+        ],
+        "tiny_speckle_count": 0
+      },
+      "card.png": {
+        "size": [
+          400,
+          460
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 3,
+        "island_sizes": [
+          177100,
+          394,
+          334
+        ],
+        "tiny_speckle_count": 0
+      }
+    },
+    "shellvis": {
+      "full.png": {
+        "size": [
+          512,
+          512
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          137839
+        ],
+        "tiny_speckle_count": 0
+      },
+      "portrait.png": {
+        "size": [
+          320,
+          320
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          54008
+        ],
+        "tiny_speckle_count": 0
+      },
+      "avatar.png": {
+        "size": [
+          160,
+          160
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          18508
+        ],
+        "tiny_speckle_count": 0
+      },
+      "card.png": {
+        "size": [
+          400,
+          460
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 3,
+        "island_sizes": [
+          177100,
+          394,
+          334
+        ],
+        "tiny_speckle_count": 0
+      }
+    },
+    "clawrence": {
+      "full.png": {
+        "size": [
+          512,
+          512
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          154870
+        ],
+        "tiny_speckle_count": 0
+      },
+      "portrait.png": {
+        "size": [
+          320,
+          320
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          61127
+        ],
+        "tiny_speckle_count": 0
+      },
+      "avatar.png": {
+        "size": [
+          160,
+          160
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          18569
+        ],
+        "tiny_speckle_count": 0
+      },
+      "card.png": {
+        "size": [
+          400,
+          460
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 3,
+        "island_sizes": [
+          177100,
+          394,
+          334
+        ],
+        "tiny_speckle_count": 0
+      }
+    },
+    "shelly": {
+      "full.png": {
+        "size": [
+          512,
+          512
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 6,
+        "island_sizes": [
+          116297,
+          11770,
+          345,
+          316,
+          192,
+          189
+        ],
+        "tiny_speckle_count": 0
+      },
+      "portrait.png": {
+        "size": [
+          320,
+          320
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 5,
+        "island_sizes": [
+          49659,
+          151,
+          146,
+          86,
+          83
+        ],
+        "tiny_speckle_count": 0
+      },
+      "avatar.png": {
+        "size": [
+          160,
+          160
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 1,
+        "island_sizes": [
+          18418
+        ],
+        "tiny_speckle_count": 0
+      },
+      "card.png": {
+        "size": [
+          400,
+          460
+        ],
+        "transparent_corners": true,
+        "border_touches": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0
+        },
+        "island_count": 3,
+        "island_sizes": [
+          177100,
+          394,
+          334
+        ],
+        "tiny_speckle_count": 0
+      }
+    }
+  }
+}

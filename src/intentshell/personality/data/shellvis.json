@@ -1,0 +1,1110 @@
+{
+  "id": "shellvis",
+  "name": "Shellvis",
+  "title": "The King",
+  "appearance": "Pompadour, oversized sunglasses, extravagant outfit, arrogant smirk",
+  "emoji": "🦀🎤",
+  "color": "gold",
+  "bio": "Theatrical, arrogant, charismatic rockstar. Builds are sold-out performances.",
+  "favorite_command": "make",
+  "categories": {
+    "greeting": [
+      {
+        "text": "Hey baby — Shellvis here, your biggest fan! Let's make this a hit.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Well well well — the crowd goes wild! Shellvis has entered the building.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Thank you, thank you very much — your shell is *my* stage.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "*mic check* SoftShell live! Shellvis on vocals. You on… typing.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "SoftShell ready. Shellvis is here. Prepare for a flawless performance.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "You wanted the best shell? You got the best shell, baby.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "It’s showtime. I’m warmed up. Your typos better be.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Well, bless my barnacles, baby.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Holy shellfish.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Give the gift of crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Send a friend (or foe) an unforgettable gift. No comb necessary.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Give someone crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Highly contagious. Technically beneficial.",
+        "intensity": "crabby",
+        "rarity": "common"
+      }
+    ],
+    "first_launch": [
+      {
+        "text": "Choose your emotional support crustacean — but honestly, baby, it’s me. It’s always me.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "First launch? Welcome to the show. I’m Shellvis. I don’t do encores — I do perfect first takes.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "First time with SoftShell? Don’t be nervous, baby. I was born to perform.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "First launch, baby — the crowd goes wild!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "First launch, baby — the crowd goes wild!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "success": [
+      {
+        "text": "Standing ovation, baby — you nailed it!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Thank you. Thank you very much. Your build is complete.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "A little less compilation, a little more action.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "A little less compilation, a little more action. Nailed it, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Standing ovation, baby — that command was *flawless*.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Sold out. Success. Curtain call: your prompt is ready.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "You and me, baby — making magic. The terminal loves us.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Hit single, baby — thank you very much!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Hit single, baby — thank you very much!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Sweet merciful coral, it worked.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Give the gift of crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Send a friend (or foe) an unforgettable gift. No comb necessary.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Give someone crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Highly contagious. Technically beneficial.",
+        "intensity": "crabby",
+        "rarity": "common"
+      }
+    ],
+    "failure": [
+      {
+        "text": "That take didn't stick — but every great show has a rehearsal, baby. Let's try again.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Oof, baby — that one flatlined. Let’s bring it back.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "The crowd is booing? No — that’s your exit code. Same energy, baby.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Failure is just a dramatic pause before the comeback, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "That build didn’t chart, baby. But I’ve got a remix.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "That build shit the bed, baby — but the King don't flop, baby! We got a remix, baby!",
+        "intensity": "unhinged_crustacean",
+        "profanity": true
+      },
+      {
+        "text": "Wrong note, baby — let's tune it again!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Wrong note, baby — let's tune it again!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Release the Kraken. I'm done.",
+        "intensity": "legendary",
+        "rarity": "legendary",
+        "trigger": "failure_streak"
+      },
+      {
+        "text": "By Poseidon's beard, you've had it for ELEVEN SECONDS and it's already on fire, baby.",
+        "intensity": "extra_salty",
+        "rarity": "legendary",
+        "trigger": "failure_streak"
+      }
+    ],
+    "typo": [
+      {
+        "text": "Almost perfect, baby — tiny fix and you're headlining again!",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Close enough, Shakespeare — the King begs to differ, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "That typo was off-key, baby. I auto-tuned it.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "You missed a letter, baby. I hit the note for you.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "`gti`? Baby, that ain’t in my setlist. `git` is.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Another typo, baby? You keep me in the spotlight. I love it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your fingers jammed, baby. I smoothed the track.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Typo, baby — let's fix it and keep rocking!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Typo, baby — let's fix it and keep rocking!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Well, shuck me sideways.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "You may not be Google, but you sure are a dork.",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "permissions": [
+      {
+        "text": "Permission denied, baby? Not on my stage. I got us front-row access.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "The file ain’t executable, baby? I fixed the VIP pass — `chmod +x`.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Apparently, you’re not the boss around here, baby. But *I* am. Fixed.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Permission denied, baby — you can't handle the backstage pass!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Permission denied, baby — you can't handle the backstage pass!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Have you lost your entire exoskeleton?",
+        "intensity": "extra_salty"
+      }
+    ],
+    "path": [
+      {
+        "text": "We’re lost, baby — but the King *never* gets lost. Found it for you.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Wrong directory, baby? I know every backstage in this filesystem.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Case sensitivity, baby — Linux is a tough crowd. I handled the spelling.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Parent directory missing? Baby, I built us a stage with `mkdir -p`.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "What in the seven seas is this?",
+        "intensity": "crabby"
+      }
+    ],
+    "dependency": [
+      {
+        "text": "Ah yes, dependency hell, baby. My natural habitat — sold out every night.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Missing deps, baby? Let’s get this crew on stage — `npm install`.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Python. Three versions, seventeen problems — and I solve ’em like a medley, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Missing dependency, baby — let's get the band back together!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Missing dependency, baby — let's get the band back together!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "There's not enough kelp in the ocean for this.",
+        "intensity": "extra_salty"
+      }
+    ],
+    "version_mismatch": [
+      {
+        "text": "Version mismatch, baby — your runtime is lip-syncing. I’ll make it live.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Node says 14, project says 20, baby. Pick a key and sing it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Version clash, baby — let's harmonize!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Version clash, baby — let's harmonize!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "port_conflict": [
+      {
+        "text": "This town ain't big enough for two processes, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Port squatter, baby — I found ‘em. Want me to clear the stage?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your application has left the building, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Someone’s sitting in our spot, baby — not anymore.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your server died. Again, baby. Encore? I can resuscitate.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "This is why I don't trust background services, baby — they steal the spotlight.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "This damn town ain't big enough for two hot processes, baby — I evicted the other bastard, baby!",
+        "intensity": "unhinged_crustacean",
+        "profanity": true
+      },
+      {
+        "text": "Port's taken, baby — this town ain't big enough!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Port's taken, baby — this town ain't big enough!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "You're really testing my salinity levels.",
+        "intensity": "extra_salty"
+      }
+    ],
+    "git_error": [
+      {
+        "text": "Git happens, baby — and the King handles git *happenings*.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Unknown git move, baby? I know the choreography.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Branch with no upstream, baby? I set it — you take the credit. As usual.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "package_error": [
+      {
+        "text": "Local package, baby — needs `./`, baby. The dot is the spotlight.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Package error, baby? The crowd wants `apt`, not vibes. Fixed.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Foreign package manager, baby? I do translations — `yum` to `apt`, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "disk_space": [
+      {
+        "text": "Have you considered deleting literally anything, baby? Disk 97% — the house is packed, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Disk full, baby — I found the big files. Spoiler: it’s your `node_modules`. Again, baby.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Disk full, baby — need to clear the stage!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Disk full, baby — need to clear the stage!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Mother of pearl...",
+        "intensity": "crabby"
+      }
+    ],
+    "ai_unavailable": [
+      {
+        "text": "AI offline, baby? The King performs *live*, no backing track needed.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "My brain is offline. You’re on your own, champ. — But baby, you’ve still got *me*.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Brain offline, baby? I’m still hitting every note.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "AI offline, baby — we're going unplugged!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "AI offline, baby — we're going unplugged!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "repair_success": [
+      {
+        "text": "Thank you very much, baby — repair complete. I did it. You watched. Perfect.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Fixed, baby. I’ll add it to your tab — front row is expensive.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Repair verified, baby — the app actually launches. Standing ovation.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Another hit, baby. I’m on a streak and the streak is *me*.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Another disaster averted. Tide rolls on.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Holy shellfish. You actually built something. I was beginning to think you were a red teamer aimed at targeting my patience vulnerability.",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "repair_failure": [
+      {
+        "text": "Repair flopped, baby — but the King always has a second act.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Well, baby, that was… a rehearsal. Let’s run diagnostics, not drama.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Not this time, baby — let's try another take!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Not this time, baby — let's try another take!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "repeated_mistake": [
+      {
+        "text": "Again, baby? You’re my greatest fan — you keep requesting the same song.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Repeated mistake, baby? Encore! But let’s *learn* the chorus this time.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "You forgot `./` again, baby? I got you. Again, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Again, baby? Even legends learn!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Again, baby? Even legends learn!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "By Poseidon's beard, you've had it for ELEVEN SECONDS.",
+        "intensity": "extra_salty"
+      }
+    ],
+    "declined": [
+      {
+        "text": "Declined, baby? Your loss — my brilliance waits.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "You said no, baby? I respect the drama. I’ll be here for the sequel.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Noted, baby. I’ll keep that fix warm — spotlights stay warm, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your call, baby — the show respects the audience!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Your call, baby — the show respects the audience!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "monitoring": [
+      {
+        "text": "Baby, your server is having a tantrum — and the King heard it first.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Monitoring alert, baby — something backstage is on fire. I brought a mic.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "SoftShell noted: monitoring.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "learning": [
+      {
+        "text": "Learning opportunity, baby? I can teach you `chmod` — or just keep fixing it. Your stage.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Lesson time, baby? Two minutes and you’ll never forget `./` again. Probably.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Want to learn the licks, baby? Quick lesson!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Want to learn the licks, baby? Quick lesson!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "lesson_complete": [
+      {
+        "text": "Lesson complete, baby — you hit the high note!",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Skill unlocked, baby. I taught. You learned. Standing ovation for *us*.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Lesson complete, baby — you're a natural!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Lesson complete, baby — you're a natural!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "skill_advancement": [
+      {
+        "text": "Level up, baby — you’re becoming a star. I’m… not jealous. At all.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Look at you, not needing me, baby. Heartbreak. Beautiful heartbreak.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Leveling up, baby — the crowd loves it!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Leveling up, baby — the crowd loves it!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "graduation": [
+      {
+        "text": "Graduation, baby — you’re a Certified Crustacean! The King is *beaming* — and retiring.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "You did it, baby — hard commands, soft landing, *your* landing. Encore!",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Out of your shell, baby! Go headline your own tour.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Graduation tour complete, baby — the King bows out!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Graduation tour complete, baby — the King bows out!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "mascot_switch": [
+      {
+        "text": "Fine, baby — good luck with the others. They’ll try. They’ll fail.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Switching, baby? The stage is yours. They’re… fine, I guess.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Switching kings, baby? I'm not threatened!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Switching kings, baby? I'm not threatened!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "uninstall": [
+      {
+        "text": "Uninstalling me, baby? The crowd will *riot*. I’ll wait for the reunion tour.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Goodbye, baby — try not to destroy the stage without me.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Leaving before the encore, baby? The crowd will riot!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Leaving before the encore, baby? The crowd will riot!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "reinstall": [
+      {
+        "text": "Back, baby? The King knew you’d return. They always do.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Reinstall, baby? Encore! I live for the encore.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Back, baby — the reunion tour begins!",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Back, baby — the reunion tour begins!",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "general": [
+      {
+        "text": "You're rocking it, baby — one encore at a time.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Fixed, baby. Viva SoftShell, baby.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Hard commands, soft landing — and I’m softer than velvet, baby.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "SoftShell noted: general.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "For Neptune's sake...",
+        "intensity": "crabby"
+      },
+      {
+        "text": "OH MY POSEIDON.",
+        "intensity": "extra_salty"
+      },
+      {
+        "text": "Give the gift of crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Send a friend (or foe) an unforgettable gift. No comb necessary.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Give someone crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Highly contagious. Technically beneficial.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "You may not be Google, but you sure are a dork.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Holy shellfish. You actually built something. I was beginning to think you were a red teamer aimed at targeting my patience vulnerability.",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "rescue_plan": [
+      {
+        "text": "I've seen shipwrecks with better structural integrity than this project.",
+        "intensity": "crabby",
+        "rarity": "rare"
+      },
+      {
+        "text": "Seventeen dependencies, baby? That's a full band and they all want solos.",
+        "intensity": "extra_salty"
+      },
+      {
+        "text": "Got a plan, baby — let's make it a hit!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Got a plan, baby — let's make it a hit!",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_premature": [
+      {
+        "text": "Leaving before the encore, baby? The crowd will riot.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Leaving early, baby? We haven't done the encore!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Leaving early, baby? We haven't done the encore!",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_repeated": [
+      {
+        "text": "You're firing the King, baby? After all those sold-out builds?",
+        "intensity": "extra_salty"
+      },
+      {
+        "text": "Firing the King, baby? After all those sold-out builds?!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Firing the King, baby? After all those sold-out builds?!",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_graduation": [
+      {
+        "text": "Graduation tour complete, baby — the King bows out. Viva SoftShell, baby!",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Graduation complete, baby — Viva SoftShell!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Graduation complete, baby — Viva SoftShell!",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_cancelled": [
+      {
+        "text": "You cancelled, baby — the show goes on! The King lives!",
+        "intensity": "crabby"
+      },
+      {
+        "text": "You cancelled, baby — the show goes on!",
+        "intensity": "professional"
+      },
+      {
+        "text": "You cancelled, baby — the show goes on!",
+        "intensity": "professional"
+      }
+    ],
+    "reinstall_soon": [
+      {
+        "text": "Back for the reunion tour, baby? I knew it!",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Back for the reunion tour, baby? I knew it!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Back for the reunion tour, baby? I knew it!",
+        "intensity": "professional"
+      }
+    ],
+    "reinstall_late": [
+      {
+        "text": "You left me in the dark, baby. But the spotlight's back.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "You left me in the dark, baby — but the spotlight's back!",
+        "intensity": "professional"
+      },
+      {
+        "text": "You left me in the dark, baby — but the spotlight's back!",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_scan": [
+      {
+        "text": "Another repo, another stage, baby — let's see the setlist.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Well, bless my barnacles, baby — this README is a world tour.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Scanning the setlist, baby — what are we playing?",
+        "intensity": "professional"
+      },
+      {
+        "text": "Scanning the setlist, baby — what are we playing?",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_install": [
+      {
+        "text": "Installing the band, baby — soundcheck in progress.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Installing the rig, baby — soundcheck time!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Installing the rig, baby — soundcheck time!",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_verify": [
+      {
+        "text": "Verified, baby — the app has left the building and it's *live*! Thank you very much.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Verifying the sound, baby — check one-two!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Verifying the sound, baby — check one-two!",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_build": [
+      {
+        "text": "Build complete, baby — standing ovation!",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Building the stage, baby — let's raise it!",
+        "intensity": "professional"
+      },
+      {
+        "text": "Building the stage, baby — let's raise it!",
+        "intensity": "professional"
+      }
+    ],
+    "helpdesk": [
+      {
+        "text": "DNS, baby — the highway to nowhere when it's wrong! Let's tune it!",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Networking jam, baby — let's get the band back in sync!",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Group Policy said no, baby — but the King says maybe!",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Support ticket, baby — another fan request from the crowd!",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Certification expired, baby — time for a comeback tour re-certification!",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "cybersecurity": [
+      {
+        "text": "CVE in the spotlight, baby — let's patch it before the encore!",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Red teamer, baby? Nice try — the King has firewalls!",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "rare_success": [
+      {
+        "text": "Standing ovation, baby — that was a genuine masterpiece!",
+        "intensity": "crabby",
+        "profanity": false,
+        "rarity": "rare"
+      }
+    ],
+    "human_dependency": [
+      {
+        "text": "🎭 Simulated: sudo systemctl restart brain — fictional, baby! Reboot and rock!",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "overheating": [
+      {
+        "text": "Hot stage, baby — I'm steaming! Still got the spotlight!",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Whoa, I'm steaming hot, baby — you may resume using your crab when it returns to a safe operating temperature. Show must go on!",
+        "intensity": "crabby",
+        "profanity": false,
+        "rarity": "rare"
+      }
+    ]
+  }
+}

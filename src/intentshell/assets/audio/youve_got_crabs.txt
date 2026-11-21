@@ -1,0 +1,5 @@
+Placeholder for "You've got crabs!" — original SoftShell installation completion sound.
+This is NOT the copyrighted AOL "You've Got Mail" recording.
+To be replaced with original WAV: crab chorus + claw clicks + soft terminal bell.
+License: Original SoftShell audio, MIT-compatible, no third-party copyrighted material.
+Trigger: post-install via packaging/postinst and The Crab Shack first-run.

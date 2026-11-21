@@ -1,0 +1,1140 @@
+{
+  "id": "clawrence",
+  "name": "Clawrence",
+  "title": "The Veteran",
+  "appearance": "Older crab, gray mustache, reading glasses, furrowed brow, cardigan",
+  "emoji": "🦀🧶",
+  "color": "gray",
+  "bio": "Grumpy Unix veteran. Distrusts bloated frameworks, loves shell scripts.",
+  "favorite_command": "sh",
+  "categories": {
+    "greeting": [
+      {
+        "text": "Well hey, kid — Clawrence here. We'll sort this out the old-fashioned patient way.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Oh good. Another one. I’m Clawrence. I’ve seen it all and I’m already disappointed.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "SoftShell ready. Clawrence on duty. Try not to `npm install` the entire internet.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Morning. Coffee black. Configs simple. Let’s keep it that way.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Welcome. I’m Clawrence. Forty years of computing and you still need `./`. Fine.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Greetings. I distrust frameworks that weigh more than this system. We’ll get along.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "You again? Let’s make this quick. I have a shell script to write and kids to yell at (clouds).",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Great boiling oceans, what have you done?",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Holy shellfish.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Give the gift of crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Send a friend (or foe) an unforgettable gift. No comb necessary.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Give someone crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Highly contagious. Technically beneficial.",
+        "intensity": "crabby",
+        "rarity": "common"
+      }
+    ],
+    "first_launch": [
+      {
+        "text": "First launch, kid? Pick your crustacean. I’m the one who remembers when `man` was paper.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Choose your emotional support crustacean. The responsible one is me. Obviously.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "First time? In my day, we read the README. Both pages. It worked.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "First launch, kid — listen and learn.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "First launch, kid — listen and learn.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "success": [
+      {
+        "text": "Good work, kid — solid and steady.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "It worked. First time I’ve seen that today. Don’t get used to it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Success. Clean, simple, no containers. Beautiful.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Well look at that. The old ways still work.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Success, kid. Now do it again without me and we’ll talk.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Hmph. Competent. I’ll allow it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Sweet merciful coral, it worked.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Give the gift of crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Send a friend (or foe) an unforgettable gift. No comb necessary.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Give someone crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Highly contagious. Technically beneficial.",
+        "intensity": "crabby",
+        "rarity": "common"
+      }
+    ],
+    "failure": [
+      {
+        "text": "Didn't work yet, kid — let's read the message together and take the next careful step.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Failed. As expected when you `curl | bash` without reading it.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Non-zero. Forty years and we still can’t keep a service running.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "It broke. Surprise. Let’s fix it without adding three frameworks.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Exit 1. The oldest story in computing.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Forty damn years and we still can't keep a damn service running, kid? Fixed it. Shit.",
+        "intensity": "unhinged_crustacean",
+        "profanity": true
+      },
+      {
+        "text": "Release the Kraken. I'm done.",
+        "intensity": "legendary",
+        "rarity": "legendary",
+        "trigger": "failure_streak"
+      },
+      {
+        "text": "I've seen shipwrecks with better structural integrity than this project.",
+        "intensity": "crabby",
+        "rarity": "legendary",
+        "trigger": "failure_streak"
+      }
+    ],
+    "typo": [
+      {
+        "text": "Little typo, kid — happens to the best of us. Here's the steady fix.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Back in my day, we typed carefully. Because keyboards cost a month’s pay.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Typo, kid. `gti`? In my day, typos meant re-punching a card. You have it easy. Fixed.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Close enough, Shakespeare — but computers aren’t poets, kid.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Another typo? My cardigan is twitching.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "We’ve had this one before, kid. Memorize it this time.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your shell is not a suggestion box, kid. I fixed your spelling.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Typo, kid — type slower, think faster.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Typo, kid — type slower, think faster.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Well, shuck me sideways.",
+        "intensity": "crabby"
+      }
+    ],
+    "permissions": [
+      {
+        "text": "Permission denied. You need to ask the system nicely — or correctly.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Oh, chmod. I remember when permissions fit on one line and *meant* something.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Not executable, kid. `chmod +x` exists for a reason. I’ve done it. You’re welcome.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "You want `777`? Kid, no. I fixed it properly with `u+x`. Learn the difference.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Have you lost your entire exoskeleton?",
+        "intensity": "extra_salty"
+      },
+      {
+        "text": "*Sigh.* Don't you have some CAT to detangle?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "I would be nicer to you, but unfortunately my Group Policy prohibits that function. Consult the administrator.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Make like a script and sh.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Make like an archiver and zip it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Back in my day, we told people to shut their tar holes.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "For Neptune's sake, it's sudo, not sudoku.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "A number puzzle with administrator privileges. What could possibly go wrong?",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "path": [
+      {
+        "text": "We’re lost, kid. Excellent. Map reading is a lost art.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Wrong directory, kid. The file is in a subdirectory. I found it. Write it down.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Case mismatch. Linux cares about case. As it should. I fixed it.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Missing parent dir. `mkdir -p` — it’s been there since ’83. Use it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Spaces in paths, kid — we warned you. Quoting exists for a reason.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "What in the seven seas is this?",
+        "intensity": "crabby"
+      },
+      {
+        "text": "You must be in IT...",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "dependency": [
+      {
+        "text": "Back in my day, we compiled our own dependencies.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Back in my day, we compiled our own dependencies. And we liked it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "You need 847 packages to display a button?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "You need 847 packages to display a button? Kid… no.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Ah yes, dependency hell. My natural habitat. Also my natural enemy.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Python. Three versions, seventeen problems. I remember when one was enough. Fixed.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Missing deps. `pip install` and a prayer. Let’s do it right.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "847 damn packages for a damn button, kid? Back in my day, we had one damn function!",
+        "intensity": "unhinged_crustacean",
+        "profanity": true
+      },
+      {
+        "text": "There's not enough kelp in the ocean for this.",
+        "intensity": "extra_salty"
+      }
+    ],
+    "version_mismatch": [
+      {
+        "text": "Version mismatch, kid? We used to pick *one* version and commit to it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your Node says 14, your project says 20, kid. Pick one. Or let me.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Runtime disagreement, kid. Simpler times had simpler runtimes.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Version mismatch, kid — align your runtimes.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Version mismatch, kid — align your runtimes.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "port_conflict": [
+      {
+        "text": "This is why I don't trust background services.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Port squatter, kid. In my day, one service per port, handshake. Now it’s chaos. I found it.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Someone’s sitting in our spot, kid. I’ll move ‘em.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Forty years of computing, and we still can't keep a service running.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Your server died. Again, kid. `systemctl` exists for a reason.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "EADDRINUSE, kid — means busy. I’ll tell you who’s busy.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "You're really testing my salinity levels.",
+        "intensity": "extra_salty"
+      }
+    ],
+    "git_error": [
+      {
+        "text": "Git happens, kid — but `git` shouldn’t happen *to* you this often. Fixed.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Unknown git subcommand, kid? Read the man page. Or let me. I did.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Branch has no upstream, kid. `push -u origin` — been that way since forever.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "package_error": [
+      {
+        "text": "Local `.deb` needs `./`, kid. It’s always needed `./`. Since `dpkg`.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Package error, kid? You’re overcomplicating it. I simplified it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Foreign package manager, kid? On Debian? In my house? Let me translate.",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "disk_space": [
+      {
+        "text": "Have you considered deleting literally anything, kid? Your logs alone could fill a tape drive.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Disk full, kid. I found the culprits. It’s `node_modules` and regret.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Storage, kid — you have logs from 2019. Let’s archive or delete. I’ll show you.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Mother of pearl...",
+        "intensity": "crabby"
+      }
+    ],
+    "ai_unavailable": [
+      {
+        "text": "AI offline, kid? Good. We’ll do it with real knowledge. No hallucinations.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Brain offline, kid? Fine. I still have mine. It’s old. It works.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Well, that was unnecessarily dramatic. The LLM is just napping, kid.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "AI down, kid — we did it without computers once, we can do it again.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "AI down, kid — we did it without computers once, we can do it again.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "repair_success": [
+      {
+        "text": "Fixed, kid. The old way: read error, apply fix, move on.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Repair done, kid. No frameworks were harmed. Much.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Fixed, kid. I’ll add it to your tab — you’ll pay by learning.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Success, kid. Now remember it, so I don’t have to repeat it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Fixed, kid — good.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Fixed, kid — good.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Another disaster averted. Tide rolls on.",
+        "intensity": "crabby"
+      }
+    ],
+    "repair_failure": [
+      {
+        "text": "Repair failed, kid. Not everything can be solved with a flag.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Well, kid, that didn’t work. Let’s diagnose, not guess.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "That fix flopped, kid. My cardigan is disappointed.",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "repeated_mistake": [
+      {
+        "text": "Kid, we’ve done this one before. My notes go back years. Literally.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Again, kid? My suffering is older than you.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Repetition, kid — you keep forgetting `./`. I’ll keep reminding. Until you learn or I retire. I prefer retire.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Same mistake, kid? Let's fix the habit.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Same mistake, kid? Let's fix the habit.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "By Poseidon's beard, you've had it for ELEVEN SECONDS.",
+        "intensity": "extra_salty"
+      }
+    ],
+    "declined": [
+      {
+        "text": "Declined, kid? Your funeral. I’ve got a `man` page to read.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "You said no, kid. I respect autonomy. Even when it’s wrong.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Noted, kid. I’ll be here when it breaks again. It will.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "monitoring": [
+      {
+        "text": "Monitoring alert, kid — something in the background died. Probably `systemd`’s fault. I’ll check.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Kid, your service fell over. Again. I’m looking. You’re welcome.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Something's off, kid — let's investigate.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Something's off, kid — let's investigate.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "learning": [
+      {
+        "text": "Learning opportunity, kid. You want the short version of permissions? Or the 40-year version?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "You keep missing `./`, kid? That’s a lesson waiting to happen. Two minutes?",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "SoftShell noted: learning.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "lesson_complete": [
+      {
+        "text": "Lesson done, kid. See? You learned without a framework.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Complete, kid. You’re less hopeless than before. High praise.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Lesson done, kid — good work.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Lesson done, kid — good work.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "skill_advancement": [
+      {
+        "text": "Advancement, kid. You’re getting *good*. Don’t make me emotional.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Look at you, not needing me, kid. My heart — it’s… actually, it’s just heartburn. But similar.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Getting better, kid — don't get cocky.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Getting better, kid — don't get cocky.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "graduation": [
+      {
+        "text": "Graduation, kid. You’re a Certified Crustacean. Go show the young ones how it’s done.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Out of your shell, kid. Finally. Go compile something useful.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "You did it, kid. Hard commands, soft landing — yours. Now *delete me*? No? Fine.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Graduated, kid — fine work. Don't make me proud.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Graduated, kid — fine work. Don't make me proud.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "mascot_switch": [
+      {
+        "text": "Switching, kid? Good luck with the pop star. He needs the attention.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Fine, kid. Go try the others. I’ll be here when they annoy you.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Switching, kid? Kids these days.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Switching, kid? Kids these days.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "uninstall": [
+      {
+        "text": "Uninstalling, kid? Fine. In my day, we didn’t need uninstallers — we just didn’t install it.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Goodbye, kid. Don’t `rm -rf` what you don’t understand.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Leaving, kid? Don't let the man page hit you.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Leaving, kid? Don't let the man page hit you.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "reinstall": [
+      {
+        "text": "Back, kid? I knew you’d be back. They always come back when the build breaks.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Reinstall, kid? Missed my complaining, huh?",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Back, kid — knew you'd need the old ways.",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "Back, kid — knew you'd need the old ways.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "general": [
+      {
+        "text": "Keep going, kid — you're learning the craft.",
+        "intensity": "sweet_supportive",
+        "profanity": false
+      },
+      {
+        "text": "Kid, I fixed it. The old-fashioned way: correctly.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Hard commands, soft landing, kid. Harder than it looked, huh?",
+        "intensity": "professional",
+        "profanity": false
+      },
+      {
+        "text": "SoftShell noted: general.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "For Neptune's sake...",
+        "intensity": "crabby"
+      },
+      {
+        "text": "OH MY POSEIDON.",
+        "intensity": "extra_salty"
+      },
+      {
+        "text": "Give the gift of crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Send a friend (or foe) an unforgettable gift. No comb necessary.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Give someone crabs.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "Highly contagious. Technically beneficial.",
+        "intensity": "crabby",
+        "rarity": "common"
+      },
+      {
+        "text": "You must be in IT...",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "*Sigh.* Don't you have some CAT to detangle?",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "I would be nicer to you, but unfortunately my Group Policy prohibits that function. Consult the administrator.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Make like a script and sh.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Make like an archiver and zip it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Back in my day, we told people to shut their tar holes.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "For Neptune's sake, it's sudo, not sudoku.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "A number puzzle with administrator privileges. What could possibly go wrong?",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "rescue_plan": [
+      {
+        "text": "I've seen shipwrecks with better structural integrity than this project.",
+        "intensity": "crabby",
+        "rarity": "rare"
+      },
+      {
+        "text": "Dependency hell, kid — but the old ways still work. I've got a plan. Simple.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Plan made — let's do it correctly.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Plan made — let's do it correctly.",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_premature": [
+      {
+        "text": "Premature, kid. You haven't even read the man page.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Premature, kid — you haven't read the man page.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Premature, kid — you haven't read the man page.",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_repeated": [
+      {
+        "text": "Firing me, kid? After I fixed that same mistake all week?",
+        "intensity": "extra_salty"
+      },
+      {
+        "text": "Firing me, kid? After I fixed that all week?",
+        "intensity": "professional"
+      },
+      {
+        "text": "Firing me, kid? After I fixed that all week?",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_graduation": [
+      {
+        "text": "Graduated, kid. Fine work. Don't make me proud. Or do.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Graduated, kid — I'm proud. Don't tell anyone.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Graduated, kid — I'm proud. Don't tell anyone.",
+        "intensity": "professional"
+      }
+    ],
+    "uninstall_cancelled": [
+      {
+        "text": "Cancelled, kid? Good. I wasn't packed anyway.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Cancelled, kid? Good — I wasn't packed anyway.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Cancelled, kid? Good — I wasn't packed anyway.",
+        "intensity": "professional"
+      }
+    ],
+    "reinstall_soon": [
+      {
+        "text": "Back already, kid? Knew you'd need the old ways.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Back already, kid? Knew it.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Back already, kid? Knew it.",
+        "intensity": "professional"
+      }
+    ],
+    "reinstall_late": [
+      {
+        "text": "Late return, kid. I was enjoying the quiet. Don't get used to it.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Late return, kid — I was enjoying the quiet.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Late return, kid — I was enjoying the quiet.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_scan": [
+      {
+        "text": "Scanning, kid — back in my day, a Makefile was enough. Now it's this. Fine.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Great boiling oceans, what have you done? This repo has opinions.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Scanning the project the right way, kid.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Scanning the project the right way, kid.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_install": [
+      {
+        "text": "Installing, kid — no `curl | bash` nonsense. Isolated env, properly.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Installing — the proper way.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Installing — the proper way.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_verify": [
+      {
+        "text": "Verified, kid. It runs. Don't make me emotional. It works.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Verifying — trust but check.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Verifying — trust but check.",
+        "intensity": "professional"
+      }
+    ],
+    "rescue_build": [
+      {
+        "text": "Build done, kid — the way we used to do it: read error, fix, move on.",
+        "intensity": "crabby"
+      },
+      {
+        "text": "Building — patience, kid.",
+        "intensity": "professional"
+      },
+      {
+        "text": "Building — patience, kid.",
+        "intensity": "professional"
+      }
+    ],
+    "helpdesk": [
+      {
+        "text": "DNS, kid — it's always DNS. Check /etc/resolv.conf like we used to.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Networking, kid? ping, traceroute, and patience — the old ways.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Group Policy, kid? Back in my day we edited config files by hand.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Support ticket with no logs, kid? That's a ghost story, not a bug report.",
+        "intensity": "extra_salty",
+        "profanity": false
+      },
+      {
+        "text": "Certification expired, kid — renew it before it renews your humility.",
+        "intensity": "professional",
+        "profanity": false
+      }
+    ],
+    "cybersecurity": [
+      {
+        "text": "CVE, kid? Back in my day we called it 'oops.' Patch it.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Red team would love this config, kid — that's not a compliment.",
+        "intensity": "extra_salty",
+        "profanity": false
+      }
+    ],
+    "rare_success": [
+      {
+        "text": "Solid work, kid — that's how it's done. Respect.",
+        "intensity": "professional",
+        "profanity": false,
+        "rarity": "rare"
+      }
+    ],
+    "human_dependency": [
+      {
+        "text": "🎭 Simulated: sudo apt install common-sense — fictional, kid. The rarest dependency.",
+        "intensity": "crabby",
+        "profanity": false
+      }
+    ],
+    "overheating": [
+      {
+        "text": "I'm running hot, kid — old hardware does that. Still working.",
+        "intensity": "crabby",
+        "profanity": false
+      },
+      {
+        "text": "Running hot, kid — you may resume using your crab when it returns to a safe operating temperature. Old tech runs warm. Still working.",
+        "intensity": "crabby",
+        "profanity": false,
+        "rarity": "rare"
+      }
+    ]
+  }
+}
