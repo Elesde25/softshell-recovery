@@ -1,16 +1,14 @@
 # SoftShell — Product Bible
 
-**Version:** 0.6.5 (M6.5 Crab Crew Quality Control & Easter Egg Expansion: dialogue audit natural lines, profanity flags correct, hidden Easter eggs rendering-only theatrical (helpdesk/cybersecurity/rare human-dependency — fictional sudo sequences never executed, not real identity), rare overheating safe-temp animation, TOML comment preservation, onboarding persistence & preview isolation, regression guardrails)
-**Previous:** 0.6.4 (M6.4 Crab Crew Expansion & Personality Consent: 5 crabs incl. Shelly Chief Encouragement Officer, 5 intensities incl. Sweet & Supportive, profanity opt-in, family preset, guardrails, Crab Shack early consent + previews + season-to-taste — preserves all M1-M6.3, see ROADMAP) → 0.6.3 (M6.3 Desktop Redesign PySide6 polished) → 0.6.2 (entrance/Sensible Navigation/Crab Shack/crab prompt)
-**Updated:** 2026-11-20 — M6.5 Quality Control (70+ filler replacements with natural per-mascot dialogue, 2 sarcastic Shelly removals, 3 profanity-flag corrections, 11 approved lines integrated, 5 hidden Easter Egg collections per-mascot: helpdesk+cybersecurity+rare_success+human_dependency theatrical fictional rendering-only + overheating rare steam, human_dependency never targets protected characteristics — purely comedic tech-failure framing) + TOML comment-preservation on save + onboarding AI/companion persistence + preview isolation (no history/cooldown/achievement mutation) + 25-combo regression tests + entrancedesk preserved (nautical palm/rocks/mascot scuttle, rare, skippable, 2ms wrapper, entrance.enabled false default) + The Crab Shack (You've got crabs! original audio) + optional crab prompt (off by default) — all verified 0.6.5; preserves M6 desktop
-**Source of truth for the complete product vision. Nothing in this document is aspirational filler — every section is an approved requirement that must survive future sessions.**  
-**Authoritative slogans, philosophy, characters, and all future subsystems are defined here.**
+**Updated:** 2026-11-21 for the recovered v0.6.11 internal alpha. M6 remains open.
+
+Use this Bible for product vision and approved design, the [roadmap](ROADMAP.md) for sequencing, the [tracker](TRACKER.md) for implementation, and [recovery and acceptance](M6_RECOVERY_AND_ACCEPTANCE.md) for evidence and founder gates. See [Notion provenance](NOTION_SYNC_CHANGELOG.md).
 
 ---
 
 ## Part 0 — How to read this document
 
-1. **ROADMAP.md** is the schedule. **PRODUCT_BIBLE.md** (this file) is the law. If they disagree, this file wins.
+1. Use the recovered source and tests to verify implementation.
 2. Future development sessions must re-read this file before writing code.
 3. No future feature may be reduced to a vague one-liner — the detail here is the minimum deliverable.
 4. Personality is *always* a rendering layer. Technical reasoning, parsing, risk, approval, execution, security, and learning are independent. No mascot may change a correction, a risk label, or whether `Enter` is required.
@@ -151,6 +149,8 @@ Develop independent old-school computing references, mentoring dialogue, and sar
 
 ### 3.5 Character art direction
 
+See the [Crab Crew guide](CRAB_CREW.md) for the five approved designs and art status. The exhausted support-worker direction below applies to the original four. Shelly is sincerely cheerful and supportive.
+
 - **Must not** look like cheerful corporate customer service mascots.
 - Should look like **competent, visibly exhausted technical support workers** from an original adult-oriented animated comedy.
 - Expressions: irritation, skepticism, arrogance, judgment, exhaustion, reluctant satisfaction.
@@ -215,7 +215,7 @@ Greetings/first launch, successful commands, failed commands, command typos, mis
 
 ---
 
-## Part 3.1 — Phase 3.1 Personality Refinement (AUTHORIZED — implement now)
+## Part 3.1 — Historical Phase 3.1 personality requirements
 
 ### 3.8 Ocean-themed vocabulary
 
@@ -317,7 +317,7 @@ Introduce a declarative rarity system supporting **common, uncommon, rare, and l
 
 ---
 
-## Part 4 — Repository Rescue (AUTHORIZED NOW — M4)
+## Part 4 — Repository Rescue (M4 design and implementation requirements)
 
 **Slogan: No repository left behind.** Purpose: substantially reduce abandoned projects due to missing dependencies, version mismatches, configuration errors, inadequate instructions.
 
@@ -422,11 +422,11 @@ Create isolated test repositories and fixtures representing real failure scenari
 - Complete source ZIP.
 - Versioned Git checkpoint.
 
-Preserve complete M5-M9 product vision. Do not begin ShellWatch, Desktop Command Center, Shell School, or Windows beyond M4.
+The original M4 scope ended at Repository Rescue. Follow the roadmap for the current milestone.
 
 ---
 
-## Part 5 — Future subsystem: ShellWatch (approved, not yet)
+## Part 5 — ShellWatch (implemented, live acceptance pending)
 
 **Premise:** Proactive, persistent monitoring even when terminal is closed.
 
@@ -465,7 +465,7 @@ Goal is proactive help, not spam.
 
 ---
 
-## Part 6 — Future subsystem: Desktop Command Center (approved, not yet)
+## Part 6 — Desktop Command Center (implemented, founder acceptance pending)
 
 Native desktop interface managing the SoftShell ecosystem:
 
@@ -558,7 +558,7 @@ Every feature — Rescue, ShellWatch, Pocket Crab, Shell School — must be usab
 
 ## Part 8.5 — Visual Branding: ./softshell
 
-- The canonical visual rendering of the product name is **`./softshell`** — with the dot and slash visually distinguished (e.g., dot+slash in accent color, `softshell` in base color) to foreground the origin story.
+- The canonical visual rendering of the product name is **`./softshell`** — with a Crabby Coral prefix and Sea Salt letters on a dark background to foreground the origin story.
 - Use `./softshell` on the website hero, installer banners, and README header where typographically feasible. Technical identifiers (package name `softshell`, CLI `softshell`/`intent`, import `intentshell`) remain unchanged for compatibility.
 - Tagline lockup for origin-story pages: **`./softshell` — with the dot and slash visually distinguished.**
 - **Official theme palette (2026-11-20, recommended main — alternative themes allowed, this is the default unless superseded):**
@@ -574,7 +574,7 @@ Every feature — Rescue, ShellWatch, Pocket Crab, Shell School — must be usab
 Preserve the original ZipView installation failure caused by the missing `./` prefix as SoftShell's canonical origin story.
 
 - **Website headline:** "Two missing characters. Four angry crabs. One mission."
-- **Narrative:** The founder tried `sudo apt install zipview_1.2.2_amd64.deb` with the `.deb` in the current directory; APT looked in the repo, not the cwd. Adding `./` fixed it. The four crabs were born from that frustration.
+- **Narrative:** The founder recalls trying `sudo apt install --reinstall 'zipview_1.2.2_amd64.deb'` with the `.deb` in the current directory; APT looked in the repo, not the cwd. Adding `./` fixed it. The original four crabs grew from that frustration. Shelly joined later.
 - **Sebashian origin-story quip (verbatim, must be included):** "Oh, NOW you remember the dot and slash."
 - **Sebashian missing-period quip (verbatim, must be included):** "One missing period and suddenly everything is my problem."
 - Both quips belong in the `dependency`/`repair_success`/`port_conflict` or `general` pools as appropriate and must respect intensity/profanity/rarity.
@@ -602,7 +602,9 @@ Do not implement desktop audio playback in M5 beyond configuration plumbing and 
 
 ---
 
-## Part 9 — Master development sequence (Canonical M1–M11 + Post-Release Optional Features)
+## Part 9 — Master development sequence (M1–M11 and optional post-release features)
+
+[Platform and edition requirements](PLATFORMS_AND_EDITIONS.md) cover native OS adapters, shared approvals, equivalent Plain functionality and the proposed Headless edition. [Notion Product Bible](https://app.notion.com/p/41e87759731b81dd9df2ed7ecfe3fbb1).
 
 - **M1 Core engine — implemented & tested.** (`0.1.0` baseline)
 - **M2 Validation — implemented & tested.** (`0.2.0-phase2`, 68 tests + 59/59 validation, checkpoint `v0.1.0-baseline` preserved)
@@ -646,10 +648,10 @@ Protect existing functionality and performance. Hash reconciliation must now pro
 
 - This bible must be copied verbatim into `dist/` builds.
 - No future prompt may override the slogans, mascots, or the rule that competence is mandatory and sarcasm is configurable.
-- The four mascot names, origins, appearances, and motivations are locked.
+- Preserve the five-character canon. Changes require founder approval.
 - Personality never overrides `risk`, `corrected →`, or approval requirement.
 - The comedic frame (mascots want to be uninstalled by teaching you) is approved; it does not authorize withholding help, encouraging unsafe behavior, or personal attacks.
-- All example dialogue in this bible must be present in shipped libraries (plus expansions).
+- Retain approved dialogue requirements. Check the personality packs and event dispatch to verify whether a line ships. Examples and proposed skits are design material until verified.
 
 ---
 

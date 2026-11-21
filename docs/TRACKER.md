@@ -1,6 +1,6 @@
 # SoftShell — Implementation Tracker
 
-Last updated: 2026-11-19 (v0.6.11 M6 Forensic Artwork Audit & 12-State Desktop Companion Completion — 270/270 pytest + 59/59 Phase 2 — M6 awaiting Founder approval; M7 = ShellSpeak & Shell School strictly on hold)
+Last updated: 2026-11-21. Recovered v0.6.11 internal alpha. M6 acceptance remains open. M7 is on hold. See [recovery and acceptance](M6_RECOVERY_AND_ACCEPTANCE.md) for measured QA and the founder-host gates.
 
 ## Identity
 
@@ -12,12 +12,14 @@ Last updated: 2026-11-19 (v0.6.11 M6 Forensic Artwork Audit & 12-State Desktop C
   - `v0.6.9` (`b3d6f91`): preserves `v0.6.6` (`5f8c3c0`) synchronized 5-leg jitter as rare `0.1%` **The Caffeinated Crustacean** Sebashian blooper (`softshell entrance preview --blooper`), **Grounds for Concern** achievement + JRE lore, character-specific arrival gestures across all 5 mascots (coffee sipping exclusive to Sebashian), runtime contextual Easter-egg dispatch, and backup-verified `softshell doctor --migrate-workarounds`.
   - `v0.6.10` (`9bbf83f`, accepted development checkpoint): bundled initial 20 core Crab Crew character PNG cutouts; added live Bash/Zsh `PATH`-shadow verification (`softshell doctor --verify-hooks`) and `--restore-workarounds`; fixed and validated live HTTP AI inference, secret redaction, destructive command blocking, and real ShellWatch HTTP/log incident lifecycle; reconciled repo docs & Notion to canonical M1–M11 + Post-Release Optional Features (`M7 = ShellSpeak & Shell School`).
   - `v0.6.11`: forensic pixel audit & clean re-extraction of all **20 transparent Crab Crew PNGs** (`0` interior eye/cardigan/glasses pinholes, full 2-wisp Sebashian `>_` coffee steam, `0` warm-cream floor shadow washes, Crabigail under-arm window cut out, pure-transparent `portrait.png`, dual-theme circular `avatar.png`, `0` speckles, `0` border touches, `100%` transparent corners; reference images byte-for-byte untouched); complete **12-state `CompanionStateEngine` + `CompanionStageWidget` + `QtCompanionWindow`** (`idle`, `noticing`, `investigating`, `waiting_approval`, `repairing`, `repair_success`, `repair_fail`, `irritated`, `sleeping`, `celebrating`, `handoff`, `overheating`) with genuine event-driven transitions from ShellWatch AND Repository Rescue, per-mascot & professional reactions, 12 pairwise-distinct procedural pose/prop visuals (`0/60` bespoke multi-pose PNGs honestly reported rather than duplicated), neutral non-initial/non-emoji fallback, persisted `(x, y)` drag position + reset, non-blocking cached Dashboard AI probe, strict disabled-companion mode, and leak-free shutdown.
-- **Checkpoints & Hashes:** `v0.6.8` (`c3a1566`, rollback checkpoint), `v0.6.9` (`b3d6f91`), `v0.6.10` (`9bbf83f`), and `v0.6.11` artifacts & `SHA256SUMS` retained side-by-side (`dist/SHA256SUMS`, `/home/user/downloads/`).
+- **Checkpoints & Hashes:** `v0.6.8` (`c3a1566`, rollback checkpoint), `v0.6.9` (`b3d6f91`), `v0.6.10` (`9bbf83f`), are retained in the original local Git history. Four v0.6.11 artifacts and the checksum manifest are in the local recovery evidence. The private repository contains the recovered working-tree commit.
 - **Remaining M6 Founder Host Acceptance Items (Strictly Distinguished from Container Tests):**
   1. Founder desktop visual sign-off of the 20 bundled Crab Crew PNG cutouts in Qt Command Center, The Crab Shack onboarding, & `QtCompanionWindow` (plus bespoke multi-pose expression state sheets `states/<state>.png` `0/60` if required prior to closing M6).
   2. Founder-host interactive verification on Ubuntu 26.10 / Wave Terminal (`softshell doctor --verify-hooks`, fresh Bash/Zsh session after `--migrate-workarounds`, normal scuttle + caffeine blooper visual sign-off, and live host Ollama/LM Studio inference call).
 - **Previous:** 0.3.0-phase3 — Crab Crew (156/134/129/123, intensities, CLI, packs, 80 tests)
 - **CLI:** `intent` (legacy, kept) + `softshell` alias (both `intentshell.cli:main`); package `softshell` with transitional `intentshell`.
+
+The [Master Development Checklist](https://app.notion.com/p/41e87759731b81d98642c9c3895177ba) proposes editor diagnostics, fused-subcommand recovery, actual journal privilege checks, and restored-directory explanations as future candidates. The external Arena courier follow-up stays outside SoftShell milestones.
 
 ## Architecture decisions (validated empirically)
 

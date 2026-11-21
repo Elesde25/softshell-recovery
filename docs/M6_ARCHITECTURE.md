@@ -1,6 +1,12 @@
 # M6 Desktop Command Center — Architecture & Rationale
 
-## Decision: Tkinter + ttk (stdlib) as primary desktop framework
+## Current v0.6.11 desktop
+
+The [CLI](../src/intentshell/cli.py) selects Qt/PySide6 by default and retains Tk fallback. See the [M6.3 evaluation](M6.3_PYSIDE6_EVALUATION.md) for the migration. [Qt views](../src/intentshell/desktop/qt_app.py) use existing Watch, Rescue, risk and configuration code. The watch service has its own lifecycle. [Qt companion](../src/intentshell/desktop/qt_companion.py) renders 12 procedural states via the [state engine](../src/intentshell/desktop/companion.py), with events from Watch and Rescue, 20 bundled core PNGs and optional per-state overrides.
+
+See the [checkpoint](M6_CHECKPOINT_v0.6.11.md), [host gates](M6_RECOVERY_AND_ACCEPTANCE.md) and [future platform and edition boundaries](PLATFORMS_AND_EDITIONS.md). The Tk measurements below apply to the original implementation.
+
+## Historical first M6 decision — Tkinter + ttk
 
 ### Rationale (addresses all 4. Native desktop architecture criteria)
 
