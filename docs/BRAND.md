@@ -1,36 +1,35 @@
 # SoftShell — Brand & Theme
 
-**Status:** Recommended main palette — alternative themes allowed, this is the default unless superseded by later design validation.
+The official name is **SoftShell**. The wordmark is lowercase **`./softshell`**, with a coral dot and slash and Sea Salt letters on a dark background. The prefix commemorates the two missing characters in the original ZipView install. Use the primary tagline “Hard commands. Soft landing.”
 
-## Official palette (2026-11-20)
+## Approved core palette
 
-| Role | Color | Hex | Usage |
-|---|---|---|---|
-| Primary coral | Coral | `#F54747` | Primary CTA, `./softshell` dot+slash accent, mascot highlights, errors |
-| Main deep blue | Deep Blue | `#1C344F` | Headers, navigation, primary text on light, CLI hero |
-| Accent blue | Accent Blue | `#3A90E2` | Links, secondary CTA, `./softshell` alternate accent, info |
-| Light blue | Light Blue | `#A8C2E0` | Backgrounds, cards, muted sections, borders |
-| Light neutral | Light Neutral | `#FFFDED` | Page background, light mode base, contrast for deep blue |
+| Color | Hex | Application |
+| --- | --- | --- |
+| Crabby Coral | `#F54747` | Primary accent and wordmark prefix |
+| Deep Current | `#1C344F` | Brand navy, headers and navigation |
+| Harbor Blue | `#3A90E2` | Supporting action accent |
+| Mist Blue | `#A8C2E0` | Secondary text and details |
+| Sea Salt | `#FFFDED` | Light surface and dark-background wordmark text |
+| Ocean Floor | `#18242F` | Supporting dark surface |
+| Deeper navy | `#122234` | Optional dark surface |
 
-Approved slogan set (canonical — do not invent without approval):
-- Shell shock making you crabby?
-- Terminal problems making you crabby?
-- Hard commands. Soft landing.
-- Less syntax. More success.
-- Stop fighting your terminal. Start getting shell done.
-- Our software is free. The judgment is complimentary.
-- No repository left behind.
-- They're not happy to help. They're just exceptionally good at it.
-- Helping you become the reason we go out of business.
+| Mascot | Reference accent |
+| --- | --- |
+| Sebashian | `#DB7741` |
+| Crabigail | `#A56CC1` |
+| Shellvis | `#D9AA48` |
+| Clawrence | `#5D9A96` |
+| Shelly | `#E88A9A` |
 
-Visual rendering: `./softshell` with dot and slash visually distinguished (e.g., dot+slash in Primary coral or Accent blue, `softshell` in Deep Blue) to foreground the origin story. Technical identifiers unchanged: package `softshell`, CLI `softshell`/`intent`, import `intentshell`.
+Mascot swatches are reference accents for the [approved five-character canon](CRAB_CREW.md). Support alternative themes with readable contrast and pair status colors with text or icons. Theme settings use “Change Your Shell.”
 
-Theme implementation:
-- `src/intentshell/theme.py` exposes palette as constants and CSS variables.
-- `docs/VALIDATION_REPORT.md` references this file for visual regression.
-- Desktop Command Center and website hero use this palette by default.
+The current [shared theme](../src/intentshell/theme.py) exposes the five original tokens and uses navy terminal wordmark letters. The [Qt theme](../src/intentshell/desktop/qt_theme.py) also defines Ocean Floor and the five mascot accents. The dark-background brand specification describes intended usage across surfaces. Source styling is unchanged. Technical identifiers are package `softshell`, CLI `softshell` / `intent`, and import `intentshell`.
 
-Alternative themes (e.g., dark, high-contrast) remain allowed and must maintain accessibility contrast ratios.
+## Copy and provenance
 
-See `docs/PRODUCT_BIBLE.md` Part 8.5 and `dist/SHA256SUMS` for integrity.
+Existing copy includes “Shell shock making you crabby?”, “Terminal problems making you crabby?”, “Less syntax. More success.”, “Stop fighting your terminal. Start getting shell done.”, “No repository left behind.”, “They're not happy to help. They're just exceptionally good at it.” and “Helping you become the reason we go out of business.” Use the last two with their original comedic context. “Our software is free. The judgment is complimentary.” is copy-bank material. Confirm release pricing before using it publicly. The origin headline about four angry crabs predates Shelly. Use the five-character lineup in current material.
 
+The introductory story and founder blog are private drafts. Keep proposed marketing claims, blog columns, sharing campaigns and original audio separate from release commitments. “You've got crabs!” is an original audio concept. Use original recordings.
+
+Sources. [Official palette and original brand sheet](https://app.notion.com/p/41e87759731b8141a9fbf3fa77ac6169), [Brand and copy bank](https://app.notion.com/p/41e87759731b8171be63d546327d9f5c), [The Kingdom, the Keys, and the Crab](https://app.notion.com/p/41e87759731b816e8073e462dd4669e0).

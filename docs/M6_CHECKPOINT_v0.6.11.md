@@ -1,5 +1,7 @@
 # SoftShell M6 Artwork Quality & 12-State Companion Checkpoint — `v0.6.11`
 
+> Historical implementation checkpoint. See [M6 recovery and acceptance](M6_RECOVERY_AND_ACCEPTANCE.md) for verified Git provenance, artifacts, test counts and founder gates. Rollback tags below refer to the original local Git history.
+
 - **Date:** `2026-11-19`
 - **Status:** **M6 Active / Artwork Quality & Desktop Companion Completion Checkpoint (`v0.6.11`)** — **NOT final M6 acceptance** until live-host testing and subjective visual review are completed and explicitly approved by the founder.
 - **M7 Gate:** **M7 (`ShellSpeak and Shell School`) remains strictly ON HOLD.** Zero M7, Windows/macOS, or post-release (`ShellGlow`, `Sounds of Suffering`, `Hall of Shame`) work started.

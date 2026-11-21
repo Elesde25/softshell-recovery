@@ -267,6 +267,11 @@ See `docs/PRODUCT_BIBLE.md` and `docs/AI_SETUP.md`.
 
 ## Documentation
 
+- [M6 recovery and acceptance](docs/M6_RECOVERY_AND_ACCEPTANCE.md)
+- [Platform and edition plans](docs/PLATFORMS_AND_EDITIONS.md)
+- [Brand palette](docs/BRAND.md) and [Crab Crew art direction](docs/CRAB_CREW.md)
+- [Notion synchronization changelog](docs/NOTION_SYNC_CHANGELOG.md)
+
 - [Validation Report](docs/VALIDATION_REPORT.md) — Phase 2 rigorous checks (59/59).
 - [Technical Limitations](docs/LIMITATIONS.md) — honest, validated limits.
 - [Roadmap](docs/ROADMAP.md) — SoftShell future (personality, rescue, Windows).

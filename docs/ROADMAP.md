@@ -2,12 +2,15 @@
 
 **Official name:** SoftShell  
 **Tagline:** Shell shock making you crabby? *(also: Terminal problems making you crabby? / Hard commands. Soft landing. / Less syntax. More success. / Stop fighting your terminal. Start getting shell done. / Our software is free. The judgment is complimentary. / No repository left behind. / They're not happy to help. They're just exceptionally good at it. / Helping you become the reason we go out of business.)*  
-**Version:** 0.1.0 → 0.2.0 → 0.3.0 → 0.3.1 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.0 → 0.6.1 → 0.6.2 → 0.6.3 (M6.3 redesign) → 0.6.4 (M6.4 Crab Crew Expansion) → 0.6.5 (M6.5 Quality Control & Easter Egg Expansion) → 0.6.6 (Scuttle ANSI Pixel-Art & PTY) → 0.6.7 (Permanent Interpreter Resolution) → 0.6.8 (4-Leg Planted-Foot Locomotion) → 0.6.9 (Caffeinated Crustacean Blooper & Character Arrival Gestures) → **0.6.10 (M6 Hardening, Illustrated Artwork Slots, Companion & Live Inference/ShellWatch Validation)** → future  
+**Version:** 0.1.0 → 0.2.0 → 0.3.0 → 0.3.1 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.0 → 0.6.1 → 0.6.2 → 0.6.3 (M6.3 redesign) → 0.6.4 (M6.4 Crab Crew Expansion) → 0.6.5 (M6.5 Quality Control & Easter Egg Expansion) → 0.6.6 (Scuttle ANSI Pixel-Art & PTY) → 0.6.7 (Permanent Interpreter Resolution) → 0.6.8 (4-Leg Planted-Foot Locomotion) → 0.6.9 (Caffeinated Crustacean Blooper & Character Arrival Gestures) → 0.6.10 (M6 hardening and initial artwork) → **0.6.11 (recovered artwork and companion checkpoint)**
+
 **Status:** M6 stabilization & final founder acceptance gate active (**M6 is NOT complete until explicit founder approval**); **M7–M11 remain strictly on hold until explicit founder approval of M6.**
 
 This document is the schedule. `docs/PRODUCT_BIBLE.md` is the law. If they disagree, the Bible wins.
 
 ---
+
+[Recovery and acceptance](M6_RECOVERY_AND_ACCEPTANCE.md) records current evidence. [Platform and edition requirements](PLATFORMS_AND_EDITIONS.md) describe future scope and compatibility gates. See the [Notion changelog](NOTION_SYNC_CHANGELOG.md) for provenance.
 
 ## 1. Product identity
 
@@ -119,13 +122,13 @@ Inline parser-span plain-English command & argument translations (**ShellSpeak**
 Mobile companion app: simple QR-code pairing, evaluated encrypted connectivity, remote ShellWatch incident notifications, scoped expiring repair approvals, and mascot chat.
 
 ### M9 Native Windows (approved, on hold after M8)
-Native Windows 10/11 support (not WSL-only): PowerShell + PSReadLine hooks, Windows Event Log & Service Control Manager adapters, WinGet/Chocolatey/Scoop, Windows Command Center & companion, production `.exe`/MSIX installer.
+Native Windows with PowerShell 5.1, PowerShell 7+ and CMD. Evaluate PSReadLine, native service/log and package adapters, and installer options. Validate WSL separately. Exact Windows versions and final installer format remain open.
 
 ### M10 Native macOS (approved, on hold after M9)
 Native macOS support: Zsh/Bash hooks, Homebrew & Xcode CLT awareness, LaunchAgents & Unified Logging adapters, macOS Command Center & companion, signed `.pkg`/`.dmg`.
 
 ### M11 Cross-Platform Validation, Edition Packaging & Public Release (approved, on hold after M10)
-Portable core vs OS/shell/edition adapter matrix (Standard, Plain/No-Mascot, Headless Server), security/redaction/reproducibility audits, public release & community ecosystem.
+Portable core vs OS/shell/edition adapter matrix (Crab Crew and separately packaged Plain, plus Headless only if approved), security/redaction/reproducibility audits, public release & community ecosystem.
 
 ### Optional Post-Release Features (NOT M7 — non-blocking, post-release only)
 - **ShellGlow:** Optional hardware keyboard RGB / OpenRGB (e.g., Glorious GMMK 2) reactive status lighting. **Not part of M7.**
@@ -147,12 +150,12 @@ Portable core vs OS/shell/edition adapter matrix (Standard, Plain/No-Mascot, Hea
 | **M4.1 Hardening** | **✅ Implemented & Tested (v0.4.1)** | SHA256SUMS authoritative, real-world rescue verification, legendary ≤0.5%, AI probe infra |
 | **M5 ShellWatch** | **✅ Implemented & Tested (v0.5.0-full)** | Daemon+discovery 8-methods+9 adapters+48-type detection+9-state incidents+deterministic+AI diagnosis+bound repair+verification+notifications+budgets |
 | **M5.1 Pocket Crab interface** | **✅ Interface Implemented & Tested** | Pocket disabled by default, expiring scoped approvals (600s TTL), token auth, QR pairing design — full mobile app is M8 |
-| **M6 Desktop Command Center & Stabilization** | **🟡 Active (`v0.6.10` implemented & automated-tested; awaiting Founder host approval)** | Sub-releases `v0.6.0`–`v0.6.10`: PySide6 Command Center + Tk fallback, Crab Shack 8-step onboarding, 5 mascots + 5 intensities + Easter eggs, illustrated Crab Crew artwork slots (`artwork.py`, zero fake initials or emoji), native `QtCompanionWindow` (12 states, drag/scale/top/reduced-motion/quiet-hours), 4-leg planted-foot entrance (`v0.6.8` rollback checkpoint retained) + 5 arrival gestures + `0.1%` Caffeinated Crustacean blooper (`v0.6.9`), permanent interpreter resolution + `--verify-hooks` + reversible `--migrate-workarounds` (`v0.6.10`), live HTTP AI & ShellWatch end-to-end validation. **Open for Founder host sign-off:** drop-in of final cut illustrated sprite PNGs, interactive Ubuntu/Wave host shell & GUI review, and live host Ollama/LM Studio check. |
+| **M6 Desktop Command Center & Stabilization** | **🟡 Active (recovered `v0.6.11`; founder host approval pending)** | Sub-releases `v0.6.0`–`v0.6.11`: PySide6 Command Center + Tk fallback, Crab Shack 8-step onboarding, 5 mascots + 5 intensities + Easter eggs, illustrated Crab Crew artwork slots (`artwork.py`, zero fake initials or emoji), native `QtCompanionWindow` (12 states, drag/scale/top/reduced-motion/quiet-hours), 4-leg planted-foot entrance (`v0.6.8` rollback checkpoint retained) + 5 arrival gestures + `0.1%` Caffeinated Crustacean blooper (`v0.6.9`), permanent interpreter resolution + `--verify-hooks` + reversible `--migrate-workarounds` (`v0.6.10`), live HTTP AI & ShellWatch end-to-end validation. **Open for Founder host sign-off:** visual approval of the 20 recovered PNG cutouts, decision on bespoke poses, interactive Ubuntu/Wave shell and GUI review, live AI, and remaining [acceptance gates](M6_RECOVERY_AND_ACCEPTANCE.md). |
 | **M7 ShellSpeak and Shell School** | ⏸️ On hold (gated on Founder M6 approval) | Inline plain-English ShellSpeak command/arg translations + Shell School curricula, exercises & achievements — strictly on hold until M6 is approved |
 | **M8 Pocket Crab** | ⏸️ Approved, on hold | Mobile companion app, QR pairing, encrypted transport, remote scoped approvals |
-| **M9 Native Windows** | ⏸️ Approved, on hold | PowerShell/PSReadLine, Event Log, WinGet/Choco/Scoop, Windows UI & `.exe`/MSIX |
+| **M9 Native Windows** | ⏸️ Approved, on hold | PowerShell 5.1/7+, CMD, native Windows adapters and installer evaluation |
 | **M10 Native macOS** | ⏸️ Approved, on hold | Zsh/Bash, Homebrew, LaunchAgents/Unified Logging, macOS UI & signed `.pkg`/`.dmg` |
-| **M11 Cross-platform validation & public release** | ⏸️ Approved, on hold | Standard/Plain/Headless edition packaging, cross-OS validation, public release |
+| **M11 Cross-platform validation & public release** | ⏸️ Approved, on hold | Crab Crew and Plain packaging, with Headless subject to approval, cross-OS validation, public release |
 | **Post-release optional features (NOT M7)** | 💡 Optional post-release | **ShellGlow** (OpenRGB keyboard lighting), **Sounds of Suffering** (original audio/Game Show Mode), **Hall of Shame** (opt-in Dependency Index) — never blockers, never M7 |
 
 ---
@@ -164,6 +167,8 @@ Real AI inference live endpoint explicitly open (probe infra done, mock-tested; 
 ---
 
 ## 10. Recovery
+
+The entries below document the historical Arena repository and artifact layout. The private repository starts at the v0.6.11 recovery snapshot. See [recovery and acceptance](M6_RECOVERY_AND_ACCEPTANCE.md) for the local evidence and its limits.
 
 * **Tarball v0.1.0-baseline:** `dist/checkpoints/softshell-checkpoint-baseline-20261119-180057.tar.gz` (`ea1d44…`) → `git checkout v0.1.0-baseline`
 * **Tarball v0.2.0-phase2:** `dist/checkpoints/softshell-checkpoint-v0.2.0-phase2-20261119-181149.tar.gz` → `git checkout v0.2.0-phase2`
