@@ -296,7 +296,7 @@ def cmd_watch_repair(args):
         success = res.get("success", False)
         # set state to repairing -> verifying
         set_incident_state(target, "repairing")
-        record_outcome(target, success, str(res), state="verifying" if success else "unresolved")
+        record_outcome(target, success, res, state="verifying" if success else "unresolved")
         if getattr(args,"json",False):
             print(json.dumps({"plan": plan_dict, "result": res}, indent=2))
         else:
@@ -383,13 +383,30 @@ def cmd_watch_mute(args):
 
 def cmd_watch_history(args):
     incs = load_incidents()
-    # retention prune optionally shown
-    if getattr(args,"json",False):
-        print(json.dumps(incs[-50:], indent=2))
-    else:
-        print(f"History — {len(incs)} total, showing last 50:")
-        for i in incs[-50:]:
-            print(f"  {i['id']} {i['app']}/{i['kind']} {i['state']} {i['severity']} {i['updated_at']}")
+    from ..rescue.history import query_history
+    try:
+        result = query_history(incidents=incs, operation=getattr(args, "operation", None),
+            outcome=getattr(args, "outcome", None), since=getattr(args, "since", None),
+            until=getattr(args, "until", None), limit=getattr(args, "limit", 100))
+    except Exception as exc:
+        result = {"schema_version": 1, "read_only": True, "error": str(exc), "attempts": []}
+    if getattr(args, "json", False):
+        print(json.dumps(result, indent=2))
+        return
+    if result.get("error"):
+        print(f"History unavailable: {result['error']}")
+        return
+    print(f"Repair history — {result['total']} attempt(s)")
+    for item in result["attempts"]:
+        print(f"  {item['started_at'] or 'unknown time'} [{item['status']}] {item['attempt_id']}")
+        if item["status"] == "interrupted": print("    Recovery: inspect current resource state; not automatically retried.")
+        if item.get("verification"): print(f"    verification: {item['verification'].get('status', 'unavailable')}")
+        for incident in item.get("linked_incidents", []):
+            print(f"    incident: {incident.get('incident_id')} state={incident.get('state')} approval={(incident.get('approval') or {}).get('status', 'legacy/unknown')}")
+            if incident.get("diagnosis"): print(f"      diagnosis: {str(incident['diagnosis'])[:300]}")
+            if incident.get("repair_plan"): print(f"      repair plan: {incident['repair_plan'].get('hash', 'legacy/unknown')}")
+            for failed in incident.get("outcome_history", []):
+                print(f"      prior attempt: {str(failed.get('detail', failed))[:300]}")
 
 def cmd_watch_config(args):
     cfg = load_watch_config()

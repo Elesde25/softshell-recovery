@@ -138,14 +138,69 @@ Env overrides: `INTENTSHELL_DISABLE`, `INTENTSHELL_AUTONOMY`, `INTENTSHELL_QUIET
 
 ## Tests
 
+`pyproject.toml` defines **no `[dev]` optional-dependency extra**. Use the pinned Python 3.11 test environment and helper script instead of relying on an incomplete `pip install -e .[dev]`:
+
 ```bash
-pip install -e .[dev]  # or: pip install pytest
-pytest                          # unit tests (parser, risk, rules, learning, NL, AI, analyzer, config)
-pytest -k integration           # shell integration (pty: bash/zsh)
+scripts/setup-test-env.sh              # creates/reuses .venv, installs requirements-test.lock + editable project
+scripts/setup-test-env.sh --test       # setup, then run full pytest suite
+# Equivalent explicit run:
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -o addopts=''
+```
+
+The helper modifies only `.venv` under the repository. It does not modify system Python and does not run sudo/apt. The lock captures the verified Python 3.11.2 dependency set; regenerate it deliberately when changing the supported test interpreter or dependency versions.
+
+Test prerequisites and why each is needed:
+
+| Requirement | Needed by | If missing |
+| --- | --- | --- |
+| `pytest` | entire suite | collection fails |
+| `Pillow` | `test_m611_artwork_and_companion.py`, `test_m610_hardening.py` | collection error |
+| `numpy` | `test_m611_artwork_and_companion.py` | collection error |
+| `scipy` | `scripts/extract_crab_crew_assets.py` (imported by the artwork audit) | collection error |
+| `PySide6` | Qt desktop / companion tests | import error at collection |
+| `tkinter` (`python3-tk`) | `desktop/companion.py`, Tk fallback | `ModuleNotFoundError`; install `sudo apt install python3-tk` |
+| System OpenGL/EGL/xkbcommon/D-Bus libs | any `PySide6.QtWidgets` import | `ImportError: libGL.so.1: cannot open shared object file`; install `libgl1 libegl1 libxkbcommon0 libdbus-1-3` |
+| `zsh` | `test_integration.py`, `test_interpreter_resolution.py`, Phase 2 perf check | tests **skip** and the Phase 2 check is not registered |
+| `docker` on `PATH` | Phase 2 typo check | check is recorded as a skip note (count unchanged) |
+| Shell hook in `~/.bashrc` | `test_m61_hardening.py::test_cli_status_without_tkinter` | `doctor` reports a missing hook and the test fails |
+
+Run the suites:
+
+```bash
+pytest                          # full suite (record exact current collected count; it changes as tests are added)
+pytest -k integration           # shell integration (pty: requires bash AND zsh)
 pytest -k "not integration"     # skip pty tests (fast)
+
+# Desktop / Qt suites must run headless without a display:
+QT_QPA_PLATFORM=offscreen pytest
+
+# On a host with no GL/EGL libraries, Qt also needs shims on LD_LIBRARY_PATH.
+# These are synthetic stubs: they let Qt import, they do NOT render anything.
+# Never cite such a run as GUI validation.
+LD_LIBRARY_PATH=/tmp/shim QT_QPA_PLATFORM=offscreen pytest
+
+# Phase 2 validation (writes docs/VALIDATION_REPORT.md; commit or discard afterwards)
+PYTHONPATH=src python3 tests/phase2_validation.py
 ```
 
 Integration tests spawn real Bash/Zsh via `pty` and assert hooks don't break aliases, history, pipes, redirects, interactive programs, or `PROMPT_COMMAND`. AI tests mock the HTTP layer; no network required.
+
+**GUI toolkit detection (M6.13).** `intentshell/desktop/gui_deps.py` probes PySide6 and Tkinter and separates three states, because the fixes differ:
+
+| State | Reported as | Fix |
+| --- | --- | --- |
+| `pyside6` | `✓ GUI toolkit: PySide6 <ver>` | none |
+| Import fails on `libGL.so.1` etc. | `⚠ PySide6 present but libGL.so.1 is missing` | `sudo apt install libgl1 libegl1 libxkbcommon0 libdbus-1-3` |
+| No PySide6 module | `⚠ PySide6 not installed — no Command Center` | `sudo apt install python3-pyside6.qtwidgets` or `pip install PySide6` |
+
+Do not collapse these into one message: telling a user to `pip install PySide6` when the module is present and a system library is missing sends them down the wrong path.
+
+**Launch policy.** `desktop/app.py` will use the Tk fallback when PySide6 is unusable, but it always explains why first and never claims parity — the Tk UI has no Command Center and no floating companion. `--toolkit qt` exits 1 with instructions rather than downgrading silently. If you change fallback behaviour, keep the stderr explanation; a test asserts it exists.
+
+**Shutdown contract.** `MainWindow.shutdown()` must be idempotent and must stop *every* owned `QTimer` before tearing down panels or signals. `_watch_bridge_timer` was previously leaked. `run()` goes through `_exec_clean()`, which maps Ctrl-C to exit 130 and still runs teardown; do not call `app.exec()` directly.
+
+**Reading the counts.** Collected ≠ passed, and Phase 2's check total depends on the host: it reports **58 checks without Zsh** and **59 with Zsh**. See [Test-count scope](TRACKER.md#test-count-scope-measured-2026-11-21) for measured figures, skip reasons, and the environment conditions they require. A run that passes without Zsh, Docker, or real Tk did not exercise those paths.
+
 
 ---
 

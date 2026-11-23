@@ -1,0 +1,26 @@
+# Job 22 — Evidence-First Recovery Review
+
+## Implementation
+
+- Added `intentshell.rescue.recovery.assess_recovery(project, attempt_id=None)`, a shared read-only assessor over the persisted Job 20 timeline and original plan. It distinguishes completed, failed, blocked, interrupted, uncertain and missing-evidence steps, retains contradictory success/failure observations, correlates independent verification by plan ID, and exposes supporting persisted evidence.
+- The assessor performs only non-destructive existence checks for the existing narrow Rescue artifact allowlist (`.venv-rescue`, `node_modules`, `.env`) and validates ownership markers against plan ID, step ID, artifact path and plan resource mention. Unproven ownership never yields rollback eligibility.
+- Recommendations are informational and never execute: reverify completed but unverified work; inspect uncertain/interrupted/missing steps; recommend rollback review only for owned resources with a rollback instruction and require approval; otherwise preserve resources and recommend no action. A tiny exact no-op allowlist can be surfaced as a resume candidate, still requiring fresh plan/approval; arbitrary shell strings are never run.
+- Added `softshell rescue recover [project] [attempt-id] [--json]`; project-filtered `rescue history` JSON/readable view includes assessment, and Qt/Tk Rescue panels have an Assess recovery action. No automatic execution, rollback, journal migration, or history writes occur during assessment. Corrupt journals remain unchanged and errors are visible.
+
+## Validation
+
+- Exact targeted command: `.venv/bin/python -m pytest -q tests/test_recovery_assessment_job22.py tests/test_repair_history_job21.py tests/test_repair_outcome_job19.py tests/test_rescue_journal_job18.py tests/test_rescue_success_contract.py tests/test_rescue_job13b.py tests/test_rescue_python_requirement.py tests/test_rescue.py tests/test_watch.py tests/test_watch_daemon_recovery.py tests/test_artwork_import_job17.py tests/test_companion_visuals_job16.py` — **96 passed**.
+- Broad command: `.venv/bin/python -m pytest -q --tb=no --ignore=tests/test_caffeinated_crustacean.py` — **376 collected, 351 passed, 23 failed, 2 skipped**. Failures: 20 Qt/native GUI tests blocked by missing `libGL.so.1`, two Tk failures due missing `tkinter`, and one historical Git-tag expectation absent in checkout. The excluded Qt-dependent module cannot collect without `libGL.so.1`. No native Ubuntu acceptance is claimed.
+- `.venv/bin/python -m compileall -q src/intentshell/rescue src/intentshell/desktop/rescue.py src/intentshell/desktop/qt_app.py src/intentshell/cli.py` and `git diff --check` passed. `python -m intentshell rescue recover --help` verified the CLI route/parser.
+
+## Remaining defects / limitations
+
+- Resource inspection is deliberately limited to three known project-local artifact names. Other repair operations are classified from durable journal evidence but remain uncertain without a plan-specific independent probe; no broad shell command or service health probe is executed by this assessor.
+- ShellWatch incident evidence participates in Job 21 history, but this Job 22 recovery assessment currently targets a Rescue project journal. Cross-linking incident IDs to Rescue attempts remains follow-up work.
+- GUI code changes compile, but Qt/Tk runtime acceptance is blocked by host libraries. The UI provides the safe read-only flow without native GUI verification.
+
+## Next highest-impact M6 feature and Job 23 prompt
+
+Highest-impact remaining M6 feature: complete verified operational recovery by making non-destructive, resource-specific checks available for every supported repair class and joining ShellWatch incident attempts with Rescue operation attempts, while preserving fail-closed treatment for unknown operations.
+
+**Job 23 — Resource-Specific Recovery Probes & Incident Linking:** Audit supported Rescue planner operations and ShellWatch repair templates. Build a registry of explicit, bounded, non-destructive verification probes and resource extractors for each supported operation type; do not execute plan-provided arbitrary commands. Return confirmed/contradictory/unavailable evidence with timestamps, affected resource identifiers, and provenance. Link ShellWatch incident IDs to Rescue attempt/operation IDs in an append-only compatible field/event, without rewriting old histories. Recovery recommendations must never auto-execute: only proven idempotent actions may be offered as candidates, and every new execution requires a fresh plan and existing risk/approval gates. Unknown operation types remain uncertain/no-action. Add deterministic offline temporary-fixture tests for each probe, timeout/unavailable/malformed observations, contradictory records, linking, restart, legacy data, and no-write assessment. Integrate read-only evidence in CLI JSON/human and Qt/Tk where available. Run targeted plus broadest available suite with exact counts and GUI/tag classification; update tracker/changelog/M6 checkpoint/report and checksum-verified cumulative Jobs 8–23 bundle while retaining all checkpoints/assets. M6 OPEN; M7 ON HOLD. No commits, pushes, merges, tags, releases, deployments, privileged operations, destructive cleanup or history rewrites. Continue autonomously.

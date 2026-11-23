@@ -53,6 +53,14 @@ def save_incidents(records: List[Dict]):
         records = records[-cfg.max_incidents:]
     _locked_write(records)
 
+def _notify_incident_update(record: Dict) -> None:
+    """Notification delivery is independent and must not affect incident outcome."""
+    try:
+        from .notifications import route_incident
+        route_incident(record)
+    except Exception:
+        pass
+
 def create_incident(app: str, kind: str, evidence: str, severity: str = "medium", correlation_id: str | None = None) -> Dict:
     inc = {
         "id": str(uuid.uuid4())[:8],
@@ -89,9 +97,11 @@ def create_incident(app: str, kind: str, evidence: str, severity: str = "medium"
                 if r["failure_count"] >= 3 and r["severity"] != "high":
                     r["severity"] = "high"
                 save_incidents(recs)
+                _notify_incident_update(r)
                 return r
     recs.append(inc)
     save_incidents(recs)
+    _notify_incident_update(inc)
     return inc
 
 def get_incident(inc_id: str) -> Optional[Dict]:
@@ -152,13 +162,35 @@ def set_approval(inc_id: str, approval: Dict):
             return True
     return False
 
-def record_outcome(inc_id: str, success: bool, detail: str, state: str | None = None):
+def record_outcome(inc_id: str, success: bool, detail: str | Dict, state: str | None = None):
     recs = load_incidents()
     for r in recs:
         if r["id"] == inc_id:
+            if isinstance(r.get("verification"), dict):
+                r.setdefault("verification_history", []).append(r["verification"])
             r.pop("verification", None)
             r["retry_count"] = 0
-            r["outcome"] = {"success": success, "detail": detail[:2000], "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+            # Preserve older failures as append-only attempt evidence; a successful
+            # retry must not erase why the earlier attempt failed.
+            history = r.setdefault("outcome_history", [])
+            if isinstance(r.get("outcome"), dict):
+                history.append(r["outcome"])
+            if isinstance(detail, dict):
+                contract = detail.get("outcome_contract")
+                detail_text = json.dumps(detail, ensure_ascii=False, default=str)[:2000]
+            else:
+                contract = None
+                detail_text = str(detail)[:2000]
+            r["outcome"] = {"success": bool(success), "detail": detail_text,
+                            "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+            if isinstance(contract, dict):
+                r["outcome_contract"] = contract
+                links = r.setdefault("repair_links", [])
+                link = {"incident_id": inc_id, "plan_id": contract.get("plan_id"),
+                        "attempt_id": contract.get("attempt_id"), "event": "execution",
+                        "status": contract.get("status"), "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                if not any(old.get("attempt_id") == link["attempt_id"] and old.get("event") == "execution" for old in links):
+                    links.append(link)
             r["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             if state:
                 r["state"] = state
@@ -166,6 +198,8 @@ def record_outcome(inc_id: str, success: bool, detail: str, state: str | None = 
                 r["state"] = "verifying"
             break
     save_incidents(recs)
+    updated = next((item for item in recs if item.get("id") == inc_id), None)
+    if updated: _notify_incident_update(updated)
 
 def _record_verified_resolution(inc_id: str, method: str, detail: str, command: str | None = None) -> bool:
     """Persist explicit independent verification evidence with a resolved state."""
@@ -174,16 +208,36 @@ def _record_verified_resolution(inc_id: str, method: str, detail: str, command: 
         if record.get("id") != inc_id:
             continue
         record["retry_count"] = 0
+        if isinstance(record.get("verification"), dict):
+            record.setdefault("verification_history", []).append(record["verification"])
+        checked_at = time.strftime("%Y-%m-%dT%H:%M:%S")
         record["verification"] = {
             "verified": True,
+            "status": "verified",
+            "version": 1,
             "method": method,
+            "expected": "all registered independent health checks pass",
+            "actual": "healthy" if method == "registered_http_health" else "approved safe verification command returned zero",
+            "evidence": [{"source":method,"detail":detail[:500],"command":command}],
+            "limitations": ["Evidence confirms only the registered health check or command; it does not establish unrelated project behavior."],
             "detail": detail[:500],
             "command": command,
-            "checked_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "checked_at": checked_at,
         }
+        from ..rescue.outcome import verification_outcome, from_legacy
+        base = record.get("outcome_contract") or from_legacy(record)
+        record["outcome_contract"] = verification_outcome(
+            base, verified=True, method=method, observations=[detail, command] if command else [detail]
+        )
+        verification_attempt_id = str(uuid.uuid4())
+        record["outcome_contract"]["attempt_id"] = verification_attempt_id
+        record.setdefault("repair_links", []).append({"incident_id": inc_id,
+            "plan_id": record["outcome_contract"].get("plan_id"), "attempt_id": verification_attempt_id,
+            "event": "verification", "status": "verified_successful", "at": record["verification"]["checked_at"]})
         record["state"] = "resolved"
         record["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         save_incidents(recs)
+        _notify_incident_update(record)
         return True
     return False
 
@@ -210,6 +264,7 @@ def verify_incident(inc_id: str, max_retries: int = 3) -> Dict:
         return {"verified": False, "reason": "max retries exceeded", "retries": retries, "max": max_retries}
 
     # 1. Independently probe all registered health endpoints. Invalid endpoints fail closed.
+    verification_status = "unavailable"
     try:
         from .registry import load_registry
         from .adapters import adapter_http
@@ -220,68 +275,27 @@ def verify_incident(inc_id: str, max_retries: int = 3) -> Dict:
             None,
         )
         urls = matched.get("health_endpoints", []) if matched else []
-        if urls and all(
-            isinstance(url, str)
-            and url.startswith(("http://", "https://"))
-            and not adapter_http(url)
-            for url in urls
-        ):
-            detail = f"all {len(urls)} registered health endpoint(s) returned healthy HTTP responses"
-            _record_verified_resolution(inc_id, "registered_http_health", detail)
-            return {
-                "verified": True,
-                "reason": detail,
-                "method": "registered_http_health",
-                "retries": retries + 1,
-                "max": max_retries,
-            }
+        valid_urls = [url for url in urls if isinstance(url, str) and url.startswith(("http://", "https://"))]
+        if valid_urls:
+            observations = [adapter_http(url) for url in valid_urls]
+            if all(not result for result in observations):
+                detail = f"all {len(valid_urls)} registered health endpoint(s) returned healthy HTTP responses"
+                _record_verified_resolution(inc_id, "registered_http_health", detail)
+                return {"verified": True, "status": "verified", "reason": detail,
+                        "method": "registered_http_health", "retries": retries + 1, "max": max_retries}
+            verification_status = "failed"
+            verification_failure = "one or more registered health endpoints failed independent HTTP health checks"
     except Exception:
         pass
 
-    # 2. A successful repair still needs a separate SAFE, non-shell verification command.
+    # Arbitrary plan verification strings are metadata, not trusted probes. A zero
+    # exit code from a generic command (e.g. df -h) does not prove the incident fixed.
     outcome = rec.get("outcome")
     repair_succeeded = isinstance(outcome, dict) and outcome.get("success") is True
-    plan = rec.get("repair_plan") or {}
-    steps = plan.get("steps") or []
-    verification_failure = None
-    if repair_succeeded and steps:
-        try:
-            import shlex
-            import subprocess
-            from ..risk import Risk, assess_command
-
-            vcmd = str(steps[-1].get("verification") or "").strip()
-            argv = shlex.split(vcmd) if vcmd else []
-            shell_operators = {"|", "||", "&&", ";", ">", ">>", "<", "2>", "2>&1"}
-            safe_shape = bool(argv) and not any(
-                token in shell_operators or token.startswith(("$", "`")) or "{" in token or "}" in token
-                for token in argv
-            )
-            if safe_shape and assess_command(vcmd) == Risk.SAFE:
-                proc = subprocess.run(
-                    argv,
-                    shell=False,
-                    capture_output=True,
-                    text=True,
-                    timeout=3.0,
-                )
-                if proc.returncode == 0:
-                    detail = f"read-only verification command passed: {vcmd}"
-                    _record_verified_resolution(inc_id, "safe_repair_check", detail, command=vcmd)
-                    return {
-                        "verified": True,
-                        "reason": detail,
-                        "method": "safe_repair_check",
-                        "retries": retries + 1,
-                        "max": max_retries,
-                    }
-                verification_failure = f"read-only verification command returned {proc.returncode}"
-            else:
-                verification_failure = "repair plan contains no independently assessable SAFE verification command"
-        except Exception as exc:
-            verification_failure = f"read-only verification check failed: {type(exc).__name__}"
-    else:
-        verification_failure = "no successful repair outcome and no registered healthy endpoint"
+    verification_failure = verification_failure if "verification_failure" in locals() else (
+        "repair completed but no registered independent health endpoint or typed resource probe is available"
+        if repair_succeeded else "no successful repair outcome and no registered healthy endpoint"
+    )
 
     # Verification did not pass: keep the incident open and retry only within the configured bound.
     new_retries = retries + 1
@@ -291,17 +305,44 @@ def verify_incident(inc_id: str, max_retries: int = 3) -> Dict:
             record["retry_count"] = new_retries
             record["state"] = "unresolved" if new_retries >= max_retries else "verifying"
             record["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+            if isinstance(record.get("verification"), dict):
+                record.setdefault("verification_history", []).append(record["verification"])
+            checked_at = time.strftime("%Y-%m-%dT%H:%M:%S")
             record["verification"] = {
                 "verified": False,
+                "status": verification_status,
+                "version": 1,
                 "method": None,
+                "expected": "registered independent health evidence or typed repair-specific check",
+                "actual": None,
+                "evidence": [],
+                "limitations": ["No independent verification passed; execution outcome is not proof."],
                 "detail": (verification_failure or "independent verification unavailable")[:500],
-                "checked_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                "checked_at": checked_at,
             }
+            from ..rescue.outcome import verification_outcome, from_legacy
+            base = record.get("outcome_contract") or from_legacy(record)
+            record["outcome_contract"] = verification_outcome(
+                base, verified=False, method=None,
+                observations=[verification_failure or "No verification evidence"],
+                error=verification_failure or "verification unavailable",
+            )
+            verification_attempt_id = str(uuid.uuid4())
+            record["outcome_contract"]["attempt_id"] = verification_attempt_id
+            record["outcome_contract"]["verification"]["status"] = verification_status
+            if verification_status == "unavailable":
+                record["outcome_contract"]["status"] = "verification_unavailable"
+            record.setdefault("repair_links", []).append({"incident_id": inc_id,
+                "plan_id": record["outcome_contract"].get("plan_id"), "attempt_id": verification_attempt_id,
+                "event": "verification", "status": "verification_" + verification_status, "at": record["verification"]["checked_at"]})
             break
     save_incidents(recs)
+    updated = next((item for item in recs if item.get("id") == inc_id), None)
+    if updated: _notify_incident_update(updated)
     if new_retries >= max_retries:
         return {
             "verified": False,
+            "status": verification_status,
             "reason": "max retries exceeded",
             "detail": verification_failure,
             "retries": new_retries,
@@ -309,6 +350,7 @@ def verify_incident(inc_id: str, max_retries: int = 3) -> Dict:
         }
     return {
         "verified": False,
+        "status": verification_status,
         "reason": "independent verification did not pass",
         "detail": verification_failure,
         "retries": new_retries,

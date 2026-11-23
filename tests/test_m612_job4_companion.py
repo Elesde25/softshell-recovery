@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import shutil
+import json
+import hashlib
 import threading
 import time
 from pathlib import Path
@@ -84,6 +86,11 @@ def test_job4_art_inventory_rejects_duplicates_and_corrupt_state_art(tmp_path, m
     unique = QImage(48, 48, QImage.Format_RGBA8888)
     unique.fill(QColor("#2D7BF0"))
     assert unique.save(str(state_dir / "noticing.png"))
+    # Runtime state art is trusted only when recorded by the confirmed importer.
+    state_path = state_dir / "noticing.png"
+    (art_root / "provenance.json").write_text(json.dumps({"schema_version": 2, "files": [{
+        "kind": "state", "mascot": "sebashian", "slot": "noticing",
+        "installed": str(state_path), "sha256": hashlib.sha256(state_path.read_bytes()).hexdigest()}]}))
 
     inventory = state_artwork_inventory(force_refresh=True)
     assert inventory["behavioral_states_count"] == 12
@@ -402,9 +409,9 @@ def test_job4_rescue_clean_exit_is_not_application_health(tmp_path, monkeypatch)
 
     monkeypatch.setattr(verifier.subprocess, "Popen", lambda *_args, **_kwargs: CleanExit())
     result = verifier.verify(project)
-    assert result["application_launched"] is True
+    assert result["application_launched"] is None
     assert result["application_verified"] is False
-    assert any("health remains unverified" in line for line in result["details"])
+    assert "were not executed" in result["details"][0]
 
 
 def test_job4_success_requires_all_repair_steps_to_finish():

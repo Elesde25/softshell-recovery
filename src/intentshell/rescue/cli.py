@@ -9,7 +9,7 @@ from .inspector import inspect
 from .analyzer import analyze
 from .planner import plan
 from .executor import execute, rollback
-from .verifier import verify, to_summary
+from .verifier import verify, to_summary, verify_repair
 from .journal import Journal
 from .recipe import export_recipe
 from .personality import rescue_quip
@@ -189,7 +189,24 @@ def cmd_rescue_run(args):
 def cmd_rescue_verify(args):
     target = args.target or os.getcwd()
     jout = getattr(args, "json", False)
-    ver = verify(target)
+    category = getattr(args, "verification_type", None)
+    if category:
+        check = verify_repair(target, category, resource=getattr(args, "resource", None),
+            expected=getattr(args, "expected", None), expected_sha256=getattr(args, "expected_sha256", None))
+        attempt_id = Journal(target).start_verification()
+        Journal(target).record_verification({"status":check["status"], "details":[f"{category}: {check['status']}"],
+            "outcome_contract":{"status":"verification_verified" if check["status"] == "VERIFIED" else "verification_failed" if check["status"] == "FAILED" else "verification_unavailable",
+            "verification":{"status":check["status"].lower(),"checks":{category:check},"checked_at":check.get("checked_at")}},
+            "attempt_id":attempt_id}, attempt_id=attempt_id)
+        ver = {"checks":{category:check},"success":check["status"] == "VERIFIED", "status":check["status"],
+               "details":[f"{category}: {check['status']}"],"blockers":check.get("limitations",[])}
+    else:
+        ver = verify(target)
+    from .presentation import present_verification
+    checks = ver.get("checks", {})
+    presentations = {name: present_verification(outcome=ver.get("outcome_contract"), check=check,
+        repair_category=name).to_dict() for name, check in checks.items()}
+    ver["presentations"] = presentations
     quip = rescue_quip("rescue_verify")
     if jout:
         print(json.dumps(ver, indent=2))
@@ -217,34 +234,37 @@ def cmd_rescue_status(args):
         print(f"  {ts} {title} -> {status}")
 
 def cmd_rescue_history(args):
-    # global history
+    """Render the common normalized history projection; preserve legacy journals."""
+    from .history import query_history
     from ..config import data_dir
     base = data_dir() / "rescue"
-    if not base.exists():
+    try:
+        result = query_history(
+            project_path=getattr(args, "target", None),
+            base_dir=base if not getattr(args, "target", None) else None,
+            operation=getattr(args, "operation", None), outcome=getattr(args, "outcome", None),
+            since=getattr(args, "since", None), until=getattr(args, "until", None),
+            limit=getattr(args, "limit", 100),
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        print(_red(f"Unable to read repair history: {exc}"), file=sys.stderr)
+        sys.exit(2)
+    if getattr(args, "json", False):
+        print(json.dumps(result, indent=2))
+        return
+    title = f"Repair history — {getattr(args, 'target', None)}" if getattr(args, "target", None) else "Rescue history (all projects)"
+    print(_bold(title))
+    if not result["attempts"]:
         print(_dim("No rescue history"))
-        return
-    jout = getattr(args, "json", False)
-    entries = []
-    for f in base.glob("journal-*.json"):
-        try:
-            data = json.loads(f.read_text())
-            entries.extend(data)
-        except Exception:
-            pass
-    # also main journal
-    main = base / "journal.json"
-    if main.exists():
-        try:
-            entries.extend(json.loads(main.read_text()))
-        except Exception:
-            pass
-    entries = sorted(entries, key=lambda x: x.get("timestamp", ""))[-50:]
-    if jout:
-        print(json.dumps(entries, indent=2))
-        return
-    print(_bold("Rescue history (all projects)"))
-    for e in entries:
-        print(f"  {e.get('timestamp','')} {e.get('title','')} {e.get('status','')}")
+    for row in result["attempts"]:
+        print(f"  {row.get('started_at','')} {row.get('attempt_id','')} -> {row.get('status','unknown')}")
+        presentation = row.get("presentation") or {}
+        if presentation:
+            from .presentation import VerificationView
+            print(f"    {VerificationView(**presentation).summary()}")
+            if presentation.get("recommended_next_action"): print(f"    Next: {presentation['recommended_next_action']}")
+        for incident in row.get("linked_incidents", []):
+            print(f"    ShellWatch incident: {incident.get('incident_id')} ({incident.get('state')})")
 
 def cmd_rescue_export(args):
     target = args.target or os.getcwd()

@@ -318,26 +318,41 @@ def test_recipe_export_and_repeatability():
         shutil.rmtree(tmp, ignore_errors=True)
 
 def test_rollback_behavior():
-    tmp = make_tmp_project({"requirements.txt": "requests==2.28.0\n"})
+    from intentshell.rescue.planner import RecoveryPlan, PlanStep
+
+    def make_plan(root):
+        return RecoveryPlan(
+            repo_path=str(root), repo_name="rollback-fixture", problems=[], warnings=[],
+            steps=[PlanStep(id=1, title="Create rescue venv dir", problem="test", evidence="fixture",
+                            operation="mkdir .venv-rescue", privileges="user", risk="LOW",
+                            expected_outcome="directory created", verification="directory exists",
+                            rollback="Remove .venv-rescue")],
+        )
+
+    preexisting = make_tmp_project({"requirements.txt": "requests==2.28.0\n"})
+    created = make_tmp_project({"requirements.txt": "requests==2.28.0\n"})
     try:
-        sc = scan(tmp)
-        env = inspect(tmp)
-        issues = analyze(sc, env)
-        pl = plan(sc, env, issues)
-        # 1) Pre-existing .venv-rescue without rescue marker must NOT be deleted
-        vpath = tmp / ".venv-rescue"
+        # A failed mkdir over user data is journaled as failed; rollback must preserve it.
+        vpath = preexisting / ".venv-rescue"
         vpath.mkdir()
-        (vpath / "dummy").write_text("test")
-        res = rollback(pl)
-        assert vpath.exists(), "rollback must not delete pre-existing .venv-rescue without rescue marker"
-        # 2) If rescue created it (journal entry + marker), rollback should remove
-        from intentshell.rescue.journal import Journal, JournalEntry
-        j = Journal(tmp)
-        j.entries.append({"timestamp": "now", "step_id": 1, "title": "Create venv", "operation": f"python3 -m venv {tmp}/.venv-rescue", "status": "success"})
-        j.save()
-        (vpath / ".rescue_created").write_text("created by rescue")
-        res2 = rollback(pl)
-        assert any(".venv-rescue" in r["rollback"] for r in res2["rolled_back"])
-        assert not vpath.exists()
+        (vpath / "dummy").write_text("user data")
+        p1 = make_plan(preexisting)
+        failed_exec = execute(p1, auto_approve=True)
+        assert failed_exec["steps"][0]["status"] == "failed"
+        refused = rollback(p1)
+        assert refused["success"] is False
+        assert vpath.exists() and (vpath / "dummy").read_text() == "user data"
+
+        # A genuinely executed project-local operation is marked and can be rolled back.
+        p2 = make_plan(created)
+        done = execute(p2, auto_approve=True)
+        assert done["success"] is True
+        target = created / ".venv-rescue"
+        assert (target / ".softshell-rescue-created.json").exists()
+        result = rollback(p2)
+        assert result["success"] is True
+        assert result["rolled_back"][0]["status"] == "rolled_back"
+        assert not target.exists()
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(preexisting, ignore_errors=True)
+        shutil.rmtree(created, ignore_errors=True)

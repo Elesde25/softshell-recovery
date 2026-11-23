@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QSize, QTimer, Signal
 from PySide6.QtGui import QColor, QPixmap, QPainter
-from .qt_theme import SUCCESS, WARNING, DANGER, MUTED, BRAND, NAVY, BLUE, CARD_BG, BORDER, MASCOT_COLORS
+from .qt_theme import SUCCESS, WARNING, DANGER, MUTED, BRAND, BRAND_LOGO, NAVY, BLUE, CARD_BG, BORDER, MASCOT_COLORS
 
 
 def _rgba(hex_color: str, alpha: float) -> str:
@@ -59,11 +59,15 @@ class StatCard(QFrame):
         titleBox.setSpacing(1)
         tl = QLabel(title.upper())
         tl.setObjectName("metricLabel")
-        sv = QLabel(sub) if sub else QLabel("")
+        # The sub-line is always created so it can be updated later
+        # (e.g. GPU metrics refresh) without rebuilding the card.
+        sv = QLabel(sub or "")
         sv.setObjectName("cardSub")
-        sv.setStyleSheet(f"color: {MUTED}; font-size: 7pt;")
+        sv.setStyleSheet(f"color: {MUTED}; font-size: 8pt;")
+        sv.setWordWrap(False)
         titleBox.addWidget(tl)
-        if sub: titleBox.addWidget(sv)
+        titleBox.addWidget(sv)
+        self.subLbl = sv
         top.addLayout(titleBox)
         top.addStretch()
         v.addLayout(top)
@@ -91,6 +95,10 @@ class StatCard(QFrame):
         self.valueLbl.setText(value)
         if self.bar is not None and pct is not None:
             self.bar.setValue(int(max(0,min(100,pct))))
+
+    def set_sub(self, text: str):
+        """Update the secondary line (e.g. live GPU metrics)."""
+        self.subLbl.setText(text or "")
 
 class SectionHeader(QWidget):
     def __init__(self, title: str, subtitle: str = "", action_text: str = "", parent=None):
@@ -290,7 +298,7 @@ class MascotArtSlot(QFrame):
                 f"QFrame {{ background: #F8FAFC; border: 1px dashed {_rgba(color, 0.45)}; border-radius: 10px; }}"
             )
             self.imgLabel.setText("Sprite slot" if self._size >= 72 else "Art")
-            self.imgLabel.setStyleSheet(f"color: {MUTED}; font-size: 7pt; font-weight: 600; background: transparent; border: none;")
+            self.imgLabel.setStyleSheet(f"color: {MUTED}; font-size: 8pt; font-weight: 600; background: transparent; border: none;")
             self.setVisible(True)
         else:
             self.imgLabel.setText("")

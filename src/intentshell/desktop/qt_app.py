@@ -11,17 +11,17 @@ from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QFrame, QStackedWidget, QScrollArea, QProgressBar, QGridLayout, QSplitter, QTextEdit,
     QListWidget, QListWidgetItem, QFileDialog, QMessageBox, QDialog, QComboBox, QLineEdit,
-    QCheckBox, QSizePolicy, QGraphicsDropShadowEffect, QSpacerItem
+    QCheckBox, QSizePolicy, QGraphicsDropShadowEffect, QSpacerItem, QSystemTrayIcon, QStyle
 )
 from PySide6.QtCore import QObject, Qt, QTimer, Signal, QSize, QPropertyAnimation, QEasingCurve
 from PySide6.QtGui import QIcon, QColor, QFont, QAction
 
-from .qt_theme import stylesheet, BRAND, NAVY, BLUE, MIST, SALT, MUTED, CARD_BG, BORDER, BG_LIGHT, SUCCESS, WARNING, DANGER, MASCOT_COLORS
+from .qt_theme import stylesheet, BRAND, BRAND_LOGO, NAVY, BLUE, MIST, SALT, MUTED, CARD_BG, BORDER, BG_LIGHT, SUCCESS, WARNING, DANGER, MASCOT_COLORS
 from .qt_components import Card, StatCard, SectionHeader, Badge, ChartBar, EmptyState, MascotBadge, MascotArtSlot, add_shadow
 from .qt_crabshack import CrabShackDialog
 from .qt_companion import QtCompanionWindow
 from .artwork import MASCOT_SPECS, artwork_status, install_artwork_directory
-from .stats import get_cpu_percent, get_memory, get_disk, get_gpu, get_health_summary
+from .stats import get_cpu_percent, get_memory, get_disk, get_gpu_async as get_gpu, get_health_summary
 
 NAV_ITEMS = [
     ("dashboard", "◫ Dashboard", "Overview & health", "⌘1"),
@@ -131,12 +131,12 @@ def _dot_slash_big():
     w = QWidget()
     v = QVBoxLayout(w); v.setContentsMargins(0,0,0,0); v.setSpacing(2)
     row = QWidget(); h = QHBoxLayout(row); h.setContentsMargins(0,0,0,0); h.setSpacing(1)
-    dot = QLabel("./"); dot.setObjectName("logoDot"); dot.setStyleSheet(f"color: {BRAND}; font-size: 18pt; font-weight: 800; background: transparent;")
+    dot = QLabel("./"); dot.setObjectName("logoDot"); dot.setStyleSheet(f"color: {BRAND_LOGO}; font-size: 18pt; font-weight: 800; background: transparent;")
     name = QLabel("softshell"); name.setObjectName("logoName"); name.setStyleSheet("color: white; font-size: 18pt; font-weight: 750; background: transparent; letter-spacing: -0.3px;")
     h.addWidget(dot); h.addWidget(name); h.addStretch()
     v.addWidget(row)
     tag = QLabel("Hard commands. Soft landing."); tag.setObjectName("logoTagline")
-    tag.setStyleSheet("color: rgba(255,255,255,0.55); font-size: 7pt; letter-spacing: 0.4px; background: transparent;")
+    tag.setStyleSheet("color: #CBD5E1; font-size: 8pt; letter-spacing: 0.4px; background: transparent;")
     v.addWidget(tag)
     return w
 
@@ -150,7 +150,7 @@ class Sidebar(QFrame):
         # logo
         v.addWidget(_dot_slash_big())
         v.addSpacing(14)
-        navLbl = QLabel("NAVIGATE"); navLbl.setStyleSheet("color: rgba(255,255,255,0.42); font-size: 7pt; font-weight: 600; letter-spacing: 1px; background: transparent;")
+        navLbl = QLabel("NAVIGATE"); navLbl.setStyleSheet("color: #CBD5E1; font-size: 8pt; font-weight: 600; letter-spacing: 1px; background: transparent;")
         v.addWidget(navLbl)
         self.btns = {}
         for key, label, sub, shortcut in NAV_ITEMS:
@@ -164,7 +164,7 @@ class Sidebar(QFrame):
         self.mascotFrame = QFrame()
         self.mascotFrame.setStyleSheet("QFrame { background: rgba(255,255,255,0.07); border-radius: 10px; }")
         mv = QVBoxLayout(self.mascotFrame); mv.setContentsMargins(10,8,10,8); mv.setSpacing(4)
-        mt = QLabel("YOUR CRAB"); mt.setStyleSheet("color: rgba(255,255,255,0.5); font-size: 7pt; letter-spacing: 0.8px; font-weight: 600; background: transparent;")
+        mt = QLabel("YOUR CRAB"); mt.setStyleSheet("color: #CBD5E1; font-size: 8pt; letter-spacing: 0.8px; font-weight: 600; background: transparent;")
         mv.addWidget(mt)
         row = QHBoxLayout(); row.setSpacing(8)
         self.mascotAccent = QFrame(); self.mascotAccent.setFixedSize(4, 34)
@@ -173,7 +173,7 @@ class Sidebar(QFrame):
         row.addWidget(self.mascotArt)
         vb = QVBoxLayout(); vb.setSpacing(1)
         self.mascotName = QLabel(""); self.mascotName.setStyleSheet("color: white; font-weight: 700; font-size: 9pt; background: transparent;")
-        self.mascotRole = QLabel(""); self.mascotRole.setStyleSheet("color: rgba(255,255,255,0.62); font-size: 7pt; background: transparent;")
+        self.mascotRole = QLabel(""); self.mascotRole.setStyleSheet("color: #CBD5E1; font-size: 8pt; background: transparent;")
         vb.addWidget(self.mascotName); vb.addWidget(self.mascotRole)
         row.addLayout(vb); row.addStretch()
         mv.addLayout(row)
@@ -194,9 +194,9 @@ class Sidebar(QFrame):
             from .. import __version__ as verStr
         except: verStr = "0.6.11"
         ver.setText(f"SoftShell {verStr}\nShell shock making you crabby?")
-        ver.setStyleSheet("color: rgba(255,255,255,0.40); font-size: 6.5pt; background: transparent;")
+        ver.setStyleSheet("color: #CBD5E1; font-size: 8pt; background: transparent;")
         bottom.addWidget(ver)
-        gift = QLabel("Give the gift of crabs."); gift.setAlignment(Qt.AlignCenter); gift.setStyleSheet("color: rgba(255,255,255,0.35); font-size: 6.5pt; font-style: italic; background: transparent;")
+        gift = QLabel("Give the gift of crabs."); gift.setAlignment(Qt.AlignCenter); gift.setStyleSheet("color: #CBD5E1; font-size: 8pt; font-style: italic; background: transparent;")
         bottom.addWidget(gift)
         v.addLayout(bottom)
         self.set_mascot(mascot)
@@ -266,7 +266,7 @@ class DashboardPanel(QWidget):
 
         # stats grid 4 cards — init with real stats to avoid placeholder mismatch
         try:
-            from ..desktop.stats import get_cpu_percent, get_memory, get_disk, get_gpu
+            from ..desktop.stats import get_cpu_percent, get_memory, get_disk, get_gpu_async as get_gpu
             _cpu = get_cpu_percent(sample_ms=80)
             _mem = get_memory()
             _disk = get_disk("/")
@@ -277,7 +277,8 @@ class DashboardPanel(QWidget):
             mem_pct = _mem["pct"] if _mem["pct"] is not None else 0
             disk_val = _disk["label"]; disk_sub = f"{_disk['free']//(1<<30)} GB free" if _disk.get("free") else "—"
             disk_pct = _disk["pct"] if _disk["pct"] is not None else 0
-            gpu_val = _gpu["label"]; gpu_sub = _gpu["kind"]
+            gpu_val = _gpu["label"] if _gpu.get("present") or _gpu.get("method") == "pending" else "No GPU"
+            gpu_sub = _gpu.get("detail", _gpu["kind"])
         except:
             cpu_val, cpu_sub, mem_val, mem_sub, mem_pct, disk_val, disk_sub, disk_pct, gpu_val, gpu_sub = "—", "system", "—", "—", 0, "—", "free", 0, "—", "graphics"
         grid = QGridLayout(); grid.setSpacing(10)
@@ -295,7 +296,7 @@ class DashboardPanel(QWidget):
             cf = QFrame(); cf.setObjectName("card")
             cf.setFixedHeight(84)
             cv = QVBoxLayout(cf); cv.setContentsMargins(12,10,12,10); cv.setSpacing(6)
-            cv.addWidget(QLabel(f"<span style='font-size:7pt; letter-spacing:0.5px; font-weight:600; color:{MUTED};'>{label.upper()}</span>"))
+            cv.addWidget(QLabel(f"<span style='font-size:8pt; letter-spacing:0.5px; font-weight:600; color:{MUTED};'>{label.upper()}</span>"))
             chart = ChartBar(vals, color=color); cv.addWidget(chart)
             setattr(self, f"chart_{label.split()[0].lower()}", chart)
             charts.addWidget(cf)
@@ -423,23 +424,23 @@ class DashboardPanel(QWidget):
             if hasattr(self, "chart_disk"): self.chart_disk.set_values(self._history_disk)
         except: self.diskCard.set_value("—", 0)
 
-        # GPU (AMD aware)
+        # GPU (AMD ROCm aware — structured metrics only, never raw diagnostics)
         try:
             g = get_gpu()
-            if g["present"]:
-                self.gpuCard.set_value(g["label"], None)
-                # show detail as sub
-                # hack: update card's second line via findChildren
-                for lbl in self.gpuCard.findChildren(QLabel):
-                    if "No GPU" in lbl.text() or "GPU" in lbl.text() or "Intel" in lbl.text() or "NVIDIA" in lbl.text() or "AMD" in lbl.text() or "graphics" in lbl.text().lower():
-                        pass
-                # Add detail tooltip
-                self.gpuCard.setToolTip(g["detail"] + f" ({g['method']})")
-            else:
-                self.gpuCard.set_value(g["label"], None)
-                self.gpuCard.setToolTip(g["detail"])
+            detail = str(g.get("detail") or "").strip()
+            # Never place raw multi-line diagnostic output in a card.
+            if "\n" in detail:
+                detail = f"{g.get('label', 'GPU')} — telemetry summary unavailable"
+            elif len(detail) > 90:
+                detail = detail[:87] + "…"
+            gpu_label = g.get("label") if g.get("present") or g.get("method") == "pending" else "No GPU"
+            self.gpuCard.set_value(gpu_label or "GPU telemetry unavailable", None)
+            self.gpuCard.set_sub(detail)
+            from .stats import gpu_telemetry_tooltip
+            self.gpuCard.setToolTip(gpu_telemetry_tooltip(g))
         except Exception:
             self.gpuCard.set_value("—", None)
+            self.gpuCard.set_sub("unavailable")
 
         # Incidents
         try:
@@ -463,7 +464,7 @@ class DashboardPanel(QWidget):
                     row = QFrame(); row.setObjectName("listItem")
                     h = QHBoxLayout(row); h.setContentsMargins(8,6,8,6); h.setSpacing(8)
                     sev = inc.get("severity","medium")
-                    dot = QLabel("●"); dot.setStyleSheet(f"color: {DANGER if sev=='high' else WARNING if sev=='medium' else SUCCESS}; font-size: 7pt;")
+                    dot = QLabel("●"); dot.setStyleSheet(f"color: {DANGER if sev=='high' else WARNING if sev=='medium' else SUCCESS}; font-size: 8pt;")
                     h.addWidget(dot)
                     text = QLabel(f"{inc.get('app','?')} / {inc.get('kind','?')} — {inc.get('state','?')}")
                     text.setStyleSheet(f"color: {NAVY}; font-size: 8.5pt; font-weight: 500;")
@@ -505,6 +506,34 @@ class ShellWatchPanel(BackgroundTaskMixin, QWidget):
         self._init_background_tasks()
         self._build()
         self.refresh()
+        self._tray_icon = None
+        try:
+            if QSystemTrayIcon.isSystemTrayAvailable():
+                self._tray_icon = QSystemTrayIcon(QApplication.style().standardIcon(QStyle.SP_ComputerIcon), self)
+                self._tray_icon.setToolTip("SoftShell notifications")
+                self._tray_icon.activated.connect(lambda reason: self._show_notification_history() if reason == QSystemTrayIcon.Trigger else None)
+                self._tray_icon.show()
+        except Exception:
+            self._tray_icon = None
+        self._notification_timer = QTimer(self)
+        self._notification_timer.timeout.connect(self._retry_notification_delivery)
+        self._notification_timer.start(5000)
+
+    def _retry_notification_delivery(self):
+        try:
+            from ..watch.notifications import retry_pending
+            def tray_sender(title, message, _incident):
+                if self._tray_icon is None or not self._tray_icon.isVisible(): return {"sent":False,"error":"system tray unavailable"}
+                self._tray_icon.showMessage(title,message,QSystemTrayIcon.Information,5000)
+                return {"sent":True}
+            def in_app_sender(_title,message,_incident):
+                self._notification_banner.setText(message)
+                self._notification_banner.setVisible(True)
+                return {"sent":True}
+            retry_pending(tray_sender=tray_sender,in_app_sender=in_app_sender,limit=5)
+        except Exception as exc:
+            self._notification_banner.setText(f"Notification delivery unavailable: {type(exc).__name__}")
+            self._notification_banner.setVisible(True)
 
     def _build(self):
         root = QVBoxLayout(self); root.setContentsMargins(20,16,20,16); root.setSpacing(12)
@@ -527,7 +556,7 @@ class ShellWatchPanel(BackgroundTaskMixin, QWidget):
         cols = QHBoxLayout(); cols.setSpacing(10)
         left = Card(); lv = left.content; lv.setContentsMargins(12,10,12,10); lv.setSpacing(6)
         lv.addWidget(QLabel("<b style='color:#1C344F;'>Discovered applications</b>"))
-        lv.addWidget(QLabel("<span style='color:#64748B; font-size:8pt;'>Sources: apt/dpkg, systemd, docker, compose, projects</span>"))
+        lv.addWidget(QLabel("<span style='color:#475569; font-size:8pt;'>Sources: apt/dpkg, systemd, docker, compose, projects</span>"))
         self.discList = QListWidget(); self.discList.setMaximumHeight(120)
         lv.addWidget(self.discList)
         dh = QHBoxLayout(); discover = QPushButton("Discover"); discover.setObjectName("secondaryBtn"); discover.clicked.connect(self._discover)
@@ -537,7 +566,7 @@ class ShellWatchPanel(BackgroundTaskMixin, QWidget):
 
         right = Card(); rv = right.content; rv.setContentsMargins(12,10,12,10); rv.setSpacing(6)
         rv.addWidget(QLabel("<b style='color:#1C344F;'>Registered applications</b>"))
-        rv.addWidget(QLabel("<span style='color:#64748B; font-size:8pt;'>Monitored apps — per-app prefs, log sources</span>"))
+        rv.addWidget(QLabel("<span style='color:#475569; font-size:8pt;'>Monitored apps — per-app prefs, log sources</span>"))
         self.regList = QListWidget(); self.regList.setMaximumHeight(120)
         rv.addWidget(self.regList)
         rh = QHBoxLayout()
@@ -557,7 +586,7 @@ class ShellWatchPanel(BackgroundTaskMixin, QWidget):
         self.incList = QListWidget(); self.incList.setMinimumHeight(140)
         iv.addWidget(self.incList)
         btns = QHBoxLayout(); btns.setSpacing(6)
-        for label, handler in [("Inspect", self._inspect), ("Diagnose", self._diagnose), ("Repair", self._repair), ("Verify", self._verify), ("Dismiss", self._dismiss), ("Snooze", self._snooze)]:
+        for label, handler in [("Inspect", self._inspect), ("History", self._incident_history), ("Diagnose", self._diagnose), ("Repair", self._repair), ("Verify", self._verify), ("Dismiss", self._dismiss), ("Snooze", self._snooze)]:
             b = QPushButton(label); b.setObjectName("secondaryBtn"); b.clicked.connect(handler); btns.addWidget(b)
         btns.addStretch()
         iv.addLayout(btns)
@@ -567,10 +596,121 @@ class ShellWatchPanel(BackgroundTaskMixin, QWidget):
         notif = QFrame(); notif.setObjectName("card")
         nh = QHBoxLayout(notif); nh.setContentsMargins(12,8,12,8)
         nh.addWidget(QLabel("<b style='color:#1C344F;'>Notifications</b>"))
-        nh.addWidget(QLabel("<span style='color:#64748B; font-size:8pt;'>Quiet hours, rate limiting, actions — narrow, expiring, single-use</span>"))
+        nh.addWidget(QLabel("<span style='color:#475569; font-size:8pt;'>Quiet hours, rate limiting, actions — narrow, expiring, single-use</span>"))
+        self._notification_banner = QLabel("", notif)
+        self._notification_banner.setWordWrap(True)
+        self._notification_banner.setAccessibleName("In-app notification")
+        self._notification_banner.setVisible(False)
+        nh.addWidget(self._notification_banner)
         nh.addStretch()
+        history_btn=QPushButton("Delivery history"); history_btn.setObjectName("secondaryBtn")
+        history_btn.setAccessibleName("Open notification delivery history")
+        history_btn.clicked.connect(self._show_notification_history)
+        nh.addWidget(history_btn)
         root.addWidget(notif)
         root.addStretch()
+
+    def _show_notification_history(self):
+        try:
+            from .notification_router import NotificationRouter, project_notification_history
+            router = NotificationRouter()
+            severity_order={"critical":0,"high":0,"medium":1,"warning":1,"low":2,"info":3}
+            rows = sorted(router.history(), key=lambda row: (severity_order.get(row.get("severity","info"),3),-float(row.get("created_at",0))))
+            dialog = QDialog(self)
+            dialog.setWindowTitle("Notification center")
+            dialog.setMinimumSize(620, 420)
+            layout = QVBoxLayout(dialog)
+            filters = QHBoxLayout(); layout.addLayout(filters)
+            search = QLineEdit(dialog); search.setPlaceholderText("Filter by incident ID or notification text")
+            search.setAccessibleName("Filter notifications by incident or text")
+            status_filter = QComboBox(dialog); status_filter.addItems(["All", "Active", "Acknowledged", "Dismissed", "Delivered", "Queued", "Failed"])
+            status_filter.setAccessibleName("Filter notifications by status")
+            filters.addWidget(search); filters.addWidget(status_filter)
+            listing = QListWidget(dialog)
+            listing.setAccessibleName("Active and historical notifications")
+            visible_rows = []
+            def populate():
+                listing.clear(); visible_rows.clear()
+                selected_status=status_filter.currentText()
+                for row in project_notification_history(rows,query=search.text(),status=selected_status):
+                    state="dismissed" if row.get("dismissed") else "acknowledged" if row.get("acknowledged") else row.get("status", "unknown")
+                    item=QListWidgetItem(f"{row.get('severity','info').upper()} · {state} · {row.get('message','')}")
+                    item.setData(Qt.UserRole,row.get("notification_id")); listing.addItem(item); visible_rows.append(row)
+            populate(); search.textChanged.connect(populate); status_filter.currentTextChanged.connect(populate)
+            layout.addWidget(listing)
+            detail = QLabel("Select a notification to inspect its status and linked incident.", dialog)
+            detail.setWordWrap(True)
+            detail.setAccessibleName("Notification details")
+            layout.addWidget(detail)
+            buttons = QHBoxLayout()
+            layout.addLayout(buttons)
+            inspect_btn = QPushButton("Inspect incident")
+            approve_btn = QPushButton("Open approval workflow")
+            history_btn = QPushButton("View repair history")
+            ack_btn = QPushButton("Acknowledge")
+            dismiss_btn = QPushButton("Dismiss notification")
+            close_btn = QPushButton("Close")
+            for button in (inspect_btn, approve_btn, history_btn, ack_btn, dismiss_btn, close_btn):
+                button.setFocusPolicy(Qt.StrongFocus)
+                buttons.addWidget(button)
+            def current():
+                selected = listing.currentItem()
+                return next((r for r in visible_rows if selected and r.get("notification_id") == selected.data(Qt.UserRole)), None)
+            def update_detail(*_args):
+                row = current()
+                if row:
+                    detail.setText(f"{row.get('message')}\nSeverity: {row.get('severity')} · Delivery: {row.get('status')} via {row.get('delivery_method') or 'none'}\n"
+                        f"Attempt: {row.get('attempt_id') or 'not linked'}\nDelivery detail: {row.get('delivery_error') or 'No delivery failure recorded.'}")
+            listing.currentItemChanged.connect(update_detail)
+            def selected_incident():
+                row = current()
+                if not row: return None
+                from ..watch.incidents import get_incident
+                return get_incident(row.get("incident_id"))
+            def inspect():
+                incident = selected_incident()
+                if incident is None:
+                    QMessageBox.information(dialog, "Incident unavailable", "This notification's incident is no longer retained.")
+                else:
+                    QMessageBox.information(dialog, "Incident evidence", json.dumps(incident, indent=2)[:12000])
+            def navigate(handler_name):
+                incident = selected_incident()
+                if incident is None:
+                    QMessageBox.warning(dialog, "Incident unavailable", "No retained incident to open.")
+                    return
+                self.refresh()
+                for index, value in enumerate(getattr(self, "_all_incs", [])[-40:][::-1]):
+                    if value.get("id") == incident.get("id"):
+                        self.incList.setCurrentRow(index)
+                        break
+                dialog.accept()
+                getattr(self, handler_name)()
+            def acknowledge():
+                row = current()
+                if row:
+                    router.acknowledge(row["notification_id"])
+                    row["acknowledged"] = True
+                    item = listing.currentItem()
+                    if item: item.setText(f"{row.get('severity', 'info').upper()} · acknowledged · {row.get('message', '')}")
+                    update_detail()
+            def dismiss_notification():
+                row = current()
+                if row:
+                    router.handle_action(row["notification_id"], "dismiss")
+                    row["dismissed"] = True
+                    item = listing.currentItem()
+                    if item: item.setText(f"{row.get('severity', 'info').upper()} · dismissed · {row.get('message', '')}")
+                    update_detail()
+            inspect_btn.clicked.connect(inspect)
+            dismiss_btn.clicked.connect(dismiss_notification)
+            approve_btn.clicked.connect(lambda: navigate("_repair"))
+            history_btn.clicked.connect(lambda: navigate("_incident_history"))
+            ack_btn.clicked.connect(acknowledge)
+            close_btn.clicked.connect(dialog.accept)
+            if listing.count(): listing.setCurrentRow(0)
+            dialog.exec()
+        except Exception as exc:
+            QMessageBox.warning(self, "Notification history unavailable", str(exc))
 
     def _update_status(self):
         try:
@@ -707,6 +847,18 @@ class ShellWatchPanel(BackgroundTaskMixin, QWidget):
         from ..watch.incidents import get_incident
         detail = get_incident(inc["id"]) or inc
         QMessageBox.information(self, "Evidence", json.dumps(detail, indent=2)[:3000])
+
+    def _incident_history(self):
+        inc = self._selected_inc()
+        if not inc: return
+        try:
+            from ..watch.incidents import get_incident
+            from ..rescue.history import query_history
+            detail = get_incident(inc["id"]) or inc
+            timeline = query_history(incidents=[detail])
+            QMessageBox.information(self, "Incident repair history", json.dumps(timeline, indent=2)[:12000])
+        except Exception as exc:
+            QMessageBox.warning(self, "History unavailable", str(exc))
 
     def _diagnose(self):
         inc = self._selected_inc()
@@ -882,12 +1034,22 @@ class ShellWatchPanel(BackgroundTaskMixin, QWidget):
         self.companionEvent.emit("verification_started", f"Running bounded read-only verification for {inc.get('app', 'app')}.")
 
         def _done(result):
-            verified = isinstance(result, dict) and result.get("verified") is True
+            from ..rescue.presentation import present_verification
+            from ..watch.incidents import get_incident
+            current = get_incident(inc["id"]) or inc
+            verification = current.get("verification") or {}
+            view = present_verification(outcome=current.get("outcome_contract"), check=verification,
+                attempt_id=(current.get("outcome_contract") or {}).get("attempt_id"),
+                plan_id=(current.get("outcome_contract") or {}).get("plan_id"))
+            verified = bool(result.get("verified") is True and view.verified_success)
             self.companionEvent.emit(
                 "repair_verified" if verified else "repair_verification_failed",
-                f"{inc.get('app', 'app')} verification " + ("passed." if verified else "did not pass."),
+                f"{inc.get('app', 'app')}: {view.summary()}",
             )
-            QMessageBox.information(self, "Verify", json.dumps(result, indent=2))
+            QMessageBox.information(self, "Verify", view.summary() + "\\n\\n" +
+                f"Method: {view.verification_method or 'unavailable'}\\nActual: {view.actual_observation!r}\\n" +
+                f"Evidence: {view.supporting_evidence!r}\\nLimitations: {view.confidence_limitations!r}\\n" +
+                f"Next: {view.recommended_next_action}\\n\\n" + json.dumps(result, indent=2))
             self.refresh()
 
         def _failed(message):
@@ -936,12 +1098,14 @@ class RescuePanel(BackgroundTaskMixin, QWidget):
         run = QPushButton("Run repair…"); run.setObjectName("primaryBtn"); run.clicked.connect(self._run)
         verifyb = QPushButton("Verify"); verifyb.setObjectName("secondaryBtn"); verifyb.clicked.connect(self._verify)
         roll = QPushButton("Rollback"); roll.setObjectName("secondaryBtn"); roll.clicked.connect(self._rollback)
-        for b in [pick, dry, planb, run, verifyb, roll]: btns.addWidget(b)
+        history = QPushButton("Repair history"); history.setObjectName("secondaryBtn"); history.clicked.connect(self._history)
+        assess = QPushButton("Assess recovery"); assess.setObjectName("secondaryBtn"); assess.clicked.connect(self._assess_recovery)
+        for b in [pick, dry, planb, run, verifyb, roll, history, assess]: btns.addWidget(b)
         btns.addStretch()
         root.addLayout(btns)
         # bottom info
         info = QLabel("Rollback safety: only project-created .venv-rescue paths are removed (never pre-existing). Generic --yes never auto-authorizes HIGH.")
-        info.setWordWrap(True); info.setStyleSheet(f"color: {MUTED}; font-size: 7.5pt; font-style: italic;")
+        info.setWordWrap(True); info.setStyleSheet(f"color: {MUTED}; font-size: 8pt; font-style: italic;")
         root.addWidget(info)
         root.addStretch()
 
@@ -1113,20 +1277,69 @@ class RescuePanel(BackgroundTaskMixin, QWidget):
 
         self._start_background_task(lambda: self._make_plan(p), _execute_approved_plan, _failed)
 
+    def _assess_recovery(self):
+        if not self.path:
+            return
+        try:
+            from ..rescue.recovery import assess_recovery
+            result = assess_recovery(self.path)
+            self._log(json.dumps(result, indent=2))
+        except Exception as exc:
+            self._log(f"Recovery assessment unavailable: {exc}")
+
+    def _history(self):
+        if not self.path:
+            return
+        from ..rescue.history import query_history
+        try:
+            result = query_history(self.path)
+            self._log(f"Repair history — {result['total']} attempt(s)")
+            for attempt in result["attempts"]:
+                self._log(f"[{attempt['status']}] {attempt['started_at'] or 'unknown'} attempt={attempt['attempt_id']}")
+                view = attempt.get("presentation", {})
+                if view:
+                    self._log(f"  {view.get('verification_outcome', 'unavailable')}: {view.get('recommended_next_action', '')}")
+                for op in attempt["operations"]:
+                    self._log(f"  {op.get('status')}: {op.get('operation', '(details unavailable)')}")
+                    if op.get("error"): self._log(f"    error: {op['error']}")
+                if attempt.get("verification"):
+                    self._log(f"  verification: {attempt['verification'].get('status', 'unavailable')} — {attempt['verification'].get('method') or 'no method'}")
+                if attempt.get("rollback"): self._log(f"  rollback events: {len(attempt['rollback'])}")
+                for error in attempt.get("errors", []): self._log(f"  error: {error}")
+                if attempt["status"] == "interrupted":
+                    self._log("  Recovery: inspect current resource state; no automatic retry.")
+            if result["truncated"]: self._log("History output is limited; use CLI filters for older entries.")
+        except Exception as exc:
+            self._log(f"History unavailable: {exc}")
+
     def _verify(self):
         if not self.path or self._background_tasks:
             return
         p = pathlib.Path(self.path)
         from ..rescue.verifier import verify as do_verify
+        from ..rescue.journal import Journal
+        verification_journal = Journal(p)
+        verification_attempt = verification_journal.start_verification()
         self.companionEvent.emit("verification_started", f"Running bounded verification checks for {p.name}.")
 
         def _done(result):
-            # Only the verifier's explicit application_verified result is a success signal.
-            verified_ok = isinstance(result, dict) and result.get("application_verified") is True
+            verification_journal.record_verification(result, attempt_id=verification_attempt)
+            # The shared contract is authoritative: health evidence must pass the
+            # complete verifier contract, not merely one launch probe.
+            verified_ok = (isinstance(result, dict) and
+                           (result.get("outcome_contract") or {}).get("status") == "verified_successful" and
+                           (result.get("outcome_contract") or {}).get("success") is True)
+            from ..rescue.presentation import present_verification
+            view = present_verification(outcome=result.get("outcome_contract"), attempt_id=verification_attempt)
             self.companionEvent.emit(
-                "rescue_verified" if verified_ok else "verify_failed",
-                f"{p.name} application verification " + ("passed." if verified_ok else "did not pass."),
+                "rescue_verified" if verified_ok and view.verified_success else "verify_failed",
+                f"{p.name}: {view.summary()}",
             )
+            self._log(view.summary())
+            self._log(f"Method: {view.verification_method or 'unavailable'}; expected: {view.expected_condition!r}; actual: {view.actual_observation!r}")
+            for evidence in view.supporting_evidence: self._log(f"Evidence: {evidence}")
+            if view.failure_or_uncertainty: self._log(f"Uncertainty/failure: {view.failure_or_uncertainty}")
+            self._log(f"Next: {view.recommended_next_action}")
             self._log(json.dumps(result, indent=2))
 
         def _failed(message):
@@ -1313,7 +1526,7 @@ class MascotsPanel(QWidget):
         curLbl = QLabel(f"Current: {cur} · {curInt} · profanity {'on' if curProf else 'off'}"); curLbl.setStyleSheet(f"color: {MUTED}; font-size: 8.5pt;"); v.addWidget(curLbl)
         self.curLbl = curLbl
         explain = QLabel("You can change treatment anytime without affecting technical capabilities. Personality is rendering only — risk, corrections, approvals unchanged. <b>Default: Sebashian + Crabby, profanity off.</b> Guardrail: humor targets technical mistakes/situations, never protected characteristics/genuine hardship.")
-        explain.setWordWrap(True); explain.setStyleSheet(f"color: {MUTED}; font-size: 7.5pt; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; padding: 6px;"); v.addWidget(explain)
+        explain.setWordWrap(True); explain.setStyleSheet(f"color: {MUTED}; font-size: 8pt; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; padding: 6px;"); v.addWidget(explain)
 
         # Illustrated Artwork Pack readiness bar (zero fake initials or emoji)
         artCard = QFrame(); artCard.setObjectName("card")
@@ -1324,7 +1537,8 @@ class MascotsPanel(QWidget):
         ah.addWidget(self.artStatusLbl, 1)
         impBtn = QPushButton("Load Artwork Folder…"); impBtn.setObjectName("secondaryBtn"); impBtn.clicked.connect(self._import_artwork)
         refBtn = QPushButton("Refresh Artwork"); refBtn.setObjectName("secondaryBtn"); refBtn.clicked.connect(self.refresh_artwork_slots)
-        ah.addWidget(impBtn); ah.addWidget(refBtn)
+        readinessBtn=QPushButton("Readiness…"); readinessBtn.setObjectName("secondaryBtn"); readinessBtn.clicked.connect(self._show_artwork_readiness)
+        ah.addWidget(impBtn); ah.addWidget(refBtn); ah.addWidget(readinessBtn)
         v.addWidget(artCard)
 
         for mid, info in MASCOT_DATA.items():
@@ -1347,7 +1561,7 @@ class MascotsPanel(QWidget):
                 _eng = PersonalityEngine(_cfg, seed=1, persist=False)
                 _prev = _eng.quip("greeting") or _eng.quip("typo") or _eng.quip("general") or ""
                 if _prev:
-                    pv = QLabel(f"Preview: “{_prev[:90]}”"); pv.setWordWrap(True); pv.setStyleSheet(f"color: {NAVY}; font-size: 7.5pt; font-style: italic;"); mv.addWidget(pv)
+                    pv = QLabel(f"Preview: “{_prev[:90]}”"); pv.setWordWrap(True); pv.setStyleSheet(f"color: {NAVY}; font-size: 8pt; font-style: italic;"); mv.addWidget(pv)
             except: pass
             ch.addLayout(mv, 1)
             btn = QPushButton("Select"); btn.setObjectName("secondaryBtn"); btn.clicked.connect(lambda checked, m=mid: self._select(m))
@@ -1364,8 +1578,8 @@ class MascotsPanel(QWidget):
         for lvl in ["sweet_supportive","professional","crabby","extra_salty","unhinged_crustacean"]:
             b = QPushButton(lvl); b.setObjectName("secondaryBtn"); b.clicked.connect(lambda checked, ll=lvl: self._intensity(ll)); h.addWidget(b)
         h.addStretch(); cl.addLayout(h)
-        cl.addWidget(QLabel(f"<span style='color:{MUTED}; font-size:7.5pt;'>Sweet & Supportive genuinely encouraging (Shelly's home); Professional clean; Crabby default dry; Extra Salty frequent; Unhinged maximum. Profanity is independent opt-in.</span>"))
-        ph = QHBoxLayout(); ph.addWidget(QLabel("<b style='color:#1C344F;'>Profanity</b> <span style='color:#64748B; font-size:8pt;'>Independent opt-in, off by default</span>"))
+        cl.addWidget(QLabel(f"<span style='color:{MUTED}; font-size:8pt;'>Sweet & Supportive genuinely encouraging (Shelly's home); Professional clean; Crabby default dry; Extra Salty frequent; Unhinged maximum. Profanity is independent opt-in.</span>"))
+        ph = QHBoxLayout(); ph.addWidget(QLabel("<b style='color:#1C344F;'>Profanity</b> <span style='color:#475569; font-size:8pt;'>Independent opt-in, off by default</span>"))
         onB = QPushButton("Enable profanity"); onB.setObjectName("secondaryBtn"); onB.clicked.connect(lambda: self._profanity(True)); ph.addWidget(onB)
         offB = QPushButton("Disable profanity"); offB.setObjectName("secondaryBtn"); offB.clicked.connect(lambda: self._profanity(False)); ph.addWidget(offB)
         ph.addStretch(); cl.addLayout(ph)
@@ -1390,21 +1604,34 @@ class MascotsPanel(QWidget):
 
     def _update_art_status(self):
         st = artwork_status()
+        try:
+            from .artwork_readiness import build_artwork_readiness
+            readiness=build_artwork_readiness(); counts=readiness.counts
+            states_p=counts.get("approved_installed_artwork",0)
+            awaiting=counts.get("awaiting_explicit_approval",0)
+            invalid=sum(value for key,value in counts.items() if key in ("invalid_supplied_artwork","duplicate_supplied_artwork","tampered_installed_artwork","missing_approved_install","installed_without_provenance","invalid_installed_artwork"))
+            state_detail=f"{states_p}/60 approved installed · {awaiting} awaiting approval · {invalid} invalid/unverified · {readiness.generated_fallback_count} generated fallbacks"
+        except Exception as exc:
+            state_detail=f"State artwork readiness unavailable ({type(exc).__name__}); procedural fallback remains active."
         ready = st.get("ready_mascots", [])
         slots_p = st.get("slots_present", 0)
         slots_e = st.get("slots_expected", 20)
-        states_p = st.get("expression_states_present", 0)
-        states_e = st.get("expression_states_expected", 60)
-        if st.get("all_mascots_have_art"):
-            self.artStatusLbl.setText(
-                f"<b>Crab Crew Illustrated Artwork:</b> {len(ready)}/5 characters loaded ({slots_p}/{slots_e} core slots active · "
-                f"12-state procedural companion engine active · {states_p}/{states_e} bespoke state pose PNGs)."
-            )
-        else:
-            self.artStatusLbl.setText(
-                f"<b>Crab Crew Illustrated Artwork Slots Ready:</b> {len(ready)}/5 character sprites installed ({slots_p}/{slots_e} slots). "
-                f"Drop transparent PNG/SVG/WebP sprites into <code>~/.local/share/softshell/assets/mascots/</code> or click <b>Load Artwork Folder…</b>."
-            )
+        self.artStatusLbl.setText(
+            f"<b>Crab Crew artwork:</b> {len(ready)}/5 mascots · {slots_p}/{slots_e} approved base slots. "
+            f"{state_detail}. Generated overlays are not counted as illustrations."
+        )
+
+    def _show_artwork_readiness(self):
+        try:
+            from .artwork_readiness import build_artwork_readiness
+            import json
+            report=build_artwork_readiness().to_dict()
+            counts=report["counts"]
+            summary=(f"60-slot state artwork readiness\nCounts: {counts}\n"
+                f"Generated fallbacks: {report['generated_fallback_count']}/60\n"
+                f"Manifest/source errors: {report['source_validation_errors']}\n\n"+json.dumps(report["slots"],indent=2)[:12000])
+            QMessageBox.information(self,"Artwork readiness",summary)
+        except Exception as exc: QMessageBox.warning(self,"Artwork readiness unavailable",str(exc))
 
     def refresh_artwork_slots(self):
         for mid, slot in self._art_slots.items():
@@ -1417,14 +1644,24 @@ class MascotsPanel(QWidget):
         if not folder:
             return
         try:
-            rep = install_artwork_directory(folder)
-            self.refresh_artwork_slots()
-            QMessageBox.information(
-                self,
-                "Artwork Imported",
-                f"Imported {rep['copied_count']} sprite file(s) for {', '.join(rep['mascots_updated']) or '0 mascots'}\n"
-                f"Location: {rep['installed_root']}",
-            )
+            from .artwork import preview_artwork_directory
+            import json
+            preview = preview_artwork_directory(folder)
+            valid = preview["valid_state_artwork_count"]
+            details = (f"Validated unique state artwork: {valid}/60\n"
+                       f"Missing: {preview['missing_state_slots']} · Base overrides requiring separate permission: {preview['base_override_count']}\n"
+                       "Generated overlays remain generated cues, not supplied bespoke artwork.\n\n"
+                       + json.dumps(preview, indent=2)[:12000])
+            choice = QMessageBox.question(self, "Artwork Preview — read only", details +
+                "\n\nInstall validated state assets? Existing art will not be overwritten.",
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if choice != QMessageBox.Yes:
+                return
+            rep = install_artwork_directory(folder, confirm=True)
+            if rep.get("imported"):
+                self.refresh_artwork_slots()
+            QMessageBox.information(self, "Artwork Import", rep.get("message", "Import complete") +
+                                    f"\nInstalled: {rep.get('imported_count', 0)}\nLocation: {rep['target_root']}")
         except Exception as e:
             QMessageBox.critical(self, "Artwork Import Failed", str(e))
 
@@ -1492,7 +1729,7 @@ class SettingsPanel(QWidget):
         # Desktop companion — live interactive controls
         compCard = Card(); cl = compCard.content; cl.setContentsMargins(12,10,12,10); cl.setSpacing(8)
         cl.addWidget(QLabel("<b style='color:#1C344F;'>Desktop companion</b>"))
-        cl.addWidget(QLabel("<span style='color:#64748B; font-size:8pt;'>Draggable, scalable, hide/show, always-on-top, reduced motion, quiet hours — never obstructs essential OS functions.</span>"))
+        cl.addWidget(QLabel("<span style='color:#475569; font-size:8pt;'>Draggable, scalable, hide/show, always-on-top, reduced motion, quiet hours — never obstructs essential OS functions.</span>"))
         row1 = QHBoxLayout(); row1.setSpacing(10)
         self.compEnableChk = QCheckBox("Enable desktop companion")
         self.compTopChk = QCheckBox("Always on top")
@@ -1545,24 +1782,24 @@ class SettingsPanel(QWidget):
         # Audio
         audCard = Card(); al = audCard.content; al.setContentsMargins(12,10,12,10); al.setSpacing(4)
         al.addWidget(QLabel("<b style='color:#1C344F;'>Audio</b>"))
-        al.addWidget(QLabel("<span style='color:#64748B; font-size:8pt;'>Volume · Mute · Quiet hours · Visual alternatives (no copyrighted OS assets). Optional post-release “Sounds of Suffering” audio identity — disabled by default.</span>"))
+        al.addWidget(QLabel("<span style='color:#475569; font-size:8pt;'>Volume · Mute · Quiet hours · Visual alternatives (no copyrighted OS assets). Optional post-release “Sounds of Suffering” audio identity — disabled by default.</span>"))
         v.addWidget(audCard)
 
         # Sharing
         shareCard = Card(accent=True); sl = shareCard.content; sl.setContentsMargins(12,10,12,10); sl.setSpacing(6)
         sl.addWidget(QLabel("<b style='color:#1C344F;'>Give the gift of crabs.</b>"))
-        sl.addWidget(QLabel("<span style='color:#64748B; font-size:8.5pt;'>Send a friend (or foe) an unforgettable gift. No comb necessary.</span>"))
+        sl.addWidget(QLabel("<span style='color:#475569; font-size:8.5pt;'>Send a friend (or foe) an unforgettable gift. No comb necessary.</span>"))
         shareBtn = QPushButton("Give someone crabs."); shareBtn.setObjectName("primaryBtn"); shareBtn.clicked.connect(self._share)
         sl.addWidget(shareBtn, alignment=Qt.AlignLeft)
-        sl.addWidget(QLabel("<span style='color:#64748B; font-size:7.5pt; font-style:italic;'>Highly contagious. Technically beneficial.</span>"))
+        sl.addWidget(QLabel("<span style='color:#475569; font-size:8pt; font-style:italic;'>Highly contagious. Technically beneficial.</span>"))
         v.addWidget(shareCard)
 
         # Origin
-        origin = QLabel("<i style='color:#64748B; font-size:8pt;'>Two missing characters. Five crabs. One mission. “Oh, NOW you remember the dot and slash.” — Sebashian · ./softshell origin: zipview_1.2.2_amd64.deb needed ./ — Whether your treatment improves or deteriorates is entirely up to you. Season to taste.</i>")
+        origin = QLabel("<i style='color:#475569; font-size:8pt;'>Two missing characters. Five crabs. One mission. “Oh, NOW you remember the dot and slash.” — Sebashian · ./softshell origin: zipview_1.2.2_amd64.deb needed ./ — Whether your treatment improves or deteriorates is entirely up to you. Season to taste.</i>")
         origin.setWordWrap(True); v.addWidget(origin)
 
         # closing note
-        v.addWidget(QLabel("<span style='color:#64748B; font-size:7.5pt;'>Closing Command Center does not stop enabled ShellWatch monitoring (daemon independent).</span>"))
+        v.addWidget(QLabel("<span style='color:#475569; font-size:8pt;'>Closing Command Center does not stop enabled ShellWatch monitoring (daemon independent).</span>"))
         v.addStretch()
 
     def _save_exp(self, txt):
@@ -1979,28 +2216,65 @@ class MainWindow(QMainWindow):
             self.companion.set_mascot(mid, announce_handoff=True)
 
     def shutdown(self):
-        """Detach event listeners, stop timers/work callbacks, and close the companion."""
+        """Detach event listeners, stop every timer, and close the companion.
+
+        Idempotent: closing the window, quitting the app, and a Ctrl-C all
+        funnel through here, and repeated calls must not re-run teardown or
+        raise. Timers are stopped before panel teardown so a queued timeout
+        cannot fire against half-destroyed widgets.
+        """
         if self._shutting_down:
             return
         self._shutting_down = True
+
+        # 1. Stop every owned timer first.
         self._deactivate_companion_event_bridge()
+        if getattr(self, "_watch_bridge_timer", None) is not None:
+            self._watch_bridge_timer.stop()
         dash = self.panels.get("dashboard")
         if dash is not None and hasattr(dash, "_refresh_timer"):
             dash._refresh_timer.stop()
-        for panel in self.panels.values():
+        for timer_attr in ("_refresh_timer", "_clock_timer", "_stats_timer"):
+            timer = getattr(self, timer_attr, None)
+            if timer is not None and hasattr(timer, "stop"):
+                try:
+                    timer.stop()
+                except Exception:
+                    pass
+
+        # 2. Stop shared GPU polling before panel/widget teardown.
+        try:
+            from .stats import shutdown_gpu_sampler
+            shutdown_gpu_sampler()
+        except Exception:
+            pass
+
+        # 3. Stop panel background work.
+        for panel in list(self.panels.values()):
             if hasattr(panel, "_shutdown_background_tasks"):
-                panel._shutdown_background_tasks()
-        for signal, slot in self._managed_signal_connections:
+                try:
+                    panel._shutdown_background_tasks()
+                except Exception:
+                    pass
+
+        # 3. Drop signal connections we own.
+        for signal, slot in list(self._managed_signal_connections):
             try:
                 signal.disconnect(slot)
             except Exception:
                 pass
         self._managed_signal_connections.clear()
+
+        # 4. Tear down the companion window.
         if self.companion is not None:
-            self.companion.shutdown()
+            try:
+                self.companion.shutdown()
+            except Exception:
+                pass
 
     def closeEvent(self, event):
         self.shutdown()
+        event.accept()
         super().closeEvent(event)
 
     def open_crab_shack(self):
@@ -2025,9 +2299,36 @@ class MainWindow(QMainWindow):
                 self.open_crab_shack()
         except: pass
 
+def _install_sigint_handler(app):
+    """Turn SIGINT into a clean quit instead of a KeyboardInterrupt traceback.
+
+    Qt's event loop blocks in C++, so Python only raises KeyboardInterrupt
+    when a Python frame runs again — which is why Ctrl-C produced repeated
+    tracebacks and sometimes failed to exit. A watchdog timer gives the
+    interpreter a chance to run the handler promptly.
+    """
+    import signal
+
+    def _quit(*_args):
+        app.quit()
+
+    try:
+        signal.signal(signal.SIGINT, _quit)
+    except (ValueError, OSError):
+        return  # not on the main thread, or unsupported platform
+
+    watchdog = QTimer()
+    watchdog.setInterval(200)
+    watchdog.timeout.connect(lambda: None)  # no-op: lets Python run handlers
+    watchdog.start()
+    # Keep a reference so the timer is not garbage-collected.
+    app._softshell_sigint_watchdog = watchdog
+
+
 def run(companion_only: bool = False):
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("SoftShell")
+    _install_sigint_handler(app)
     if companion_only:
         from ..config import load_config
         cfg = load_config()
@@ -2045,10 +2346,30 @@ def run(companion_only: bool = False):
             initial_pos=init_pos,
         )
         comp.show_companion()
-        return app.exec()
+        return _exec_clean(app, comp)
     w = MainWindow()
     w.show()
-    return app.exec()
+    return _exec_clean(app, w)
+
+
+def _exec_clean(app, window):
+    """Run the event loop and always tear down, even on Ctrl-C or an error."""
+    try:
+        return app.exec()
+    except KeyboardInterrupt:
+        # Clean exit; no traceback, exit status 130 like the rest of the CLI.
+        return 130
+    finally:
+        try:
+            if hasattr(window, "shutdown"):
+                window.shutdown()
+        except Exception:
+            pass
+        try:
+            app.processEvents()
+        except Exception:
+            pass
+
 
 if __name__ == "__main__":
-    run()
+    raise SystemExit(run())

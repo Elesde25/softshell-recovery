@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, Signal, QSize
 from PySide6.QtGui import QFont
-from .qt_theme import BRAND, NAVY, BLUE, MIST, SALT, MUTED, CARD_BG, BORDER, MASCOT_COLORS, SUCCESS
+from .qt_theme import BRAND, BRAND_LOGO, BRAND_ON, NAVY, BLUE, MIST, SALT, MUTED, CARD_BG, BORDER, MASCOT_COLORS, SUCCESS
 from .qt_components import MascotArtSlot
 
 MASCOTS = {
@@ -44,7 +44,7 @@ def _brand_dot_slash() -> QLabel:
     w = QWidget()
     w.setStyleSheet("background: transparent;")
     h = QHBoxLayout(w); h.setContentsMargins(0,0,0,0); h.setSpacing(0)
-    dot = QLabel("./"); dot.setStyleSheet(f"color: {BRAND}; font-size: 11pt; font-weight: 800; background: transparent;")
+    dot = QLabel("./"); dot.setStyleSheet(f"color: {BRAND_LOGO}; font-size: 11pt; font-weight: 800; background: transparent;")
     name = QLabel("softshell"); name.setStyleSheet("color: white; font-size: 11pt; font-weight: 800; background: transparent;")
     h.addWidget(dot); h.addWidget(name); h.addStretch()
     return w
@@ -85,7 +85,7 @@ class ChoiceCard(QFrame):
     def update_style(self, sel: bool):
         if sel:
             self.setStyleSheet(f"QFrame#choiceCard {{ background: #FFF7F7; border: 1.5px solid {BRAND}; border-radius: 10px; }}")
-            self.check.setStyleSheet(f"background: {BRAND}; color: white; border: 1.5px solid {BRAND}; border-radius: 9px; font-size: 9pt;")
+            self.check.setStyleSheet(f"background: {BRAND_ON}; color: white; border: 1.5px solid {BRAND_ON}; border-radius: 9px; font-size: 9pt;")
             self.check.setText("✓")
         else:
             self.setStyleSheet("QFrame#choiceCard { background: white; border: 1.5px solid #E2E8F0; border-radius: 10px; } QFrame#choiceCard:hover { border: 1.5px solid #CBD5E1; }")
@@ -151,7 +151,7 @@ class CrabShackDialog(QDialog):
         self.progress.setTextVisible(False); self.progress.setFixedHeight(6)
         self.progress.setStyleSheet(f"QProgressBar {{ border: none; background: #E2E8F0; border-radius: 3px; }} QProgressBar::chunk {{ background: {BRAND}; border-radius: 3px; }}")
         pv.addWidget(self.progress)
-        self.stepLbl = QLabel("Step 1 of 8 — Welcome"); self.stepLbl.setStyleSheet(f"color: {MUTED}; font-size: 7.5pt; font-weight: 600; letter-spacing: 0.5px;")
+        self.stepLbl = QLabel("Step 1 of 8 — Welcome"); self.stepLbl.setStyleSheet(f"color: {MUTED}; font-size: 8pt; font-weight: 600; letter-spacing: 0.5px;")
         pv.addWidget(self.stepLbl)
         root.addWidget(progWrap)
 
@@ -170,7 +170,7 @@ class CrabShackDialog(QDialog):
         self.backBtn.clicked.connect(self._back)
         fh.addWidget(self.backBtn)
         fh.addStretch()
-        self.dots = QLabel("● ○ ○ ○ ○ ○ ○ ○"); self.dots.setStyleSheet(f"color: {MUTED}; letter-spacing: 2px; font-size: 7pt;")
+        self.dots = QLabel("● ○ ○ ○ ○ ○ ○ ○"); self.dots.setStyleSheet(f"color: {MUTED}; letter-spacing: 2px; font-size: 8pt;")
         fh.addWidget(self.dots)
         fh.addStretch()
         self.nextBtn = QPushButton("Continue →"); self.nextBtn.setObjectName("primaryBtn")
@@ -204,7 +204,7 @@ class CrabShackDialog(QDialog):
             mslot = MascotArtSlot(_mid, slot="portrait", size=64, show_empty_frame=False)
             cv.addWidget(mslot, alignment=Qt.AlignCenter)
             mlbl = QLabel(_minfo["name"]); mlbl.setAlignment(Qt.AlignCenter)
-            mlbl.setStyleSheet(f"color: {NAVY}; font-size: 7.5pt; font-weight: 700; background: transparent; border: none;")
+            mlbl.setStyleSheet(f"color: {NAVY}; font-size: 8pt; font-weight: 700; background: transparent; border: none;")
             cv.addWidget(mlbl)
             cbh.addWidget(cell, 1)
         v0.addWidget(crewBar)
@@ -317,10 +317,10 @@ class CrabShackDialog(QDialog):
         # Profanity toggle
         profRow = QFrame(); profRow.setStyleSheet(f"QFrame {{ background: white; border: 1px solid {BORDER}; border-radius: 8px; }}")
         ph = QHBoxLayout(profRow); ph.setContentsMargins(10,8,10,8); ph.setSpacing(8)
-        pt = QLabel("<b style='color:#1C344F;'>Allow stronger language?</b> <span style='color:#64748B; font-size:8pt;'>Off by default. Independent of sarcasm level.</span>")
+        pt = QLabel("<b style='color:#1C344F;'>Allow stronger language?</b> <span style='color:#475569; font-size:8pt;'>Off by default. Independent of sarcasm level.</span>")
         pt.setWordWrap(True); ph.addWidget(pt,1)
         self.profanityBtn = QPushButton("Off"); self.profanityBtn.setCheckable(True); self.profanityBtn.setFixedSize(64,28)
-        self.profanityBtn.setStyleSheet("QPushButton { background: #E2E8F0; color: #475569; border-radius: 14px; font-weight: 600; } QPushButton:checked { background: #EF4444; color: white; }")
+        self.profanityBtn.setStyleSheet("QPushButton { background: #E2E8F0; color: #475569; border-radius: 14px; font-weight: 600; } QPushButton:checked { background: #D63535; color: white; }")
         def toggleProf():
             checked = self.profanityBtn.isChecked()
             self.profanityBtn.setText("On" if checked else "Off")
@@ -331,7 +331,7 @@ class CrabShackDialog(QDialog):
         v.addWidget(profRow)
         # Guardrail note
         guard = QLabel("Humor never targets protected characteristics, genuine hardship, disabilities, or vulnerabilities — it targets technical mistakes and situations. Serious incidents prioritize clear assistance over comedy. Family-friendly preset: Shelly + Sweet & Supportive + profanity off.")
-        guard.setWordWrap(True); guard.setStyleSheet(f"color: {MUTED}; font-size: 7.5pt; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; padding: 6px;")
+        guard.setWordWrap(True); guard.setStyleSheet(f"color: {MUTED}; font-size: 8pt; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; padding: 6px;")
         v.addWidget(guard)
         # Family-friendly shortcut
         famBtn = QPushButton("Use family-friendly preset (Shelly + Sweet && Supportive, no profanity)"); famBtn.setObjectName("secondaryBtn")
@@ -346,7 +346,7 @@ class CrabShackDialog(QDialog):
         v.addWidget(famBtn)
         # Change anytime note
         changeNote = QLabel("You can change treatment anytime without affecting technical capabilities: Command Center → Crab Crew or <code>softshell personality set sweet_supportive</code> / <code>softshell mascot set shelly</code>")
-        changeNote.setWordWrap(True); changeNote.setStyleSheet(f"color: {MUTED}; font-size: 7.5pt;")
+        changeNote.setWordWrap(True); changeNote.setStyleSheet(f"color: {MUTED}; font-size: 8pt;")
         v.addWidget(changeNote)
         return p
 
@@ -403,7 +403,7 @@ class CrabShackDialog(QDialog):
         btn = QPushButton("Off")
         btn.setCheckable(True)
         btn.setFixedSize(64,28)
-        btn.setStyleSheet("QPushButton { background: #E2E8F0; color: #475569; border-radius: 14px; font-weight: 600; } QPushButton:checked { background: #10B981; color: white; }")
+        btn.setStyleSheet("QPushButton { background: #E2E8F0; color: #475569; border-radius: 14px; font-weight: 600; } QPushButton:checked { background: #047857; color: white; }")
         def toggle():
             checked = btn.isChecked()
             btn.setText("On" if checked else "Off")

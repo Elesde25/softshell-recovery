@@ -16,6 +16,55 @@ class Issue:
     evidence: str
     file: str | None = None
 
+def _python_requirement_satisfied(requirement: str, version: str) -> bool | None:
+    """Evaluate common PEP 440 numeric Python constraints without extra deps.
+
+    Returns None for syntax outside the supported numeric subset rather than
+    guessing that an unverifiable constraint is satisfied.
+    """
+    def parts(value: str):
+        match = re.fullmatch(r"\s*(\d+(?:\.\d+)*)(?:\.\*)?\s*", value)
+        return tuple(int(piece) for piece in match.group(1).split(".")) if match else None
+
+    actual = parts(version)
+    if actual is None:
+        return None
+
+    for clause in requirement.split(","):
+        match = re.fullmatch(r"\s*(===|==|!=|~=|>=|<=|>|<)\s*(\d+(?:\.\d+)*(?:\.\*)?)\s*", clause)
+        if not match:
+            return None
+        operator, raw = match.groups()
+        wildcard = raw.endswith(".*")
+        wanted = parts(raw[:-2] if wildcard else raw)
+        if wanted is None:
+            return None
+        size = max(len(actual), len(wanted))
+        left = actual + (0,) * (size - len(actual))
+        right = wanted + (0,) * (size - len(wanted))
+        if operator in ("==", "==="):
+            ok = actual[:len(wanted)] == wanted if wildcard else left == right
+        elif operator == "!=":
+            ok = actual[:len(wanted)] != wanted if wildcard else left != right
+        elif wildcard:
+            return None
+        elif operator == ">=": ok = left >= right
+        elif operator == "<=": ok = left <= right
+        elif operator == ">": ok = left > right
+        elif operator == "<": ok = left < right
+        elif operator == "~=":
+            if len(wanted) < 2:
+                return None
+            upper = (wanted[:-2] + (wanted[-2] + 1,)) if len(wanted) > 2 else (wanted[0] + 1,)
+            upper_size = max(len(actual), len(upper))
+            ok = left >= right and actual + (0,) * (upper_size-len(actual)) < upper + (0,) * (upper_size-len(upper))
+        else:
+            return None
+        if not ok:
+            return False
+    return True
+
+
 def analyze(scan: ScanResult, env: EnvReport) -> List[Issue]:
     issues: List[Issue] = []
     root = scan.path
@@ -42,16 +91,12 @@ def analyze(scan: ScanResult, env: EnvReport) -> List[Issue]:
             elif ".python-version" in proj.manifests:
                 py_req = proj.manifests[".python-version"]
             if py_req:
-                # simple check: e.g., ==3.11 or >=3.11,<3.13
-                m = re.search(r"3\.(\d+)", py_req)
-                if m and env.python.version:
-                    required_minor = int(m.group(1))
-                    env_minor = int(env.python.version.split(".")[1]) if "." in env.python.version else 0
-                    # If requirement is ==3.11 and env is 3.13 -> mismatch
-                    if "==" in py_req and f"3.{required_minor}" not in env.python.version:
+                # Evaluate supported numeric PEP 440 clauses; don't treat
+                # `==3.11` as any arbitrary 3.11.x patch release.
+                if env.python.version:
+                    compatible = _python_requirement_satisfied(py_req, env.python.version)
+                    if compatible is False:
                         issues.append(Issue(kind="version_mismatch", severity="medium", message=f"Requires Python {py_req}; system Python is {env.python.version}", evidence=f"pyproject.toml requires-python={py_req}, env={env.python.version}", file="pyproject.toml"))
-                    elif ">=" in py_req and env_minor < required_minor:
-                        issues.append(Issue(kind="version_mismatch", severity="medium", message=f"Requires Python {py_req}; system Python is {env.python.version}", evidence=f"requires {py_req}", file="pyproject.toml"))
             # Check missing dependencies: if requirements.txt exists but venv not present
             if "requirements.txt" in proj.manifests:
                 reqs = proj.manifests["requirements.txt"]

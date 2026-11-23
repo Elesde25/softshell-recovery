@@ -20,9 +20,13 @@ that cleanly separates core SoftShell behavior from character artwork files:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import struct
+import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import shutil
 from typing import Dict, List, Optional, Tuple
@@ -454,6 +458,12 @@ def _state_art_signature(roots: List[Path]) -> Tuple[object, ...]:
     """Cheap invalidation key for the state-art inventory, including new files."""
     signature: List[object] = [tuple(str(root) for root in roots)]
     for root in roots:
+        provenance = root / "provenance.json"
+        try:
+            stat = provenance.stat()
+            signature.append((str(provenance), stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns))
+        except OSError:
+            signature.append((str(provenance), None, None))
         for mid in MASCOT_SPECS:
             for directory in (root, root / mid, root / mid / "states"):
                 try:
@@ -466,7 +476,7 @@ def _state_art_signature(roots: List[Path]) -> Tuple[object, ...]:
                     try:
                         stat = cand.stat()
                         if cand.is_file():
-                            signature.append((str(cand), stat.st_size, stat.st_mtime_ns))
+                            signature.append((str(cand), stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns))
                     except OSError:
                         pass
             for state in EXPRESSION_STATES:
@@ -474,10 +484,28 @@ def _state_art_signature(roots: List[Path]) -> Tuple[object, ...]:
                     try:
                         stat = cand.stat()
                         if cand.is_file():
-                            signature.append((str(cand), stat.st_size, stat.st_mtime_ns))
+                            signature.append((str(cand), stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns))
                     except OSError:
                         pass
     return tuple(signature)
+
+
+def _state_artwork_manifest_approved(root: Path, mascot: str, state: str, candidate: Path) -> bool:
+    """Only state files explicitly recorded by the confirmed importer are trusted."""
+    manifest = root / "provenance.json"
+    try:
+        payload = json.loads(manifest.read_text(encoding="utf-8"))
+        if payload.get("schema_version") != 2 or not isinstance(payload.get("files"), list):
+            return False
+        resolved = candidate.resolve(strict=True)
+        if root.resolve() not in resolved.parents or candidate.is_symlink(): return False
+        digest = sha256_file(candidate)
+        return any(isinstance(item, dict) and item.get("kind") == "state" and
+            item.get("mascot") == mascot and item.get("slot") == state and
+            Path(item.get("installed", "")).resolve(strict=False) == resolved and
+            item.get("sha256") == digest for item in payload["files"])
+    except (OSError, ValueError, TypeError, AttributeError, json.JSONDecodeError):
+        return False
 
 
 def state_artwork_inventory(*, force_refresh: bool = False) -> Dict[str, object]:
@@ -515,6 +543,7 @@ def state_artwork_inventory(*, force_refresh: bool = False) -> Dict[str, object]
     distinct_files: List[Dict[str, str]] = []
     actual_file_count = 0
     corrupt_file_count = 0
+    unapproved_file_count = 0
 
     for mid in MASCOT_SPECS:
         per_state: Dict[str, Dict[str, object]] = {}
@@ -532,10 +561,22 @@ def state_artwork_inventory(*, force_refresh: bool = False) -> Dict[str, object]
 
             for candidate in candidates:
                 try:
+                    resolved_candidate = candidate.resolve(strict=True)
+                    owning_root = next((root for root in roots if root.resolve() in resolved_candidate.parents), None)
+                    if candidate.is_symlink() or owning_root is None or candidate.stat().st_size > 32 * 1024 * 1024:
+                        unapproved_file_count += 1
+                        duplicate_reason = "unapproved_or_unsafe_path"
+                        duplicate_of = None
+                        continue
                     byte_hash, pixel_hash = _asset_fingerprint(candidate)
                 except Exception:
                     corrupt_file_count += 1
                     duplicate_reason = "corrupt_or_unsupported"
+                    duplicate_of = None
+                    continue
+                if not any(_state_artwork_manifest_approved(root, mid, state, candidate) for root in roots if root in candidate.parents):
+                    unapproved_file_count += 1
+                    duplicate_reason = "unapproved_manifest"
                     duplicate_of = None
                     continue
                 if byte_hash in core_byte_hashes or pixel_hash in core_pixel_hashes:
@@ -592,6 +633,7 @@ def state_artwork_inventory(*, force_refresh: bool = False) -> Dict[str, object]
         "state_artwork_slots_expected": total_expected,
         "state_artwork_files_found": actual_file_count,
         "corrupt_or_unsupported_state_artwork_count": corrupt_file_count,
+        "unapproved_state_artwork_count": unapproved_file_count,
         "distinct_state_artwork_count": len(distinct_files),
         "distinct_state_artwork_files": distinct_files,
         "states_using_neutral_fallback": fallback_states,
@@ -699,84 +741,408 @@ def artwork_status() -> Dict[str, object]:
     }
 
 
-def install_artwork_directory(source_dir: str | Path, dest_dir: Optional[Path] = None) -> Dict[str, object]:
-    """Import illustrated Crab Crew assets from `source_dir` into user artwork storage.
+def _artwork_dimensions(path: Path, data: bytes) -> Tuple[int, int, str]:
+    """Headless structural validation and dimensions for supported artwork formats."""
+    ext = path.suffix.lower()
+    if ext == ".png":
+        if len(data) < 24 or not data.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError("invalid PNG signature or truncated header")
+        width, height = struct.unpack_from(">II", data, 16)
+        _validate_art_dimensions(width, height)
+        _png_rgba_pixels(data)  # CRC, chunk, compressed-pixel and filter validation
+        return width, height, "image/png"
+    if ext == ".webp":
+        if len(data) < 30 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+            raise ValueError("invalid WebP RIFF header")
+        riff_size = struct.unpack_from("<I", data, 4)[0]
+        if riff_size + 8 != len(data):
+            raise ValueError("WebP RIFF length mismatch")
+        chunk_type = data[12:16]
+        length = struct.unpack_from("<I", data, 16)[0]
+        payload = data[20:20 + length]
+        if len(payload) != length:
+            raise ValueError("truncated WebP image chunk")
+        if chunk_type == b"VP8X" and length >= 10:
+            width = 1 + int.from_bytes(payload[4:7], "little")
+            height = 1 + int.from_bytes(payload[7:10], "little")
+        elif chunk_type == b"VP8L" and length >= 5 and payload[0] == 0x2F:
+            bits = int.from_bytes(payload[1:5], "little")
+            width = (bits & 0x3FFF) + 1
+            height = ((bits >> 14) & 0x3FFF) + 1
+        elif chunk_type == b"VP8 " and length >= 10 and payload[3:6] == b"\x9d\x01\x2a":
+            width = struct.unpack_from("<H", payload, 6)[0] & 0x3FFF
+            height = struct.unpack_from("<H", payload, 8)[0] & 0x3FFF
+        else:
+            raise ValueError("unsupported or malformed WebP image chunk")
+        _validate_art_dimensions(width, height)
+        # Pixel decoder is required to verify that a header-only/truncated file is not accepted.
+        _asset_fingerprint(path)
+        return width, height, "image/webp"
+    if ext == ".svg":
+        if len(data) > 4 * 1024 * 1024:
+            raise ValueError("SVG exceeds 4 MiB safety limit")
+        root = ET.fromstring(data)
+        if root.tag.rsplit("}", 1)[-1].lower() != "svg":
+            raise ValueError("SVG root element is not <svg>")
+        for element in root.iter():
+            tag = element.tag.rsplit("}", 1)[-1].lower()
+            if tag in {"script", "foreignobject", "iframe", "object", "embed"}:
+                raise ValueError(f"unsafe SVG element: {tag}")
+            for key, value in element.attrib.items():
+                key_local = key.rsplit("}", 1)[-1].lower()
+                val = value.strip().lower()
+                if key_local.startswith("on") or key_local in {"href", "src"} and not val.startswith(("#", "data:image/")):
+                    raise ValueError(f"unsafe external/event SVG attribute: {key_local}")
+                if "url(" in val and not val.startswith("url(#"):
+                    raise ValueError("external SVG URL reference is not allowed")
+        def numeric(raw):
+            if not raw:
+                return None
+            raw = str(raw).strip().lower().removesuffix("px")
+            try: return float(raw)
+            except ValueError: return None
+        width, height = numeric(root.attrib.get("width")), numeric(root.attrib.get("height"))
+        view_box = root.attrib.get("viewBox") or root.attrib.get("viewbox")
+        if (width is None or height is None) and view_box:
+            try:
+                _x, _y, vbw, vbh = (float(part) for part in view_box.replace(",", " ").split())
+                width = width or vbw; height = height or vbh
+            except Exception:
+                raise ValueError("invalid SVG viewBox")
+        if width is None or height is None or width != int(width) or height != int(height):
+            raise ValueError("SVG needs numeric width/height or viewBox dimensions")
+        width, height = int(width), int(height)
+        _validate_art_dimensions(width, height)
+        return width, height, "image/svg+xml"
+    raise ValueError(f"unsupported artwork format: {ext or '(no extension)'}")
 
-    Recognizes both nested `<mascot>/<slot>.{png,svg,webp}` and flat
-    `<mascot>_<slot>.{png,svg,webp}` (or `<mascot>.png` -> `portrait.png`) layouts.
-    Writes a `provenance.json` manifest with SHA-256 digests alongside copied files.
+
+def _validate_art_dimensions(width: int, height: int) -> None:
+    if width < 64 or height < 64:
+        raise ValueError("artwork dimensions must be at least 64x64 pixels")
+    if width > 4096 or height > 4096 or width * height > 16_777_216:
+        raise ValueError("artwork dimensions exceed 4096px or 16 megapixels")
+
+
+def _slot_key_from_path(path: Path, source_root: Path):
+    """Return (kind, mascot, slot) for recognized nested or flat filename layouts."""
+    try: rel = path.relative_to(source_root)
+    except ValueError: return None
+    stem = path.stem.lower().replace("-", "_")
+    parts = [part.lower() for part in rel.parts]
+    if len(parts) >= 3 and parts[-2] == "states" and parts[-3] in MASCOT_SPECS and stem in EXPRESSION_STATES:
+        return ("state", parts[-3], stem)
+    if len(parts) >= 2 and parts[-2] in MASCOT_SPECS:
+        mascot = parts[-2]
+        if stem in EXPRESSION_STATES: return ("state", mascot, stem)
+        if stem in ARTWORK_SLOTS: return ("base", mascot, stem)
+        if stem == mascot: return ("base", mascot, "portrait")
+    for mascot in MASCOT_SPECS:
+        if stem == mascot: return ("base", mascot, "portrait")
+        prefix = mascot + "_"
+        if stem.startswith(prefix):
+            name = stem[len(prefix):]
+            if name in EXPRESSION_STATES: return ("state", mascot, name)
+            if name in ARTWORK_SLOTS: return ("base", mascot, name)
+    return None
+
+
+def _candidate_state_files(source_root: Path):
+    found = {mid: {state: [] for state in EXPRESSION_STATES} for mid in MASCOT_SPECS}
+    base = {mid: {slot: [] for slot in ARTWORK_SLOTS} for mid in MASCOT_SPECS}
+    for path in sorted(source_root.rglob("*")):
+        if not path.is_file():
+            continue
+        key = _slot_key_from_path(path, source_root)
+        if not key:
+            continue
+        kind, mascot, slot = key
+        record = {"path": str(path), "extension": path.suffix.lower(), "supported": path.suffix.lower() in SUPPORTED_EXTENSIONS}
+        if kind == "state": found[mascot][slot].append(record)
+        else: base[mascot][slot].append(record)
+    return found, base
+
+
+def _fingerprints_for_existing(roots: List[Path]):
+    fingerprints = {}
+    for root in roots:
+        for mid in MASCOT_SPECS:
+            for slot in ARTWORK_SLOTS:
+                for candidate in _candidate_files_in_root(root, mid, slot, is_state=False):
+                    if not candidate.is_file(): continue
+                    try:
+                        byte_hash, pixel_hash = _asset_fingerprint(candidate)
+                        fingerprints.setdefault(pixel_hash, str(candidate))
+                        fingerprints.setdefault(byte_hash, str(candidate))
+                    except Exception:
+                        pass
+            for state in EXPRESSION_STATES:
+                for candidate in _candidate_files_in_root(root, mid, state, is_state=True):
+                    if not candidate.is_file(): continue
+                    try:
+                        byte_hash, pixel_hash = _asset_fingerprint(candidate)
+                        fingerprints.setdefault(pixel_hash, str(candidate))
+                        fingerprints.setdefault(byte_hash, str(candidate))
+                    except Exception:
+                        pass
+    return fingerprints
+
+
+def validate_artwork_directory(source_dir: str | Path, *, dest_dir: Optional[Path] = None) -> Dict[str, object]:
+    """Validate supplied state art (all 60 slots) and base overrides without writes.
+
+    Validation is toolkit-independent. Each file must decode, have safe dimensions,
+    pass format/content checks, and be pixel-distinct from current artwork and the
+    other supplied candidates. Base-slot candidates are reported separately because
+    they would shadow existing approved artwork when installed in the user override root.
     """
     src = Path(source_dir).expanduser().resolve()
     if not src.is_dir():
         raise FileNotFoundError(f"Artwork source directory not found: {src}")
+    target_root = Path(dest_dir or user_mascots_dir()).expanduser().resolve()
+    state_files, base_files = _candidate_state_files(src)
+    existing_roots = [root for root in artwork_search_dirs() if root.is_dir()]
+    existing_hashes = _fingerprints_for_existing(existing_roots)
+    source_hashes = {}
+    base_results = []
 
-    target_root = (dest_dir or user_mascots_dir()).expanduser()
-    target_root.mkdir(parents=True, exist_ok=True)
+    def validate_file(record, kind, mascot, name):
+        path = Path(record["path"])
+        item = {**record, "mascot": mascot, "slot": name, "kind": kind,
+                "status": "invalid", "width": None, "height": None,
+                "sha256": None, "pixel_hash": None, "duplicate_of": None,
+                "error": None}
+        try:
+            resolved = path.resolve(strict=True)
+            if src != resolved and src not in resolved.parents:
+                raise ValueError("source symlink escapes the selected artwork folder")
+            if path.is_symlink():
+                raise ValueError("symbolic-link assets are not imported")
+            size = path.stat().st_size
+            if size > 32 * 1024 * 1024:
+                raise ValueError("asset exceeds 32 MiB safety limit")
+            if not record["supported"]:
+                item["status"] = "unsupported_format"
+                item["error"] = f"Unsupported format {path.suffix or '(none)'}"
+                return item
+            data = path.read_bytes()
+            width, height, media_type = _artwork_dimensions(path, data)
+            byte_hash = hashlib.sha256(data).hexdigest()
+            if path.suffix.lower() == ".svg":
+                canonical = ET.canonicalize(data.decode("utf-8"), strip_text=True).encode("utf-8")
+                pixel_hash = hashlib.sha256(canonical).hexdigest()
+            else:
+                actual_byte_hash, pixel_hash = _asset_fingerprint(path)
+                byte_hash = actual_byte_hash
+            item.update(status="valid", width=width, height=height, media_type=media_type,
+                        sha256=byte_hash, pixel_hash=pixel_hash)
+            duplicate = existing_hashes.get(pixel_hash) or existing_hashes.get(byte_hash)
+            if duplicate:
+                item.update(status="duplicate_artwork", duplicate_of=duplicate)
+            elif pixel_hash in source_hashes or byte_hash in source_hashes:
+                item.update(status="duplicate_artwork", duplicate_of=source_hashes.get(pixel_hash, source_hashes.get(byte_hash)))
+            else:
+                source_hashes[pixel_hash] = str(path)
+                source_hashes[byte_hash] = str(path)
+        except Exception as exc:
+            item["status"] = "invalid_content"
+            item["error"] = f"{type(exc).__name__}: {exc}"
+        return item
 
-    copied: List[Dict[str, str]] = []
-    for p in sorted(src.rglob("*")):
-        if not p.is_file() or p.suffix.lower() not in SUPPORTED_EXTENSIONS:
-            continue
-        stem = p.stem.lower().replace("-", "_")
-        parent_name = p.parent.name.lower()
-        grandparent_name = p.parent.parent.name.lower() if p.parent.parent else ""
+    state_slots = {}
+    valid_imports = []
+    for mascot in MASCOT_SPECS:
+        state_slots[mascot] = {}
+        for state in EXPRESSION_STATES:
+            candidates = state_files[mascot][state]
+            existing_candidates = [
+                candidate for root in existing_roots
+                for candidate in _candidate_files_in_root(root, mascot, state, is_state=True)
+                if candidate.is_file()
+            ]
+            existing_path = str(existing_candidates[0]) if existing_candidates else None
+            if not candidates:
+                result = {"mascot": mascot, "state": state, "status": "missing",
+                          "candidate": None, "existing_artwork": existing_path,
+                          "generated_overlay": True, "will_modify_existing": False}
+            elif len(candidates) != 1:
+                result = {"mascot": mascot, "state": state, "status": "multiple_candidates",
+                          "candidate": None, "candidates": candidates,
+                          "existing_artwork": existing_path, "generated_overlay": True,
+                          "will_modify_existing": False}
+            else:
+                checked = validate_file(candidates[0], "state", mascot, state)
+                result = {"mascot": mascot, "state": state, "candidate": checked,
+                          "existing_artwork": existing_path,
+                          "generated_overlay": True, "will_modify_existing": False}
+                if checked["status"] == "valid":
+                    if existing_candidates:
+                        result["status"] = "existing_slot_conflict"
+                        checked["error"] = "An existing state artwork file occupies this slot; automatic replacement is disabled"
+                    else:
+                        result["status"] = "valid"
+                        valid_imports.append({"kind": "state", "mascot": mascot, "slot": state,
+                                             "source": checked["path"], "sha256": checked["sha256"]})
+                else:
+                    result["status"] = checked["status"]
+            state_slots[mascot][state] = result
 
-        matched_mascot: Optional[str] = None
-        dest_rel: Optional[Path] = None
+    for mascot in MASCOT_SPECS:
+        for slot in ARTWORK_SLOTS:
+            for candidate in base_files[mascot][slot]:
+                checked = validate_file(candidate, "base", mascot, slot)
+                dest_path = target_root / mascot / f"{slot}{Path(candidate['path']).suffix.lower()}"
+                installed = next((str(root / mascot / f"{slot}{Path(candidate['path']).suffix.lower()}")
+                                  for root in existing_roots
+                                  if (root / mascot / f"{slot}{Path(candidate['path']).suffix.lower()}").exists()), None)
+                checked.update(existing_artwork=installed, would_shadow_approved=bool(installed or any(
+                    (root / mascot / f"{slot}{Path(candidate['path']).suffix.lower()}").exists()
+                    for root in existing_roots)), target=str(dest_path),
+                    status=("base_override_requires_explicit_permission" if checked["status"] == "valid" else checked["status"]))
+                base_results.append(checked)
 
-        if parent_name == "states" and grandparent_name in MASCOT_SPECS and stem in EXPRESSION_STATES:
-            matched_mascot = grandparent_name
-            dest_rel = Path(matched_mascot) / "states" / f"{stem}{p.suffix.lower()}"
-        elif parent_name in MASCOT_SPECS:
-            matched_mascot = parent_name
-            if stem in ARTWORK_SLOTS:
-                dest_rel = Path(matched_mascot) / f"{stem}{p.suffix.lower()}"
-            elif stem in EXPRESSION_STATES:
-                dest_rel = Path(matched_mascot) / "states" / f"{stem}{p.suffix.lower()}"
-            elif stem == matched_mascot:
-                dest_rel = Path(matched_mascot) / f"portrait{p.suffix.lower()}"
-        else:
-            for mid in MASCOT_SPECS:
-                if stem == mid:
-                    matched_mascot = mid
-                    dest_rel = Path(mid) / f"portrait{p.suffix.lower()}"
-                    break
-                if stem.startswith(mid + "_"):
-                    suffix_key = stem[len(mid) + 1 :]
-                    if suffix_key in ARTWORK_SLOTS:
-                        matched_mascot = mid
-                        dest_rel = Path(mid) / f"{suffix_key}{p.suffix.lower()}"
-                        break
-                    if suffix_key in EXPRESSION_STATES:
-                        matched_mascot = mid
-                        dest_rel = Path(mid) / "states" / f"{suffix_key}{p.suffix.lower()}"
-                        break
-
-        if matched_mascot and dest_rel:
-            out_path = target_root / dest_rel
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(p, out_path)
-            copied.append(
-                {
-                    "mascot": matched_mascot,
-                    "source": str(p),
-                    "installed": str(out_path),
-                    "sha256": sha256_file(out_path),
-                }
-            )
-
-    manifest_path = target_root / "provenance.json"
-    manifest_payload = {
-        "schema_version": 1,
-        "imported_from": str(src),
-        "installed_root": str(target_root),
-        "files": copied,
-    }
-    manifest_path.write_text(json.dumps(manifest_payload, indent=2), encoding="utf-8")
+    counts = {}
+    for slots in state_slots.values():
+        for result in slots.values(): counts[result["status"]] = counts.get(result["status"], 0) + 1
     return {
-        "installed_root": str(target_root),
-        "copied_count": len(copied),
-        "mascots_updated": sorted({c["mascot"] for c in copied}),
-        "manifest": str(manifest_path),
-        "files": copied,
+        "schema_version": 1,
+        "source": str(src),
+        "target_root": str(target_root),
+        "state_slots_expected": len(MASCOT_SPECS) * len(EXPRESSION_STATES),
+        "state_slots": state_slots,
+        "state_status_counts": counts,
+        "valid_state_artwork_count": sum(1 for items in state_slots.values() for item in items.values() if item["status"] == "valid"),
+        "missing_state_slots": sum(1 for items in state_slots.values() for item in items.values() if item["status"] == "missing"),
+        "base_artwork": base_results,
+        "base_override_count": sum(1 for item in base_results if item["status"] == "base_override_requires_explicit_permission"),
+        "approved_base_artwork_affected": [item for item in base_results if item.get("would_shadow_approved")],
+        "proposed_imports": valid_imports,
+        "existing_bespoke_state_count": state_artwork_inventory(force_refresh=True)["distinct_state_artwork_count"],
+        "bespoke_state_slots_total": len(MASCOT_SPECS) * len(EXPRESSION_STATES),
+        "preview_is_read_only": True,
     }
+
+
+def preview_artwork_directory(source_dir: str | Path, *, dest_dir: Optional[Path] = None) -> Dict[str, object]:
+    """Machine-readable read-only preview contract shared by CLI and GUI callers."""
+    return validate_artwork_directory(source_dir, dest_dir=dest_dir)
+
+
+def _atomic_json_write(path: Path, payload: Dict[str, object]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=".provenance-", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, path)
+    except Exception:
+        try: os.unlink(temp_name)
+        except OSError: pass
+        raise
+
+
+def install_artwork_directory(
+    source_dir: str | Path,
+    dest_dir: Optional[Path] = None,
+    *,
+    confirm: bool = False,
+    allow_base_overrides: bool = False,
+) -> Dict[str, object]:
+    """Validate, stage, and explicitly commit unique state artwork.
+
+    Preview is the default and never writes. Installation requires `confirm=True`.
+    Base artwork is only copied with the separate explicit allow flag; existing
+    installed files are never replaced by this importer.
+    """
+    preview = validate_artwork_directory(source_dir, dest_dir=dest_dir)
+    result = {**preview, "confirmed": bool(confirm), "imported": False, "imported_count": 0, "files": []}
+    if not confirm:
+        result["message"] = "Read-only preview only. Re-run with explicit confirmation to install validated assets."
+        return result
+    target_root = Path(dest_dir or user_mascots_dir()).expanduser().resolve()
+    imports = list(preview["proposed_imports"])
+    if allow_base_overrides:
+        for item in preview["base_artwork"]:
+            if item["status"] == "base_override_requires_explicit_permission":
+                source = Path(item["path"])
+                target = target_root / item["mascot"] / f"{item['slot']}{source.suffix.lower()}"
+                if not target.exists():
+                    imports.append({"kind": "base", "mascot": item["mascot"], "slot": item["slot"],
+                                    "source": str(source), "sha256": item["sha256"], "target": str(target)})
+    if not imports:
+        result["message"] = "No validated, non-conflicting assets are eligible for installation."
+        return result
+
+    target_root.mkdir(parents=True, exist_ok=True)
+    try:
+        old_manifest_path = target_root / "provenance.json"
+        if old_manifest_path.exists():
+            old_manifest = json.loads(old_manifest_path.read_text(encoding="utf-8"))
+            if not isinstance(old_manifest, dict) or not isinstance(old_manifest.get("files", []), list):
+                raise ValueError("Existing provenance manifest is malformed; no files were installed")
+        else:
+            old_manifest = {"schema_version": 2, "files": []}
+        installed = []
+        created_paths = []
+        with tempfile.TemporaryDirectory(prefix=".artwork-stage-", dir=str(target_root)) as stage_name:
+            stage = Path(stage_name)
+            staged = []
+            for index, item in enumerate(imports):
+                source = Path(item["source"]).resolve(strict=True)
+                if not Path(preview["source"]).resolve() in source.parents:
+                    raise ValueError("Artwork source changed to a path outside the selected directory")
+                destination = target_root / item["mascot"]
+                if item["kind"] == "state": destination = destination / "states" / f"{item['slot']}{source.suffix.lower()}"
+                else: destination = destination / f"{item['slot']}{source.suffix.lower()}"
+                if destination.exists() or destination.is_symlink():
+                    raise FileExistsError(f"Refusing to overwrite existing artwork: {destination}")
+                stage_path = stage / f"asset-{index}{source.suffix.lower()}"
+                shutil.copy2(source, stage_path)
+                actual_hash = sha256_file(stage_path)
+                if actual_hash != item["sha256"]:
+                    raise ValueError(f"Source changed during import: {source}")
+                staged.append((item, stage_path, destination, actual_hash))
+            # Hard-link within the destination filesystem gives atomic create-if-absent
+            # behavior and prevents racing over a file created after validation.
+            for item, stage_path, destination, actual_hash in staged:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                os.link(stage_path, destination)
+                created_paths.append((destination, actual_hash))
+                if item["kind"] == "state":
+                    validation = (preview.get("state_slots", {}).get(item["mascot"], {}).get(item["slot"]) or {}).get("candidate") or {}
+                else:
+                    validation = next((candidate for candidate in preview.get("base_artwork", [])
+                        if candidate.get("mascot") == item["mascot"] and candidate.get("slot") == item["slot"]
+                        and candidate.get("path") == item["source"]), {})
+                installed.append({"kind": item["kind"], "mascot": item["mascot"],
+                    "slot": item["slot"], "source": item["source"],
+                    "source_identity": {"basename": source.name, "source_path": str(source), "sha256": actual_hash},
+                    "installed": str(destination), "sha256": actual_hash,
+                    "validation": {"status": validation.get("status", "valid"), "width": validation.get("width"),
+                        "height": validation.get("height"), "media_type": validation.get("media_type"),
+                        "pixel_hash": validation.get("pixel_hash")},
+                    "approval": {"approved": True, "method": "explicit_confirm_argument",
+                        "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")},
+                    "installed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+            updated_files = list(old_manifest.get("files", [])) + installed
+            payload = {"schema_version": 2, "imported_from": preview["source"],
+                       "installed_root": str(target_root), "files": updated_files}
+            _atomic_json_write(old_manifest_path, payload)
+    except Exception as exc:
+        for path, expected_hash in reversed(locals().get("created_paths", [])):
+            try:
+                if path.is_file() and sha256_file(path) == expected_hash:
+                    path.unlink()
+            except OSError:
+                pass
+        result["error"] = f"{type(exc).__name__}: {exc}"
+        result["message"] = "Import failed; files created by this attempt were rolled back and the previous manifest was preserved."
+        return result
+
+    result.update(imported=True, imported_count=len(installed), copied_count=len(installed),
+                  mascots_updated=sorted({item["mascot"] for item in installed}), files=installed,
+                  manifest=str(target_root / "provenance.json"),
+                  message="Validated artwork installed atomically; source files were preserved.")
+    return result
