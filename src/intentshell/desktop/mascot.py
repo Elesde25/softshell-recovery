@@ -1,7 +1,7 @@
 """Crab Crew management — character selection, preview, intensity, profanity, packs."""
 from __future__ import annotations
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, filedialog, messagebox
 
 MASCOTS = {
     "sebashian": {"name": "Sebashian", "title": "The Burned-Out Sysadmin", "desc": "Red crab, black hoodie, coffee mug, exhausted. Secretly cares.", "color": "#DB7741"},
@@ -22,6 +22,13 @@ def build_mascot_panel(parent, on_change=None):
         cur=cfg.personality.mascot; cint=cfg.personality.intensity; cprof=cfg.personality.profanity
     except: cur="sebashian"; cint="crabby"; cprof=False
     ttk.Label(frm, text=f"Current: {cur} · {cint} · profanity {'on' if cprof else 'off'}").pack(anchor="w", pady=4)
+    readiness_var=tk.StringVar(value="Loading 60-slot artwork readiness…")
+    art_card=ttk.Frame(frm,style="Card.TFrame",padding=8); art_card.pack(fill="x",pady=4)
+    ttk.Label(art_card,textvariable=readiness_var,wraplength=620,takefocus=True).pack(side="left",fill="x",expand=True)
+    ttk.Button(art_card,text="Artwork readiness…",command=lambda:show_artwork_readiness(frm)).pack(side="left",padx=3)
+    ttk.Button(art_card,text="Load artwork folder…",command=lambda:import_artwork_folder(frm,readiness_var)).pack(side="left",padx=3)
+    ttk.Button(art_card,text="Refresh",command=lambda:refresh_artwork_readiness(readiness_var)).pack(side="left",padx=3)
+    refresh_artwork_readiness(readiness_var)
 
     for mid, info in MASCOTS.items():
         card = ttk.Frame(frm, style="Card.TFrame", padding=8)
@@ -56,6 +63,43 @@ def build_mascot_panel(parent, on_change=None):
     ttk.Label(frm, text="Community packs (JSON, no code execution):").pack(anchor="w", pady=6)
     ttk.Button(frm, text="Manage packs…", command=manage_packs).pack(anchor="w")
     return frm
+
+def refresh_artwork_readiness(variable):
+    try:
+        from .artwork_readiness import build_artwork_readiness
+        report=build_artwork_readiness(); counts=report.counts
+        approved=counts.get("approved_installed_artwork",0)
+        variable.set(f"State artwork: {approved}/60 approved and integrity-checked; {counts.get('awaiting_explicit_approval',0)} ready for explicit approval; "
+            f"{report.generated_fallback_count}/60 use generated fallback. Generated cues are not approved illustrations.")
+    except Exception as exc:
+        variable.set(f"Artwork readiness unavailable: {type(exc).__name__}")
+
+def show_artwork_readiness(parent):
+    try:
+        from .artwork_readiness import build_artwork_readiness
+        import json
+        report=build_artwork_readiness().to_dict()
+        win=tk.Toplevel(parent); win.title("Artwork readiness — 60 state slots"); win.geometry("760x520")
+        text=tk.Text(win,wrap="word",takefocus=True); text.pack(fill="both",expand=True,padx=8,pady=8)
+        text.insert("1.0",json.dumps(report,indent=2,ensure_ascii=False)); text.configure(state="disabled")
+        ttk.Button(win,text="Close",command=win.destroy).pack(anchor="e",padx=8,pady=6)
+    except Exception as exc: messagebox.showerror("Artwork readiness",str(exc))
+
+def import_artwork_folder(parent, readiness_var):
+    folder=filedialog.askdirectory(parent=parent,title="Select approved artwork package")
+    if not folder: return
+    try:
+        from .artwork import preview_artwork_directory,install_artwork_directory
+        import json
+        preview=preview_artwork_directory(folder)
+        details=(f"Unique validated state art: {preview['valid_state_artwork_count']}/60.\\n"
+                 f"Missing slots: {preview['missing_state_slots']}.\\n"
+                 "This read-only preview does not approve or install files.\\n\\n"+json.dumps(preview,indent=2)[:10000])
+        if not messagebox.askyesno("Artwork preview — explicit confirmation",details+"\\n\\nInstall only validated non-conflicting art? Existing assets will not be overwritten.",parent=parent): return
+        result=install_artwork_directory(folder,confirm=True)
+        messagebox.showinfo("Artwork import",result.get("message","Import complete")+f"\\nInstalled: {result.get('imported_count',0)}",parent=parent)
+        refresh_artwork_readiness(readiness_var)
+    except Exception as exc: messagebox.showerror("Artwork import failed",str(exc),parent=parent)
 
 def select_mascot(mid, cb):
     try:

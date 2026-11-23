@@ -202,8 +202,10 @@ def test_desktop_zero_placeholder_initials_and_zero_emoji_plus_live_sprite_loadi
         p2.end()
         st_img.save(str(mdir / "states" / "repair_success.png"))
 
-    rep = install_artwork_directory(raw_pack)
-    assert rep["copied_count"] == 20  # 5 mascots * (3 slots + 1 state)
+    preview = install_artwork_directory(raw_pack)
+    assert preview["preview_is_read_only"] is True and preview["imported"] is False
+    rep = install_artwork_directory(raw_pack, confirm=True, allow_base_overrides=True)
+    assert rep["imported_count"] == 20  # 5 mascots * (3 slots + 1 state)
     assert Path(rep["manifest"]).is_file()
 
     st1 = artwork_status()

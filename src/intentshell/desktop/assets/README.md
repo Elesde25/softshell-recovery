@@ -16,7 +16,7 @@ All **20 core character PNG assets** (`5` mascots × `4` slots) are deterministi
 
 ## Expression State Sheets (`0/60` — Pending Dedicated Art Production)
 
-Optional per-state pose overrides under `mascots/<mascot>/states/<state>.png` (`12` lifecycle expression states × `5` mascots = `60` optional state slots: `idle`, `noticing`, `investigating`, `waiting_approval`, `repairing`, `repair_success`, `repair_fail`, `irritated`, `sleeping`, `celebrating`, `handoff`, `overheating`) are intentionally left unpopulated (`0/60`) until bespoke multi-pose expression sheets are produced, rather than duplicating poses or substituting generic drawings. `QtCompanionWindow` renders the canonical `full.png` sprite paired with distinct state pills (`Standing by`, `Awaiting your approval`, `Side-eye engaged`, `Repair verified`, `Milestone unlocked`, etc.).
+Optional per-state pose overrides under `mascots/<mascot>/states/<state>.png` (`12` lifecycle expression states × `5` mascots = `60` optional state slots: `idle`, `noticing`, `investigating`, `waiting_approval`, `repairing`, `repair_success`, `repair_fail`, `irritated`, `sleeping`, `celebrating`, `handoff`, `overheating`) remain unpopulated (`0/60`) until bespoke multi-pose expression sheets are produced. Qt uses the approved canonical pose with vector overlays; the lightweight Tk companion now uses deterministic generated Canvas cues over the same unmodified approved pose. These generated UI overlays are not bespoke character illustrations and do not change the 0/60 inventory.
 
 ## Drop-In Override & Plain Edition Readiness
 

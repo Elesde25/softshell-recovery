@@ -11,6 +11,18 @@ STATE_FILE = "daemon_state.json"
 def daemon_state_path() -> Path:
     return watch_data_dir() / STATE_FILE
 
+def _create_notified_incident(*args, **kwargs):
+    """Create/update an incident then route a separate notification attempt."""
+    incident = create_incident(*args, **kwargs)
+    try:
+        from .notifications import route_incident
+        route_incident(incident)
+    except Exception:
+        # Notification persistence/delivery failure must never erase or alter the repair incident.
+        pass
+    return incident
+
+
 def daemon_tick():
     """One monitoring cycle — bounded, event-driven where feasible, with budgets."""
     cfg = load_watch_config()
@@ -19,26 +31,37 @@ def daemon_tick():
     incidents_before = len(load_incidents())
     start = time.time()
     events_seen = 0
+    adapter_errors: list[str] = []
+
+    def _note_adapter_error(adapter: str, exc: Exception) -> None:
+        # Keep diagnostics concise and bounded; the monitor must remain alive.
+        adapter_errors.append(f"{adapter}: {type(exc).__name__}: {str(exc)[:200]}")
+
+    try:
+        from .notifications import retry_pending
+        retry_pending(limit=20)
+    except Exception as exc:
+        _note_adapter_error("notification_retry", exc)
 
     # Budgets: enforce interval clamping is done by caller, but check max events
     # Disk (with threshold from config)
     try:
         from .adapters import adapter_disk
         for ev in adapter_disk(threshold_pct=cfg.disk_threshold_pct):
-            create_incident("system", ev["kind"], ev["message"], severity=ev.get("severity","high"))
+            _create_notified_incident("system", ev["kind"], ev["message"], severity=ev.get("severity","high"))
             events_seen += 1
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_adapter_error("disk", exc)
 
     # Docker if enabled or if docker present
     try:
         from .adapters import adapter_docker
         if cfg.enable_docker:
             for ev in adapter_docker():
-                create_incident("docker", ev["kind"], ev["message"], severity=ev.get("severity","medium"))
+                _create_notified_incident("docker", ev["kind"], ev["message"], severity=ev.get("severity","medium"))
                 events_seen += 1
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_adapter_error("docker", exc)
 
     # Journal if enabled
     try:
@@ -52,53 +75,53 @@ def daemon_tick():
             cursor = state.get("_journal_cursor")
             evs = adapter_journal(cursor=cursor)
             for ev in evs[:cfg.max_events_per_tick]:
-                create_incident("system", ev["kind"], ev["message"], severity="medium")
+                _create_notified_incident("system", ev["kind"], ev["message"], severity="medium")
                 if ev.get("cursor"):
                     state["_journal_cursor"] = ev["cursor"]
                 events_seen += 1
             # save updated cursor
             state_path.parent.mkdir(parents=True, exist_ok=True)
             state_path.write_text(json.dumps(state))
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_adapter_error("journal", exc)
 
     # APT if enabled
     try:
         from .adapters import adapter_apt
         if cfg.enable_apt:
             for ev in adapter_apt():
-                create_incident("system", ev["kind"], ev["message"], severity=ev.get("severity","medium"))
+                _create_notified_incident("system", ev["kind"], ev["message"], severity=ev.get("severity","medium"))
                 events_seen += 1
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_adapter_error("apt", exc)
 
     # cron
     try:
         from .adapters import adapter_cron
         for ev in adapter_cron():
-            create_incident("system", ev["kind"], ev["message"], severity=ev.get("severity","medium"))
+            _create_notified_incident("system", ev["kind"], ev["message"], severity=ev.get("severity","medium"))
             events_seen += 1
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_adapter_error("cron", exc)
 
     # process
     try:
         from .adapters import adapter_process
         for ev in adapter_process():
-            create_incident("system", ev["kind"], ev["message"], severity=ev.get("severity","medium"))
+            _create_notified_incident("system", ev["kind"], ev["message"], severity=ev.get("severity","medium"))
             events_seen += 1
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_adapter_error("process", exc)
 
     # GPU if enabled
     try:
         from .adapters import adapter_gpu
         if cfg.enable_gpu:
             for ev in adapter_gpu():
-                create_incident("system", ev["kind"], ev["message"], severity=ev.get("severity","high"))
+                _create_notified_incident("system", ev["kind"], ev["message"], severity=ev.get("severity","high"))
                 events_seen += 1
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_adapter_error("gpu", exc)
 
     # Logfile adapters for each registered app — with rotation/cursor per file
     regs = load_registry()
@@ -123,9 +146,10 @@ def daemon_tick():
                     kind = ev["kind"]
                     sev = "low" if kind == "permission_error" else "high" if "unhealthy" in kind or "oom" in kind else "medium"
                     # check quiet hours via config + rate limiting will be in notifications layer
-                    create_incident(rec["name"], kind, ev["message"], severity=sev)
+                    _create_notified_incident(rec["name"], kind, ev["message"], severity=sev)
                     events_seen += 1
-            except Exception:
+            except Exception as exc:
+                _note_adapter_error("logfile", exc)
                 continue
             # per-adapter time budget
             if time.time() - start > cfg.max_adapter_time_ms / 1000.0 * 5:
@@ -138,19 +162,20 @@ def daemon_tick():
             try:
                 from .adapters import adapter_http
                 for ev2 in adapter_http(url):
-                    create_incident(rec["name"], ev2["kind"], ev2["message"], severity=ev2.get("severity", "medium"))
+                    _create_notified_incident(rec["name"], ev2["kind"], ev2["message"], severity=ev2.get("severity", "medium"))
                     events_seen += 1
-            except Exception:
-                pass
+            except Exception as exc:
+                _note_adapter_error("http_health", exc)
 
     try:
         state_path.parent.mkdir(parents=True, exist_ok=True)
         # also store health
         state["_last_tick"] = time.time()
         state["_events_seen"] = events_seen
+        state["_adapter_errors"] = adapter_errors[:20]
         state_path.write_text(json.dumps(state))
-    except Exception:
-        pass
+    except Exception as exc:
+        _note_adapter_error("state", exc)
 
     # apply detection correlation after tick
     try:
@@ -163,7 +188,36 @@ def daemon_tick():
     incidents_after = len(load_incidents())
     # budget check
     elapsed = time.time() - start
-    return {"before": incidents_before, "after": incidents_after, "events": events_seen, "elapsed_ms": int(elapsed*1000), "enabled": True}
+    return {"before": incidents_before, "after": incidents_after, "events": events_seen,
+            "adapter_errors": adapter_errors[:20], "elapsed_ms": int(elapsed * 1000), "enabled": True}
+
+def _record_loop_error(error: Exception | None) -> None:
+    """Persist a bounded daemon-loop error for health diagnostics, atomically."""
+    path = daemon_state_path()
+    try:
+        state = json.loads(path.read_text()) if path.exists() else {}
+        if not isinstance(state, dict):
+            state = {}
+    except Exception:
+        state = {}
+    if error is None:
+        had_error = "_last_error" in state or "_last_error_time" in state
+        if not had_error:
+            return
+        state.pop("_last_error", None)
+        state.pop("_last_error_time", None)
+    else:
+        state["_last_error"] = f"{type(error).__name__}: {str(error)[:300]}"
+        state["_last_error_time"] = time.time()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps(state))
+        tmp.replace(path)
+    except OSError:
+        # Health reporting must never kill the recovery loop.
+        pass
+
 
 def run_daemon(poll_interval: int = 30, max_ticks: int | None = None):
     """Poll loop fallback — respects budgets, suitable when systemd unavailable."""
@@ -174,8 +228,9 @@ def run_daemon(poll_interval: int = 30, max_ticks: int | None = None):
     while True:
         try:
             daemon_tick()
-        except Exception:
-            pass
+            _record_loop_error(None)
+        except Exception as exc:
+            _record_loop_error(exc)
         ticks += 1
         if max_ticks and ticks >= max_ticks:
             break
@@ -197,6 +252,9 @@ def health_status() -> dict:
             info["age_sec"] = int(time.time() - st["_last_tick"]) if st.get("_last_tick") else None
             info["healthy"] = (info["age_sec"] is not None and info["age_sec"] < cfg.effective_interval()*3)
             info["events_seen"] = st.get("_events_seen", 0)
+            info["last_error"] = st.get("_last_error")
+            info["last_error_time"] = st.get("_last_error_time")
+            info["adapter_errors"] = st.get("_adapter_errors", [])
         except Exception:
             info["healthy"] = False
     else:

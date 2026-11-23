@@ -495,6 +495,10 @@ class CompanionWindow:
         self.quiet_hours = None
         self.enabled = True
         self._drag_start = None
+        self._transition_after_id = None
+        self._transition_generation = 0
+        self._overheat_after_id = None
+        self.artwork_source = "unavailable"
         self.engine = CompanionStateEngine(mascot=self.mascot, enabled=self.enabled)
 
     def show(self):
@@ -517,42 +521,182 @@ class CompanionWindow:
         c = Canvas(self.win, width=150, height=120, bg=MASCOTS[self.mascot]["color"], highlightthickness=0)
         c.pack()
         self._photo = None
-        try:
-            from .artwork import resolve_mascot_asset
-
-            asset = resolve_mascot_asset(self.mascot, slot="full", state=self.state)
-            if asset and asset.ext == ".png":
-                raw_photo = tk.PhotoImage(file=str(asset.path))
-                sub = max(1, raw_photo.width() // 88)
-                self._photo = raw_photo.subsample(sub, sub) if sub > 1 else raw_photo
-                c.create_image(75, 48, image=self._photo)
-        except Exception:
-            self._photo = None
-        if self._photo is None:
-            c.create_text(75, 48, text=MASCOTS[self.mascot]["name"], fill="white", font=("Lato", 13, "bold"))
-            c.create_text(75, 72, text=f"[{self.state}]", fill="white", font=("Lato", 8))
-            c.create_text(75, 108, text="Artwork unavailable", fill="white", font=("Lato", 7))
-        else:
-            c.create_text(75, 104, text=MASCOTS[self.mascot]["name"], fill="white", font=("Lato", 9, "bold"))
+        self._transition_after_id = None
+        self._transition_generation = 0
         c.bind("<Button-1>", self._on_click)
         c.bind("<B1-Motion>", self._on_drag)
         c.bind("<ButtonPress-1>", self._start_drag)
         self.canvas = c
+        self._render_state()
         self._update_state_label()
 
     def hide(self):
         if self.win:
+            for attr in ("_transition_after_id", "_overheat_after_id"):
+                after_id = getattr(self, attr, None)
+                if after_id is not None:
+                    try:
+                        self.win.after_cancel(after_id)
+                    except Exception:
+                        pass
+                    setattr(self, attr, None)
             try:
                 self.win.destroy()
             except Exception:
                 pass
             self.win = None
 
+    def _render_state(self, pose=(0, 0)):
+        """Draw approved mascot pixels plus a generated state overlay."""
+        if not self.win or not hasattr(self, "canvas"):
+            return
+        from .companion_visuals import STATE_CUES, load_approved_tk_artwork
+        from .artwork import resolve_mascot_asset
+
+        cue = STATE_CUES[self.state]
+        c = self.canvas
+        c.delete("all")
+        c.configure(bg=MASCOTS[self.mascot]["color"])
+        raw, _keepalive, self.artwork_source = load_approved_tk_artwork(
+            self.mascot, self.state, resolve_mascot_asset,
+            lambda path: tk.PhotoImage(file=path),
+        )
+        self._photo = None
+        if raw is not None:
+            try:
+                factor = max(1, (max(raw.width(), raw.height()) + 83) // 84)
+                self._photo = raw.subsample(factor, factor) if factor > 1 else raw
+                self._photo_source = raw
+            except Exception:
+                self._photo = None
+                self.artwork_source = "unavailable"
+        dx, dy = pose
+        if self._photo is not None:
+            c.create_image(75 + dx, 45 + dy, image=self._photo, tags=("mascot",))
+            c.create_text(75, 102, text=MASCOTS[self.mascot]["name"], fill="white",
+                          font=("Lato", 9, "bold"), tags=("name",))
+        else:
+            c.create_text(75, 43, text=MASCOTS[self.mascot]["name"], fill="white",
+                          font=("Lato", 12, "bold"), tags=("fallback",))
+            c.create_text(75, 67, text="Approved artwork unavailable", fill="white",
+                          font=("Lato", 7), tags=("fallback",))
+            self.artwork_source = "unavailable_with_generated_overlay"
+        self._draw_state_cue(c, cue.shape, cue.color)
+        c.create_text(75, 116, text=cue.label, fill="white", font=("Lato", 8, "bold"), tags=("state-label",))
+        try:
+            c.configure(takefocus=True)
+            c.bind("<FocusIn>", lambda _event: self.win.title(f"SoftShell — {MASCOTS[self.mascot]['name']} — {cue.accessibility}"))
+        except Exception:
+            pass
+
+    @staticmethod
+    def _draw_state_cue(canvas, shape: str, color: str):
+        """Compact Canvas glyphs; no emoji, new assets, or image mutation."""
+        x, y = 128, 18
+        canvas.create_oval(x-11, y-11, x+11, y+11, fill="#FFFFFF", outline=color, width=2, tags=("state-cue",))
+        if shape == "dot":
+            canvas.create_oval(x-4, y-4, x+4, y+4, fill=color, outline=color, tags=("state-cue",))
+        elif shape == "alert":
+            canvas.create_line(x, y-6, x, y+2, fill=color, width=3, tags=("state-cue",))
+            canvas.create_oval(x-1.5, y+5, x+1.5, y+8, fill=color, outline=color, tags=("state-cue",))
+        elif shape == "search":
+            canvas.create_oval(x-6, y-6, x+2, y+2, outline=color, width=2, tags=("state-cue",))
+            canvas.create_line(x+1, y+1, x+7, y+7, fill=color, width=2, tags=("state-cue",))
+        elif shape == "lock":
+            canvas.create_arc(x-5, y-8, x+5, y+3, start=0, extent=180, style="arc", outline=color, width=2, tags=("state-cue",))
+            canvas.create_rectangle(x-6, y-1, x+6, y+7, fill=color, outline=color, tags=("state-cue",))
+        elif shape == "gear":
+            canvas.create_oval(x-4, y-4, x+4, y+4, outline=color, width=2, tags=("state-cue",))
+            for dx, dy in ((0,-8),(0,8),(-8,0),(8,0),(-6,-6),(6,6),(-6,6),(6,-6)):
+                canvas.create_line(x+dx*.55, y+dy*.55, x+dx, y+dy, fill=color, width=2, tags=("state-cue",))
+        elif shape == "check":
+            canvas.create_line(x-7, y, x-2, y+5, x+7, y-6, fill=color, width=3, tags=("state-cue",))
+        elif shape == "cross":
+            canvas.create_line(x-5, y-5, x+5, y+5, fill=color, width=3, tags=("state-cue",))
+            canvas.create_line(x-5, y+5, x+5, y-5, fill=color, width=3, tags=("state-cue",))
+        elif shape == "stress":
+            canvas.create_line(x-7,y-6,x-2,y-6,x-2,y-1,x-7,y-1, fill=color, width=2, tags=("state-cue",))
+            canvas.create_line(x+7,y+6,x+2,y+6,x+2,y+1,x+7,y+1, fill=color, width=2, tags=("state-cue",))
+        elif shape == "sleep":
+            canvas.create_text(x, y, text="Zz", fill=color, font=("Lato", 8, "bold"), tags=("state-cue",))
+        elif shape == "sparkle":
+            canvas.create_line(x,y-7,x,y+7, fill=color, width=2, tags=("state-cue",))
+            canvas.create_line(x-7,y,x+7,y, fill=color, width=2, tags=("state-cue",))
+            canvas.create_line(x-5,y-5,x+5,y+5, fill=color, width=1, tags=("state-cue",))
+            canvas.create_line(x+5,y-5,x-5,y+5, fill=color, width=1, tags=("state-cue",))
+        elif shape == "arrows":
+            canvas.create_line(x-7,y-3,x+6,y-3, fill=color, arrow="last", width=2, tags=("state-cue",))
+            canvas.create_line(x+7,y+4,x-6,y+4, fill=color, arrow="last", width=2, tags=("state-cue",))
+        elif shape == "thermometer":
+            canvas.create_line(x,y-7,x,y+3, fill=color, width=3, tags=("state-cue",))
+            canvas.create_oval(x-3,y+2,x+3,y+8, fill=color, outline=color, tags=("state-cue",))
+
+    def _start_transition(self):
+        self._transition_generation += 1
+        generation = self._transition_generation
+        if self._transition_after_id is not None and self.win:
+            try:
+                self.win.after_cancel(self._transition_after_id)
+            except Exception:
+                pass
+            self._transition_after_id = None
+        if self.reduced_motion or not self.win:
+            self._render_state()
+            return
+        from .companion_visuals import pose_offset
+        frames = 0
+        def tick():
+            if generation != self._transition_generation or not self.win:
+                return
+            self._render_state(pose_offset(self.state, frames, self.reduced_motion))
+            if frames < 3:
+                self._transition_after_id = self.win.after(45, tick_next)
+            else:
+                self._transition_after_id = None
+        def tick_next():
+            nonlocal frames
+            frames += 1
+            tick()
+        tick()
+
+    def set_reduced_motion(self, enabled: bool):
+        self.reduced_motion = bool(enabled)
+        if self.reduced_motion:
+            self._transition_generation += 1
+            if self._transition_after_id is not None and self.win:
+                try: self.win.after_cancel(self._transition_after_id)
+                except Exception: pass
+                self._transition_after_id = None
+        self._render_state()
+
+    def set_enabled(self, enabled: bool):
+        self.enabled = bool(enabled)
+        self.engine.enabled = self.enabled
+        if self.enabled:
+            self.show()
+        else:
+            self.hide()
+
+    def set_mascot(self, mascot: str):
+        if mascot not in MASCOTS:
+            return False
+        self.mascot = mascot
+        self.engine.mascot = mascot
+        if self.win:
+            self._render_state()
+            self._update_state_label()
+        return True
+
     def set_state(self, state: str):
-        if state in STATES:
+        if self.enabled and state in STATES:
+            if state != "overheating" and self._overheat_after_id is not None and self.win:
+                try: self.win.after_cancel(self._overheat_after_id)
+                except Exception: pass
+                self._overheat_after_id = None
             self.state = state
             self.engine.state = state
             self._update_state_label()
+            self._start_transition()
 
     def trigger_overheat(self, failure_streak: int = 3):
         """Optional theatrical reaction after repeated errors — never interrupts assistance."""
@@ -560,9 +704,11 @@ class CompanionWindow:
             self.set_state("overheating")
             if self.win and not self.reduced_motion:
                 try:
-                    self.win.after(2500, lambda: self.set_state("idle"))
+                    if getattr(self, "_overheat_after_id", None) is not None:
+                        self.win.after_cancel(self._overheat_after_id)
+                    self._overheat_after_id = self.win.after(2500, lambda: self.set_state("idle"))
                 except Exception:
-                    pass
+                    self._overheat_after_id = None
             return OVERHEAT_MSG
         return None
 

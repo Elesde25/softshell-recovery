@@ -6,6 +6,7 @@
 .pytest_cache/
 .venv/
 __pycache__/
+*.egg-info/
 dist/*.deb
 dist/*.zip
 dist/*_0.1.0_all/

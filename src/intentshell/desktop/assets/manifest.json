@@ -191,7 +191,7 @@
     "canonical_pose_source": "idle (mapped from full.png approved lineup pose)",
     "bespoke_state_illustrations_present": 0,
     "bespoke_state_illustrations_total": 60,
-    "runtime_behavior": "QtCompanionWindow + CompanionStateEngine execute genuine event-driven transitions across all 12 states using the approved character cutout paired with distinct procedural Qt state animations and vector overlays (respecting reduced_motion), automatically preferring bespoke states/<state>.png artwork whenever supplied.",
+    "runtime_behavior": "QtCompanionWindow + CompanionStateEngine execute genuine event-driven transitions across all 12 states using the approved character cutout paired with procedural Qt overlays (respecting reduced_motion), automatically preferring bespoke states/<state>.png artwork whenever supplied. The Tk fallback uses deterministic generated Canvas state cues over the unchanged approved base pose, mapped from real Rescue and ShellWatch events; these cues are not bespoke illustrations.",
     "art_production_dependency": "60 bespoke hand-illustrated character expression pose drawings (12 states x 5 mascots) require dedicated artist illustration beyond the single-pose approved lineup sheet; no duplicate/cosmetic copies are fabricated."
   },
   "files_count": 20,

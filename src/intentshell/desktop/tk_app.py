@@ -68,6 +68,10 @@ def main():
     ttk.Checkbutton(right, text="Show technical details", variable=tech_var).pack(side="left", padx=4)
 
     # Notebook: Dashboard / ShellWatch / Rescue / AI / Mascots / Settings
+    companion_ref = {"window": None}
+    def companion_event(state, detail=""):
+        from .companion_visuals import dispatch_event
+        dispatch_event(companion_ref.get("window"), state, detail)
     nb = ttk.Notebook(root)
     nb.pack(fill="both", expand=True, padx=8, pady=4)
 
@@ -78,12 +82,12 @@ def main():
 
     # ShellWatch
     from .shellwatch import build_shellwatch_panel
-    sw = build_shellwatch_panel(nb)
+    sw = build_shellwatch_panel(nb, on_companion_event=companion_event)
     nb.add(sw, text="ShellWatch")
 
     # Rescue
     from .rescue import build_rescue_panel
-    rs = build_rescue_panel(nb)
+    rs = build_rescue_panel(nb, on_companion_event=companion_event)
     nb.add(rs, text="Rescue")
 
     # AI
@@ -97,6 +101,9 @@ def main():
     def on_mascot_change(mid):
         nonlocal mascot_val
         mascot_val = mid
+        companion_window = companion_ref.get("window")
+        if companion_window is not None:
+            companion_window.set_mascot(mid)
         # update dashboard label if needed
     ms = build_mascot_panel(nb, on_change=on_mascot_change)
     nb.add(ms, text="Mascots")
@@ -154,6 +161,7 @@ def main():
     comp_enabled = tk.BooleanVar(value=False)
     from .companion import CompanionWindow
     comp = CompanionWindow(root, mascot=mascot_val, on_open_cc=lambda: nb.select(0), on_change_mascot=lambda: nb.select(4))
+    companion_ref["window"] = comp
     def toggle_comp():
         comp.set_enabled(comp_enabled.get())
         if comp_enabled.get():
@@ -162,7 +170,7 @@ def main():
     ttk.Checkbutton(settings, text="Enable companion (draggable, scalable, hide/show, always-on-top, reduced motion, quiet hours)", variable=comp_enabled, command=toggle_comp).pack(anchor="w")
     # Reduced motion
     reduced = tk.BooleanVar(value=False)
-    ttk.Checkbutton(settings, text="Reduced motion (disable animations)", variable=reduced, command=lambda: setattr(comp, "reduced_motion", reduced.get())).pack(anchor="w")
+    ttk.Checkbutton(settings, text="Reduced motion (disable animations)", variable=reduced, command=lambda: comp.set_reduced_motion(reduced.get())).pack(anchor="w")
     ttk.Label(settings, text="Where desktop restricts overlay/positioning, graceful fallback provided (regular window). Must never obstruct essential OS functions or intercept unrelated input.", wraplength=600).pack(anchor="w", pady=2)
     # Companion states demo
     ttk.Label(settings, text="Companion states: idle, noticing, investigating, waiting_approval, repairing, repair_success, repair_fail, irritated, sleeping, celebrating, handoff").pack(anchor="w")
@@ -198,6 +206,11 @@ def main():
     def on_close():
         if comp_enabled.get():
             # keep daemon independent — nothing to stop
+            pass
+        try:
+            from .stats import shutdown_gpu_sampler
+            shutdown_gpu_sampler()
+        except Exception:
             pass
         root.destroy()
     root.protocol("WM_DELETE_WINDOW", on_close)

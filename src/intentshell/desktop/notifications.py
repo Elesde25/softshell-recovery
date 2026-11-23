@@ -1,20 +1,26 @@
-"""Desktop notifications bridge — notify-send where available, in-app fallback."""
+"""Compatibility desktop notification API backed by the shared headless router."""
 from __future__ import annotations
-import shutil, subprocess, time
 from typing import Dict
+from .notification_router import NotificationRouter
 
-def send_notification(title: str, body: str, urgency: str = "normal"):
-    """Try notify-send, else return fallback flag."""
-    if shutil.which("notify-send"):
-        try:
-            subprocess.run(["notify-send", title, body, "-u", urgency], timeout=2)
-            return {"sent": True, "method": "notify-send"}
-        except Exception as e:
-            return {"sent": False, "method": "notify-send", "error": str(e)}
-    # dbus fallback check
-    return {"sent": False, "method": "in-app", "reason": "notify-send not available — use in-app banner"}
 
-def notify_incident(incident: Dict):
-    title = f"SoftShell: {incident.get('kind')} in {incident.get('app')}"
-    body = incident.get("evidence","")[:200]
-    return send_notification(title, body, urgency="critical" if incident.get("severity")=="high" else "normal")
+def send_notification(title: str, body: str, urgency: str = "normal") -> dict:
+    """Attempt native delivery only; return sent=True only on confirmed zero exit."""
+    from .notification_router import shutil, subprocess
+    import os
+    executable=shutil.which("notify-send")
+    if not executable: return {"sent":False,"delivered":False,"method":"native","error":"notify-send unavailable"}
+    try:
+        proc=subprocess.run([executable,"--app-name=SoftShell","-u",urgency,title,body],
+            capture_output=True,text=True,timeout=2.0,shell=False,check=False)
+        sent=proc.returncode==0
+        return {"sent":sent,"delivered":sent,"method":"native","error":None if sent else f"notify-send exit {proc.returncode}"}
+    except Exception as exc:
+        return {"sent":False,"delivered":False,"method":"native","error":type(exc).__name__}
+
+
+def notify_incident(incident: Dict, *, tray_sender=None, in_app_sender=None, companion_enabled=True) -> dict:
+    """Deliver and persist a stable incident notification; never mutate repair outcome."""
+    from ..watch.notifications import route_incident
+    return route_incident(incident,tray_sender=tray_sender,in_app_sender=in_app_sender,
+                          companion_enabled=companion_enabled)

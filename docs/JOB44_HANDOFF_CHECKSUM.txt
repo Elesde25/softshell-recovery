@@ -1,0 +1,9 @@
+SoftShell Job 44 recovered handoff checksum
+
+Archive: dist/checkpoints/softshell-jobs8-44-recovered-handoff-v2.zip
+SHA-256: a2a76333faa8fe2e831536160131b8f49a2bd3dca6213962e0ce5ac508fd3b0f
+
+Embedded SHA256SUMS: 287 payload files; zero mismatches at verification.
+Archive ZIP integrity: passed.
+
+This recovered archive is not claimed equivalent to the unavailable original Jobs 8–42 archive. The source repository files are included separately in this PR branch.

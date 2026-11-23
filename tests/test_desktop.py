@@ -7,10 +7,14 @@ def test_desktop_import():
     for mod in ["intentshell.desktop.app","intentshell.desktop.dashboard","intentshell.desktop.shellwatch","intentshell.desktop.rescue","intentshell.desktop.ai_setup","intentshell.desktop.mascot","intentshell.desktop.companion","intentshell.desktop.theme","intentshell.desktop.explainshell","intentshell.desktop.notifications"]:
         __import__(mod)
 
-def test_desktop_no_gui():
+def test_desktop_no_gui_reports_dependency_state_without_launching():
     out = subprocess.run([sys.executable, "-m", "intentshell", "desktop", "--no-gui"], capture_output=True, text=True, timeout=5, env={**os.environ, "PYTHONPATH":"src"})
-    assert out.returncode == 0
-    assert "Desktop modules import OK" in out.stdout
+    assert "Desktop modules import OK" in out.stdout or "no usable GUI toolkit found" in out.stdout
+    assert "Traceback" not in out.stderr
+    if "no usable GUI toolkit found" in out.stdout:
+        assert out.returncode != 0
+    else:
+        assert out.returncode == 0
 
 def test_first_run_skip():
     # SKIPPING optional steps should not enable privileged monitoring
@@ -79,9 +83,10 @@ print('ok')
     assert "ok" in out.stdout
 
 def test_missing_graphical_env():
-    # Should not crash, just report missing display
+    # No-GUI mode diagnoses toolkit availability without importing the GUI stack.
     out = subprocess.run([sys.executable, "-m", "intentshell", "desktop", "--no-gui"], capture_output=True, text=True, timeout=5)
-    assert out.returncode == 0
+    assert "Desktop modules import OK" in out.stdout or "no usable GUI toolkit found" in out.stdout
+    assert "Traceback" not in out.stderr
 
 def test_existing_cli_regression():
     out = subprocess.run([sys.executable, "-m", "intentshell", "status"], capture_output=True, text=True, timeout=5, env={**os.environ, "PYTHONPATH":"src"})

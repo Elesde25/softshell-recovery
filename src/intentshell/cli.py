@@ -367,7 +367,7 @@ def cmd_rules(args):
         store2.close()
         print(_yellow(f"Deleted rule {args.delete_rule}") if ok else _red("Not found"))
 
-def cmd_doctor(args):
+def _cmd_doctor_impl(args):
     ctx = Context()
     cfg = load_config()
     # --ai probe: pluggable inference testing
@@ -463,7 +463,9 @@ def cmd_doctor(args):
 
     print(_bold("SoftShell doctor"))
     print()
-    issues = 0
+    errors = 0
+    warnings = 0
+    blocked = 0
     # canonical runtime & interpreter resolution
     from .runtime import resolve_runtime
     rt = resolve_runtime()
@@ -472,7 +474,7 @@ def cmd_doctor(args):
         print(_green(f"✓ Runtime Python: {rt.python} (v{rt.python_version}, {rt.install_kind}{src_note})"))
     else:
         print(_red(f"✗ Runtime Python unavailable: {rt.reason}"))
-        issues += 1
+        errors += 1
 
     # temporary user workarounds / migration guidance (non-destructive advisory, or backup-verified migration)
     if getattr(args, "migrate_workarounds", False):
@@ -493,6 +495,38 @@ def cmd_doctor(args):
             print(_dim(f"    Safe migration: {w.migration_cmd}"))
         print(_dim("    Or run `softshell doctor --migrate-workarounds` (creates a timestamped backup first)."))
 
+    # GUI toolkit — the Command Center needs PySide6; a missing one must be
+    # reported here rather than surfacing as a silent Tk downgrade later.
+    try:
+        from .desktop.gui_deps import probe_gui_toolkits, gui_dependency_help
+        gs = probe_gui_toolkits()
+        if gs.pyside6:
+            print(_green(f"✓ GUI toolkit: PySide6 {gs.pyside6_version} (Command Center available)"))
+            if gs.tk:
+                print(_green("✓ Tk toolkit: available (optional reduced fallback)"))
+            else:
+                print(_yellow(f"⚠ Tk fallback unavailable: {gs.tk_error or 'tkinter import failed'}"))
+                print(_dim("    Ubuntu / Debian: sudo apt install python3-tk (optional; Qt remains available)."))
+                warnings += 1
+        elif gs.pyside6_missing_lib:
+            print(_yellow(f"⚠ GUI toolkit: PySide6 present but {gs.pyside6_missing_lib} is missing"))
+            for guidance in gui_dependency_help(gs).splitlines():
+                if guidance:
+                    print(_dim(f"    {guidance}"))
+            warnings += 1
+        else:
+            print(_yellow("⚠ GUI toolkit: PySide6 not installed — no Command Center"))
+            print(_dim("    Fix: sudo apt install python3-pyside6.qtwidgets  (or: pip install PySide6)"))
+            if gs.tk:
+                print(_dim("    Only the reduced Tk interface is available (`softshell desktop --toolkit tk`)."))
+            else:
+                print(_dim("    Tkinter is also unavailable; no desktop toolkit can start."))
+                print(_dim("    Fix: sudo apt install python3-tk (matching this Python interpreter)."))
+            warnings += 1
+    except Exception as exc:
+        print(_yellow(f"⛔ GUI toolkit verification BLOCKED: {exc}"))
+        blocked += 1
+
     # shell integration
     shell = os.environ.get("SHELL", "")
     bashrc = Path.home() / ".bashrc"
@@ -508,8 +542,8 @@ def cmd_doctor(args):
             pass
     if not hook_found:
         print(_yellow(f"⚠ No shell hook found in {bashrc} or {zshrc}"))
-        print(_dim("  Run install.sh or `intent enable` after installing the .deb."))
-        issues += 1
+        print(_dim("  Run install.sh or `intent enable` after installing the .deb. Doctor does not edit shell startup files."))
+        warnings += 1
     # config readable
     cp = config_path()
     if cp.exists():
@@ -526,7 +560,7 @@ def cmd_doctor(args):
         print(_green(f"✓ Data directory writable at {dd}"))
     except OSError as e:
         print(_red(f"✗ Data directory not writable: {e}"))
-        issues += 1
+        errors += 1
     # package manager
     print(_green(f"✓ Package manager: {ctx.package_manager()} (OS: {ctx.os_release().get('PRETTY_NAME','unknown')})"))
     # interpreters
@@ -535,21 +569,22 @@ def cmd_doctor(args):
         print(_green(f"✓ Interpreters: {', '.join(sorted(interps))}"))
     else:
         print(_yellow("⚠ No common interpreters found on PATH"))
+        warnings += 1
     # AI (quick ping only; full probe via --ai)
     if cfg.ai.enabled:
         from .ai.providers import get_provider
         provider = get_provider(cfg.ai)
         if provider is None:
-            print(_red(f"✗ Unknown AI provider: {cfg.ai.provider}"))
-            issues += 1
+            print(_yellow(f"⚠ Unknown optional AI provider: {cfg.ai.provider}"))
+            warnings += 1
         else:
             print(_dim(f"· Checking AI ({cfg.ai.provider} @ {cfg.ai.base_url}) ... (use --ai for full probe)"))
             ok = provider.ping()
             if ok:
                 print(_green("✓ AI server reachable"))
             else:
-                print(_red("✗ AI server not reachable"))
-                issues += 1
+                print(_yellow("⚠ Optional AI server not reachable"))
+                warnings += 1
     else:
         print(_dim("· AI disabled (deterministic engine only) — try `softshell doctor --ai` for live probe"))
     # learning db
@@ -561,13 +596,64 @@ def cmd_doctor(args):
         print(_dim(f"· Learning: {stats['total']} corrections, {stats['learned_rules']} rules"))
     except Exception as e:
         print(_yellow(f"⚠ Learning store unavailable: {e}"))
+        warnings += 1
     print()
-    if issues == 0:
-        print(_green("All checks passed."))
+    if errors:
+        overall = "ERROR"
+        print(_red(f"Overall health: ERROR ({errors} required capability error(s); {warnings} warning(s); {blocked} blocked check(s))."))
+    elif blocked:
+        overall = "BLOCKED"
+        print(_yellow(f"Overall health: BLOCKED ({blocked} check(s) could not be verified; {warnings} warning(s))."))
+    elif warnings:
+        overall = "WARNING"
+        print(_yellow(f"Overall health: WARNING ({warnings} optional/configuration warning(s))."))
     else:
-        print(_yellow(f"{issues} issue(s) found — see above."))
-        if not args.quiet:
-            sys.exit(1 if issues else 0)
+        overall = "PASS"
+        print(_green("Overall health: PASS"))
+    if errors:
+        sys.exit(1)
+    if blocked:
+        sys.exit(2)
+
+def cmd_doctor(args):
+    """Run doctor with one consistent terminal or machine-readable contract."""
+    if (not getattr(args, "json", False)
+            or getattr(args, "ai_probe", False) or getattr(args, "ai", False)
+            or getattr(args, "verify_hooks", False)):
+        return _cmd_doctor_impl(args)
+
+    from contextlib import redirect_stdout
+    from io import StringIO
+    original_json = args.json
+    args.json = False
+    captured = StringIO()
+    exit_code = 0
+    try:
+        with redirect_stdout(captured):
+            _cmd_doctor_impl(args)
+    except SystemExit as exc:
+        exit_code = int(exc.code or 0)
+    finally:
+        args.json = original_json
+    text = captured.getvalue()
+    checks = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("✓"):
+            checks.append({"severity": "PASS", "message": stripped[1:].strip()})
+        elif stripped.startswith("⚠"):
+            checks.append({"severity": "WARNING", "message": stripped[1:].strip()})
+        elif stripped.startswith("✗"):
+            checks.append({"severity": "ERROR", "message": stripped[1:].strip()})
+        elif stripped.startswith("⛔"):
+            checks.append({"severity": "BLOCKED", "message": stripped[1:].strip()})
+    overall_line = next((line.strip() for line in reversed(text.splitlines()) if "Overall health:" in line), "")
+    status = next((name for name in ("ERROR", "BLOCKED", "WARNING", "PASS") if f"Overall health: {name}" in overall_line), "ERROR")
+    print(json.dumps({"status": status, "success": status in ("PASS", "WARNING"),
+                      "exit_code": exit_code, "checks": checks,
+                      "messages": [line.strip() for line in text.splitlines() if line.strip()]}, indent=2))
+    if exit_code:
+        sys.exit(exit_code)
 
 def cmd_model(args):
     cfg = load_config()
@@ -659,6 +745,9 @@ def cmd_stats(args):
     store = LearningStore()
     stats = store.stats()
     store.close()
+    if getattr(args, "system", False):
+        from .desktop.stats import get_gpu
+        stats["system"] = {"gpu": get_gpu()}
     if args.json:
         print(json.dumps(stats, indent=2))
         return
@@ -668,6 +757,21 @@ def cmd_stats(args):
     print(f"  Failed:            {stats['failed']}")
     print(f"  Auto-applied:      {stats['auto_applied']}")
     print(f"  Learned rules:     {stats['learned_rules']}")
+    if getattr(args, "system", False):
+        gpu = stats["system"]["gpu"]
+        print(f"  GPU:               {gpu.get('detail', 'unavailable')}")
+        gpu_telemetry = gpu.get("telemetry", {})
+        print(f"  GPU identity:      {gpu_telemetry.get('cache_key') or 'unmapped / unavailable'}")
+        for provider, mapping in gpu_telemetry.get("provider_mappings", {}).items():
+            print(f"  {provider} mapping: {mapping.get('status', 'unknown')} — {mapping.get('reason') or ', '.join(mapping.get('evidence', []))}")
+        telemetry = gpu_telemetry.get("measurements", {})
+        for name in ("utilization", "vram_used", "vram_total", "temperature", "power", "core_clock", "memory_clock"):
+            measurement = telemetry.get(name)
+            if measurement:
+                value = measurement.get("value")
+                error = measurement.get("error")
+                suffix = f"; {error}" if error else ""
+                print(f"    {name}: {value if value is not None else '—'} {measurement.get('unit', '')} [{measurement.get('status', 'unknown')}; {measurement.get('source', 'unknown')}{suffix}]".rstrip())
 
 def cmd_explain(args):
     line = args.command
@@ -1101,6 +1205,16 @@ def cmd_desktop(args):
                 rc = subprocess.call([gui_rt.python, "-m", "intentshell", *sys.argv[1:]], env=child_env)
                 sys.exit(rc)
 
+    # Headless dependency check must not import all GUI modules: a Qt library
+    # missing on this host is exactly what this mode should report cleanly.
+    if getattr(args, "no_gui", False):
+        from .desktop.app import main as desktop_main
+        headless_args = ["--no-gui"]
+        requested_toolkit = getattr(args, "toolkit", "auto")
+        if requested_toolkit in ("qt", "tk"):
+            headless_args.extend(["--toolkit", requested_toolkit])
+        sys.exit(desktop_main(headless_args))
+
     # Artwork status / import helper (headless-safe)
     if getattr(args, "verify_artwork", False):
         from .desktop.artwork import artwork_status
@@ -1108,29 +1222,27 @@ def cmd_desktop(args):
         print(json.dumps(st, indent=2))
         return
     if getattr(args, "import_artwork", None):
-        from .desktop.artwork import install_artwork_directory
-        rep = install_artwork_directory(args.import_artwork)
-        print(_green(f"Imported {rep['copied_count']} sprite file(s) into {rep['installed_root']}"))
+        from .desktop.artwork import install_artwork_directory, preview_artwork_directory
+        preview = preview_artwork_directory(args.import_artwork)
+        if getattr(args, "confirm_artwork", False):
+            rep = install_artwork_directory(args.import_artwork, confirm=True,
+                                            allow_base_overrides=getattr(args, "allow_base_artwork", False))
+        else:
+            rep = preview
+            rep["message"] = "Read-only preview. Use --confirm-artwork to install validated assets."
         print(json.dumps(rep, indent=2))
         return
 
-    # Headless check — verify imports without GUI
-    if getattr(args, "no_gui", False) or (not os.environ.get("DISPLAY") and not shutil.which("Xvfb") and not os.environ.get("QT_QPA_PLATFORM")):
-        try:
-            import importlib
-            for mod in ["intentshell.desktop.app","intentshell.desktop.qt_app","intentshell.desktop.qt_companion","intentshell.desktop.artwork","intentshell.desktop.dashboard","intentshell.desktop.shellwatch","intentshell.desktop.rescue","intentshell.desktop.ai_setup","intentshell.desktop.mascot","intentshell.desktop.companion","intentshell.desktop.theme","intentshell.desktop.explainshell","intentshell.desktop.stats","intentshell.desktop.qt_theme"]:
-                importlib.import_module(mod)
-            print("Desktop modules import OK — Qt primary + Qt Companion + Artwork Slots + Tk fallback (requires DISPLAY/Xvfb for GUI).")
-            print("Missing graphical environment handled gracefully (honest).")
-            return
-        except Exception as e:
-            if "_tkinter" in str(e) or "tkinter" in str(e).lower():
-                _print_tk_missing_help(str(e))
-            else:
-                print(f"Desktop import failed: {e}", file=sys.stderr)
-            sys.exit(1)
-    # Check tkinter availability only for tk toolkit
+    # Headless dependency check — the normal launcher classifies Qt/Tk
+    # without trying to import every GUI screen or requiring a display.
     toolkit = getattr(args, "toolkit", "auto")
+    if not os.environ.get("DISPLAY") and not shutil.which("Xvfb") and not os.environ.get("QT_QPA_PLATFORM"):
+        from .desktop.app import main as desktop_main
+        headless_args = ["--no-gui"]
+        if toolkit in ("qt", "tk"):
+            headless_args.extend(["--toolkit", toolkit])
+        sys.exit(desktop_main(headless_args))
+    # Check tkinter availability only for tk toolkit
     if toolkit == "tk":
         tk_ok, tk_err = _check_tk_available()
         if not tk_ok:
@@ -1144,7 +1256,9 @@ def cmd_desktop(args):
             extra_argv.extend(["--toolkit", toolkit])
         if getattr(args, "companion", False) and "--companion" not in extra_argv:
             extra_argv.append("--companion")
-        desktop_main(extra_argv)
+        desktop_rc = desktop_main(extra_argv)
+        if desktop_rc:
+            sys.exit(desktop_rc)
     except Exception as e:
         err_str = str(e)
         if "_tkinter" in err_str or "tkinter" in err_str.lower() or "no display" in err_str.lower():
@@ -1228,6 +1342,21 @@ def cmd_watch(args):
     fn(args)
 
 def cmd_rescue(args):
+    if (args.rescue_action or "scan") == "verify" and getattr(args, "verification_type", None):
+        from .rescue.verifier import verify_repair
+        from .rescue.journal import Journal
+        target = args.target or os.getcwd()
+        category = args.verification_type
+        check = verify_repair(target, category, resource=getattr(args, "resource", None),
+            expected=getattr(args, "expected", None), expected_sha256=getattr(args, "expected_sha256", None))
+        journal = Journal(target); attempt_id = journal.start_verification()
+        journal.record_verification({"status":check["status"],"details":[f"{category}: {check['status']}"],
+            "outcome_contract":{"status":"verification_verified" if check["status"] == "VERIFIED" else "verification_failed" if check["status"] == "FAILED" else "verification_unavailable",
+            "verification":{"status":check["status"].lower(),"checks":{category:check},"checked_at":check.get("checked_at")}},
+            "attempt_id":attempt_id},attempt_id=attempt_id)
+        print(json.dumps({"checks":{category:check},"success":check["status"] == "VERIFIED"},indent=2) if getattr(args,"json",False) else f"{category}: {check['status']}")
+        if check["status"] != "VERIFIED": sys.exit(1)
+        return
     from .rescue.cli import (
         cmd_rescue_scan, cmd_rescue_plan, cmd_rescue_run, cmd_rescue_verify,
         cmd_rescue_status, cmd_rescue_history, cmd_rescue_export, cmd_rescue_rollback
@@ -1242,7 +1371,8 @@ def cmd_rescue(args):
         print("  softshell rescue run [path] [--dry-run] [--yes] [--json]")
         print("  softshell rescue verify [path] [--json]")
         print("  softshell rescue status [path]")
-        print("  softshell rescue history [--json]")
+        print("  softshell rescue history [project] [--operation TEXT] [--outcome STATUS] [--since ISO] [--until ISO] [--json]")
+        print("  softshell rescue recover [project] [attempt-id] [--json]  # read-only assessment; never resumes work")
         print("  softshell rescue export [path] [dest]")
         print("  softshell rescue rollback [path] [--json]")
         print()
@@ -1257,11 +1387,30 @@ def cmd_rescue(args):
     elif action == "run":
         cmd_rescue_run(args)
     elif action == "verify":
-        cmd_rescue_verify(args)
+        if getattr(args, "verification_type", None):
+            from .rescue.verifier import verify_repair
+            from .rescue.journal import Journal
+            check = verify_repair(args.target or os.getcwd(), args.verification_type,
+                resource=getattr(args, "resource", None), expected=getattr(args, "expected", None),
+                expected_sha256=getattr(args, "expected_sha256", None))
+            journal = Journal(args.target or os.getcwd())
+            attempt_id = journal.start_verification()
+            journal.record_verification({"status": check["status"], "details": [f"{args.verification_type}: {check['status']}"],
+                "outcome_contract": {"status": "verification_verified" if check["status"] == "VERIFIED" else "verification_failed" if check["status"] == "FAILED" else "verification_unavailable",
+                    "verification": {"status": check["status"].lower(), "checks": {args.verification_type: check}, "checked_at": check.get("checked_at")}}}, attempt_id=attempt_id)
+            print(json.dumps({"checks": {args.verification_type: check}, "success": check["status"] == "VERIFIED"}, indent=2) if getattr(args,"json",False) else f"{args.verification_type}: {check['status']}")
+            if check["status"] != "VERIFIED": sys.exit(1)
+        else:
+            cmd_rescue_verify(args)
     elif action == "status":
         cmd_rescue_status(args)
     elif action == "history":
         cmd_rescue_history(args)
+    elif action == "recover":
+        from .rescue.recovery import assess_recovery
+        result = assess_recovery(args.target or os.getcwd(), getattr(args, "attempt_id", None))
+        if getattr(args, "json", False): print(json.dumps(result, indent=2))
+        else: print(json.dumps(result, indent=2))
     elif action == "export":
         # export has target and dest positional: rescue export [path] [dest]
         # Our argparse has target as first positional, dest as second
@@ -1357,6 +1506,7 @@ def build_parser() -> argparse.ArgumentParser:
     # stats
     sp = sub.add_parser("stats", help="Show learning statistics")
     sp.add_argument("--json", action="store_true", help="JSON output")
+    sp.add_argument("--system", action="store_true", help="Include a read-only GPU telemetry snapshot")
     sp.set_defaults(func=cmd_stats)
 
     # explain
@@ -1412,10 +1562,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     # rescue
     sp = sub.add_parser("rescue", help="Repository Rescue — No repository left behind")
-    sp.add_argument("rescue_action", nargs="?", choices=("scan", "plan", "run", "verify", "status", "history", "export", "rollback", "help"), default=None, help="scan|plan|run|verify|status|history|export|rollback")
+    sp.add_argument("rescue_action", nargs="?", choices=("scan", "plan", "run", "verify", "status", "history", "recover", "export", "rollback", "help"), default=None, help="scan|plan|run|verify|status|history|recover|export|rollback")
     sp.add_argument("target", nargs="?", help="Project path or dest")
     sp.add_argument("dest", nargs="?", help="Destination for export")
     sp.add_argument("--json", action="store_true", help="JSON output")
+    sp.add_argument("--operation", help="History filter: operation text")
+    sp.add_argument("--outcome", help="History filter: outcome/status text")
+    sp.add_argument("--since", help="History filter: ISO timestamp lower bound")
+    sp.add_argument("--until", help="History filter: ISO timestamp upper bound")
+    sp.add_argument("--limit", type=int, default=100, help="History result limit (1–1000)")
+    sp.add_argument("--attempt-id", help="Attempt identifier for read-only recovery assessment")
+    sp.add_argument("--verification-type",  choices=["python_venv", "python_dependencies", "node_dependencies", "python_build", "executable_permission", "project_file", "configuration", "git_worktree"], help="Run one typed read-only verification contract")
+    sp.add_argument("--resource", help="Project-local resource path for the selected verification type")
+    sp.add_argument("--expected", help="Expected state for typed verification (e.g. clean)")
+    sp.add_argument("--expected-sha256", help="Expected file digest for project_file verification")
     sp.add_argument("--dry-run", action="store_true", help="Dry run (do not execute)")
     sp.add_argument("--yes", action="store_true", help="Auto-approve low/medium (not high/privileged — see --approve-high)")
     sp.add_argument("--approve-high", action="store_true", dest="approve_high", help="Explicitly approve high-risk/privileged steps after review (narrowly scoped)")
@@ -1428,6 +1588,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("target", nargs="?", help="App/id or path")
     sp.add_argument("dest", nargs="?", help="Extra arg (log path etc.)")
     sp.add_argument("--json", action="store_true", help="JSON output")
+    sp.add_argument("--operation", help="History filter: operation text")
+    sp.add_argument("--outcome", help="History filter: outcome/status text")
+    sp.add_argument("--since", help="History filter: ISO timestamp lower bound")
+    sp.add_argument("--until", help="History filter: ISO timestamp upper bound")
+    sp.add_argument("--limit", type=int, default=100, help="History result limit (1–1000)")
     sp.add_argument("--verbose", action="store_true", help="Verbose")
     sp.add_argument("--poll", type=int, default=30, help="Poll interval for daemon")
     sp.add_argument("--once", action="store_true", help="Daemon: single tick")
@@ -1448,7 +1613,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-gui", action="store_true", help="Headless check — verify desktop modules import")
     sp.add_argument("--companion", action="store_true", help="Launch floating Desktop Companion window directly")
     sp.add_argument("--verify-artwork", action="store_true", dest="verify_artwork", help="Inspect Crab Crew illustrated artwork slot status as JSON")
-    sp.add_argument("--import-artwork", metavar="DIR", dest="import_artwork", help="Import Crab Crew sprite files from DIR into user artwork storage")
+    sp.add_argument("--import-artwork", metavar="DIR", dest="import_artwork", help="Validate and preview Crab Crew artwork from DIR (read-only unless explicitly confirmed)")
+    sp.add_argument("--confirm-artwork", action="store_true", help="Explicitly confirm installation of validated artwork from --import-artwork")
+    sp.add_argument("--allow-base-artwork", action="store_true", help="Additionally permit validated base-slot imports; existing files are never overwritten")
     sp.add_argument("--toolkit", choices=["auto","qt","tk"], default="auto", help="Desktop toolkit: auto (Qt→Tk fallback), qt (polished), tk (legacy)")
     sp.add_argument("--screenshot", metavar="PATH", help="Capture screenshot via Xvfb to path (requires Xvfb)")
     sp.set_defaults(func=cmd_desktop)

@@ -1,6 +1,38 @@
 # SoftShell — Implementation Tracker
 
-Last updated: 2026-11-19 (v0.6.11 M6 Forensic Artwork Audit & 12-State Desktop Companion Completion — 270/270 pytest + 59/59 Phase 2 — M6 awaiting Founder approval; M7 = ShellSpeak & Shell School strictly on hold)
+Last updated: 2026-11-23 (Job 44: recovered source snapshot into a new, non-equivalent handoff; destination transfer remains blocked). M6 remains OPEN; M7 = ShellSpeak & Shell School strictly on hold.
+
+## Job 38 — Native Evidence Intake & Provenance Review (2026-11-23)
+
+- Added offline sidecar/manifest validation, explicit manual review digest, provenance separation and portable read-only evidence packaging. See `docs/JOB38_REPORT.md`; M6 OPEN, M7 ON HOLD.
+
+## Job 39 — Evidence Intake Security & Handoff Hardening (2026-11-23)
+
+- Bounded file reads and manifest resources; enforced stable no-follow reads, canonical path/filename validation and collision rejection; tightened approval metadata parsing. Archive extraction is intentionally unsupported. Authentication and authorization require external trust configuration and are never inferred from digests.
+- Security/compatibility tests: 30 passed. Broad strictly read-only suite: 396 passed, 11 documented safety exclusions. See `docs/JOB39_REPORT.md`; M6 OPEN, M7 ON HOLD.
+
+## Job 44 — Missing Handoff Artifact Recovery (2026-11-21)
+
+- Original Jobs 8–42 archive is absent and its expected digest cannot be reverified. Built a separately named cumulative handoff from the complete current source/docs/tests/assets/tooling; excluded Git metadata, caches, virtualenvs and build/dist artifacts. No equivalence claim.
+- No authorized workstation route is available; OpenClaw unsupported and no Drive destination authorized. New archive is retained as a workspace-downloadable artifact; destination transfer/checksum remains pending. See `docs/JOB44_REPORT.md`; M6 OPEN, M7 ON HOLD.
+
+## Job 43 — Final Handoff Transfer Readiness (2026-11-21)
+
+- Blocked: expected Jobs 8–42 archive and sidecar are absent from the current workspace; Drive search found no matching archive and OpenClaw is unsupported. Expected digest remains recorded but was not reverified here. No transfer or native test was performed. See `docs/JOB43_REPORT.md`; M6 OPEN, M7 ON HOLD.
+
+## Job 42 — One-Command Native Acceptance Handoff (2026-11-21)
+
+- Added `scripts/m6-native-handoff.sh` to verify a trusted outer source digest and full ZIP manifest/source match, run only the existing Job 32 `--skip-tests` preflight, produce existing reconciler 17-row results, and package via the Job 38 collector. Existing output paths are refused; visual/hardware/approval remain unverified.
+- Portability/security tests: 32 passed; broad safely selected suite: 398 passed, no skips/failures (11 exclusions documented). No native Ubuntu access in this session. See `docs/JOB42_REPORT.md`; M6 OPEN, M7 ON HOLD.
+
+## Job 41 — Native Ubuntu Acceptance Execution & Evidence Collection (2026-11-21)
+
+- Reverified the Jobs 8–40 handoff SHA-256 and all 300 embedded manifest entries. No authorized Ubuntu workstation channel is exposed here (`openclaw` connector unsupported); no native execution/evidence is claimed. Prepared an executable request for the already-authorized remote agent using the existing Job 32 harness and Job 38 collector. See `docs/JOB41_REPORT.md` and `docs/JOB41_NATIVE_ACCEPTANCE_REQUEST.md`. M6 OPEN; M7 ON HOLD.
+
+## Job 40 — Regression Coverage Completion & Native Handoff (2026-11-21)
+
+- Audited all 11 Job 39 excluded modules and separated strict read-only coverage from isolated-fixture and GUI-dependent results. Broad safe suite: 396 passed. Excluded-module attempt: 64 passed, 10 skipped, 10 failed solely on unavailable GUI dependencies; three additional modules failed collection for PySide6/NumPy. No source defect or native hardware result established.
+- Final native evidence work is limited to actual Ubuntu 26.10 GUI/host/GPU/operator/founder evidence; see `docs/JOB40_REPORT.md`. M6 OPEN; M7 ON HOLD.
 
 ## Identity
 
@@ -96,3 +128,10 @@ Last updated: 2026-11-19 (v0.6.11 M6 Forensic Artwork Audit & 12-State Desktop C
 - Learning templates narrow (./, sudo, quoting, same-ext).
 - See `docs/LIMITATIONS.md` for full list with rationale.
 
+
+
+### Job 38 — Native Evidence Intake & Provenance Review (2026-11-23)
+
+- Added offline SHA-256 manifest and sidecar validation, explicit sidecar digest review, safe path/symlink/schema/time/reference checks, multi-session history, conflict handling and provenance fields separating byte integrity from reported host identity and authority. No automatic approval.
+- Added portable offline evidence collection package script. It only runs the native harness with `--skip-tests` or packages an explicitly supplied report; imported attachments are copied, never executed.
+- Targeted tests: 73 passed. Broad strictly read-only suite: 389 passed, no failures/skips, with 11 documented safety exclusions. No native Ubuntu evidence or execution is claimed. See `docs/JOB38_REPORT.md`. M6 OPEN; M7 ON HOLD.

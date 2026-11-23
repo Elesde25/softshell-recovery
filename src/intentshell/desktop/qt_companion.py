@@ -51,7 +51,7 @@ from .artwork import (
 )
 from .companion import CompanionStateEngine, CompanionTransition
 from .qt_components import _rgba, add_shadow
-from .qt_theme import BORDER, BRAND, MASCOT_COLORS, MUTED, NAVY
+from .qt_theme import BORDER, BRAND, BRAND_ON, MASCOT_COLORS, MUTED, NAVY
 
 STATE_LABELS: Dict[str, str] = {
     "idle": "Standing by",
@@ -804,7 +804,7 @@ class QtCompanionWindow(QWidget):
         self.hideBtn.setToolTip("Hide companion (re-open anytime from Command Center)")
         self.hideBtn.setStyleSheet(
             f"QPushButton {{ background: transparent; color: {MUTED}; border: none; font-weight: 700; font-size: 10pt; }}"
-            f"QPushButton:hover {{ color: {BRAND}; }}"
+            f"QPushButton:hover {{ color: {BRAND_ON}; }}"
         )
         self.hideBtn.clicked.connect(self.hide_companion)
         top.addWidget(self.hideBtn)
@@ -825,7 +825,7 @@ class QtCompanionWindow(QWidget):
         self.artworkStatusLabel.setAlignment(Qt.AlignCenter)
         self.artworkStatusLabel.setWordWrap(True)
         self.artworkStatusLabel.setStyleSheet(
-            f"color: {MUTED}; font-size: 6.5pt; background: transparent; border: none;"
+            f"color: {MUTED}; font-size: 8pt; background: transparent; border: none;"
         )
         cl.addWidget(self.artworkStatusLabel)
 
@@ -984,7 +984,7 @@ class QtCompanionWindow(QWidget):
         self.statePill.setText(st_label)
         self.statePill.setStyleSheet(
             f"color: {pill_color}; background: {_rgba(pill_color, 0.12)}; border: 1px solid {_rgba(pill_color, 0.30)}; "
-            f"border-radius: 8px; padding: 3px 8px; font-size: 7.5pt; font-weight: 600;"
+            f"border-radius: 8px; padding: 3px 8px; font-size: 8pt; font-weight: 600;"
         )
         self.setAccessibleName(f"SoftShell Companion — {spec['name']} ({st_label})")
         self.adjustSize()
