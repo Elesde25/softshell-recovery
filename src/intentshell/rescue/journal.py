@@ -7,11 +7,12 @@ from typing import List, Dict
 
 def _journal_path(project_path: str | Path | None = None) -> Path:
     from ..config import data_dir
+    import hashlib
     base = data_dir() / "rescue"
     base.mkdir(parents=True, exist_ok=True)
     if project_path:
-        # per-project journal
-        safe = str(project_path).replace("/", "_").replace(" ", "_")[:60]
+        # per-project journal: use hash of full path for uniqueness
+        safe = hashlib.sha256(str(project_path).encode()).hexdigest()[:16]
         return base / f"journal-{safe}.json"
     return base / "journal.json"
 

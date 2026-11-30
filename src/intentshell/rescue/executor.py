@@ -230,15 +230,28 @@ def _journal_created(target: Path, project_path: str) -> bool:
     """Verify target was actually created by rescue operation (via journal). Never delete pre-existing."""
     try:
         journal = Journal(project_path)
-        # Look for prior successful creation entries that reference this target
+        target_str = str(target.resolve()) if target.exists() else str(target)
+        target_name = target.name
+        
+        # Look for prior successful creation entries that reference this specific target path
         for e in journal.entries:
-            op = e.get("operation","")
-            # Marker: if rescue created .venv-rescue via venv, journal has that op
-            if str(target.name) in op and e.get("status") == "success":
-                return True
-            # Also check if plan explicitly mentions target path
-            if str(target) in op:
-                return True
+            op = e.get("operation", "")
+            # Must match the full resolved path or the specific target name in a creation context
+            if e.get("status") == "success":
+                # Check for exact path match in operation
+                if target_str in op:
+                    return True
+                # Check for target name match only if operation explicitly creates it
+                # e.g., "python3 -m venv .venv-rescue" or "pip install -r ... --target .venv-rescue"
+                if target_name in op and ("venv" in op.lower() or "create" in op.lower() or "install" in op.lower()):
+                    return True
+            # Also check the plan entry (step_id=0, title=__plan__)
+            if e.get("title") == "__plan__":
+                plan_data = e.get("plan", {})
+                steps = plan_data.get("steps", [])
+                for step in steps:
+                    if target_str in step.get("operation", "") or target_str in step.get("rollback", ""):
+                        return True
         # Fallback: check filesystem marker created by rescue (we write .rescue_created marker)
         marker = target / ".rescue_created" if target.is_dir() else target.with_suffix(".rescue_created")
         if marker.exists():

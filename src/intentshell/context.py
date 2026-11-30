@@ -180,28 +180,39 @@ class Context:
         if not cmd or "/" in cmd:
             return None
         candidates = self.path_executables() | set(SHELL_BUILTINS)
-        close = difflib.get_close_matches(cmd, candidates, n=2, cutoff=cutoff)
+        # Get more matches to find common commands that might be ranked lower alphabetically
+        close = difflib.get_close_matches(cmd, candidates, n=10, cutoff=cutoff)
         if not close:
             return None
-        best = close[0]
-        # For short commands the top two often tie (e.g. gti -> tic/git).
-        # Break ties by preferring common commands.
-        if len(close) > 1:
-            r1 = difflib.SequenceMatcher(None, cmd, close[0]).ratio()
-            r2 = difflib.SequenceMatcher(None, cmd, close[1]).ratio()
-            if r1 - r2 < 0.08:
-                # bias towards a curated common-command list
-                _COMMON = {"git", "ls", "cat", "cd", "cp", "mv", "rm", "mkdir",
-                           "chmod", "chown", "docker", "npm", "yarn", "python3",
-                           "python", "pip", "pip3", "node", "make", "cargo",
-                           "go", "apt", "apt-get", "sudo", "ssh", "grep", "awk",
-                           "sed", "find", "curl", "wget", "vim", "nano", "code"}
-                if close[1] in _COMMON and close[0] not in _COMMON:
-                    best = close[1]
-                elif close[0] not in _COMMON and close[1] not in _COMMON:
-                    # both obscure — don't guess
+        
+        # Common command bias - prefer well-known commands when similarity is close
+        _COMMON = {"git", "ls", "cat", "cd", "cp", "mv", "rm", "mkdir",
+                   "chmod", "chown", "docker", "npm", "yarn", "python3",
+                   "python", "pip", "pip3", "node", "make", "cargo",
+                   "go", "apt", "apt-get", "sudo", "ssh", "grep", "awk",
+                   "sed", "find", "curl", "wget", "vim", "nano", "code"}
+        
+        # Score each match: primary by similarity, secondary by common-ness
+        scored = []
+        for match in close:
+            ratio = difflib.SequenceMatcher(None, cmd, match).ratio()
+            common_bonus = 0.05 if match in _COMMON else 0.0
+            scored.append((ratio + common_bonus, ratio, match))
+        
+        # Sort by adjusted score descending, then by original ratio descending
+        scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        
+        best = scored[0][2]
+        best_ratio = scored[0][1]
+        
+        # If top match is not clearly better than second, be conservative
+        if len(scored) > 1:
+            second_ratio = scored[1][1]
+            if best_ratio - second_ratio < 0.08:
+                # Both obscure - don't guess
+                if scored[0][2] not in _COMMON and scored[1][2] not in _COMMON:
                     return None
-                # if best is already common, keep it
+                # One is common, prefer the common one (already sorted)
         return best
 
     def interpreters(self) -> dict[str, str]:

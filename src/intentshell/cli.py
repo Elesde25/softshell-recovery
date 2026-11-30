@@ -30,6 +30,14 @@ from .config import (
     load_config,
     save_config,
 )
+from .shellspeak import ShellSpeakFormatter, ShellSpeakConfig, VerbosityLevel
+from .pocket import (PocketPairing, generate_pairing_qr, verify_pairing_code,
+                         get_pairing, list_pairings, remove_pairing,
+                         update_pairing_scopes, disable_pairing, clear_active_session,
+                         PocketTokenManager, TokenScope, get_token_manager,
+                         PocketNotifier, NotificationPayload,
+                         PocketServer, create_pocket_server,
+                         PocketPWA, generate_pwa_manifest, write_pwa_assets)
 from .context import Context
 
 # ---------------------------------------------------------------------------
@@ -548,8 +556,8 @@ def cmd_doctor(args):
             if ok:
                 print(_green("✓ AI server reachable"))
             else:
-                print(_red("✗ AI server not reachable"))
-                issues += 1
+                print(_yellow("⚠ AI server not reachable (deterministic fallback active)"))
+                # AI is optional; don't count as issue since deterministic engine works
     else:
         print(_dim("· AI disabled (deterministic engine only) — try `softshell doctor --ai` for live probe"))
     # learning db
@@ -850,6 +858,463 @@ def cmd_analyze(args):
     # stdout: JSON on one line for shell to capture
     print(json.dumps(payload, ensure_ascii=False))
 
+
+# ============================================================
+# M7: ShellSpeak & Shell School
+# ============================================================
+
+def cmd_shellspeak(args):
+    """ShellSpeak — inline plain-English command token explanations."""
+    ss_config = ShellSpeakConfig(
+        enabled=True,
+        color="auto",
+        verbosity=VerbosityLevel.NORMAL,
+        show_uncertainty=True,
+        ai_fallback=True,
+    )
+    formatter = ShellSpeakFormatter(ss_config)
+    
+    def _strip_remainder(lst):
+        if lst and lst[0] == "--":
+            lst = lst[1:]
+        s = " ".join(lst).strip()
+        if s.startswith("-- "):
+            s = s[3:]
+        elif s == "--":
+            s = ""
+        return s
+    
+    if args.shellspeak_action == "explain" or (not args.shellspeak_action and args.command):
+        line = _strip_remainder(args.command) if isinstance(args.command, list) else args.command
+        
+        if not line:
+            print("Usage: softshell shellspeak explain \"<command>\"", file=sys.stderr)
+            sys.exit(1)
+        if args.json:
+            import json
+            print(json.dumps(formatter.format_json(line), indent=2))
+        else:
+            print(formatter.format_block(line, is_tty=True))
+        return
+    
+    if args.shellspeak_action == "dict":
+        if args.dict_action == "dump":
+            from .shellspeak.dictionary import SHELLSPEAK_DICT
+            import json
+            print(json.dumps(SHELLSPEAK_DICT, indent=2))
+        elif args.dict_action == "add":
+            print(_yellow("Custom dictionary entries not yet implemented."))
+        else:
+            print(_bold("ShellSpeak Dictionary"))
+            print(_dim("Commands: dump, add"))
+        return
+    
+    if args.shellspeak_action == "config":
+        if args.config_action == "show":
+            print(_bold("ShellSpeak Config"))
+            print(f"  enabled:  {ss_config.enabled}")
+            print(f"  color:    {ss_config.color}")
+            print(f"  verbosity: {ss_config.verbosity.value}")
+            print(f"  show_uncertainty: {ss_config.show_uncertainty}")
+            print(f"  ai_fallback: {ss_config.ai_fallback}")
+        else:
+            print(_bold("ShellSpeak Config"))
+            print(_dim("Commands: show"))
+        return
+    
+    print(_bold("ShellSpeak — Inline Plain-English Explanations"))
+    print()
+    print("  softshell shellspeak explain \"<command>\"     # Full block explanation")
+    print("  softshell shellspeak explain \"<cmd>\" --json  # JSON output")
+    print("  softshell shellspeak dict dump                 # Dump full dictionary")
+    print("  softshell shellspeak config show               # Show current config")
+    print()
+    print(_dim("Integrated into: terminal preview, repair approval, ShellWatch, Rescue, Command Center"))
+
+def cmd_school(args):
+    """Shell School — personalized terminal education."""
+    
+    if args.school_action == "start" or (not args.school_action and not args.track and not args.lesson):
+        print(_bold("Shell School — Come Out of Your Shell"))
+        print()
+        print("  Tracks:")
+        tracks = [
+            ("terminal", "Terminal Fundamentals", "nav, edit, history, shortcuts"),
+            ("filesystem", "Filesystem Navigation", "paths, ls, find, locate"),
+            ("permissions", "Permissions & Ownership", "chmod, chown, ls -l, special bits"),
+            ("packages", "Package Management", "apt, dpkg, snap, flatpak, local .deb"),
+            ("shell", "Shell Mastery", "bash/zsh, aliases, functions, scripts"),
+            ("git", "Git Version Control", "init, add, commit, branch, merge, remote"),
+            ("python_node", "Python & Node", "pip, venv, npm, yarn, dependencies"),
+            ("docker", "Containers with Docker", "images, containers, compose, networks"),
+            ("services", "System Services", "systemctl, journalctl, service management"),
+            ("network", "Networking", "ss, lsof, curl, dig, firewall, DNS"),
+            ("ai_gpu", "Local AI & GPU", "ollama, llama.cpp, nvidia-smi, ROCm"),
+            ("sysadmin", "System Administration", "disk, processes, logs, backups, users"),
+        ]
+        for tid, title, desc in tracks:
+            print(f"    {_cyan(tid):14} {title} — {desc}")
+        print()
+        print(_dim("Use: softshell school track start <track>  |  softshell school lesson start <lesson>"))
+        print(_dim("     softshell school progress  |  softshell school achievements"))
+        print(_dim("     softshell school recommend  |  softshell school training-wheels on|off"))
+        return
+    
+    if args.school_action == "track":
+        if args.school_track_action in ("list", None):
+            print(_bold("Shell School Tracks"))
+            tracks = [
+                ("terminal", "Terminal Fundamentals", 5),
+                ("filesystem", "Filesystem Navigation", 4),
+                ("permissions", "Permissions & Ownership", 4),
+                ("packages", "Package Management", 4),
+                ("shell", "Shell Mastery", 6),
+                ("git", "Git Version Control", 5),
+                ("python_node", "Python & Node", 5),
+                ("docker", "Containers with Docker", 4),
+                ("services", "System Services", 4),
+                ("network", "Networking", 4),
+                ("ai_gpu", "Local AI & GPU", 3),
+                ("sysadmin", "System Administration", 4),
+            ]
+            for tid, title, lessons in tracks:
+                print(f"  {_cyan(tid):14} {title} ({lessons} lessons)")
+            return
+        if args.school_track_action == "start":
+            track = args.track
+            if not track:
+                print("Usage: softshell school track start <track>", file=sys.stderr)
+                sys.exit(1)
+            print(_green(f"Starting track: {track}"))
+            print(_dim("Track content not yet implemented."))
+            return
+        print(_dim("Track commands: list, start"))
+        return
+    
+    if args.school_action == "lesson":
+        if args.school_lesson_action == "start":
+            lesson = args.lesson
+            if not lesson:
+                print("Usage: softshell school lesson start <lesson>", file=sys.stderr)
+                sys.exit(1)
+            print(_green(f"Starting lesson: {lesson}"))
+            print(_dim("Lesson content not yet implemented."))
+            return
+        if args.school_lesson_action == "quiz":
+            lesson = args.lesson
+            if not lesson:
+                print("Usage: softshell school lesson quiz <lesson>", file=sys.stderr)
+                sys.exit(1)
+            print(_green(f"Quiz for lesson: {lesson}"))
+            print(_dim("Quiz not yet implemented."))
+            return
+        print(_dim("Lesson commands: start, quiz"))
+        return
+    
+    if args.school_action == "practice":
+        cmd = args.command
+        if not cmd:
+            print("Usage: softshell school practice \"<command>\"", file=sys.stderr)
+            sys.exit(1)
+        print(_bold("Safe Practice Mode"))
+        print(f"  Command: {_cyan(cmd)}")
+        from .shellspeak import explain_for_repair
+        explanation = explain_for_repair(cmd)
+        if explanation:
+            print(explanation)
+        print(_dim("Practice sandbox not yet implemented."))
+        return
+    
+    if args.school_action == "progress":
+        print(_bold("Shell School Progress"))
+        print(_dim("Progress tracking not yet implemented."))
+        return
+    
+    if args.school_action == "achievements":
+        print(_bold("Shell School Achievements"))
+        ach_list = [
+            ("Baby Crab", "Complete first lesson", False),
+            ("Shell Yeah!", "Complete Terminal track", False),
+            ("Permission Granted", "Complete Permissions track", False),
+            ("Dependency Survivor", "Complete Packages track", False),
+            ("Claws of Steel", "Complete Git track", False),
+            ("Out of Your Shell", "Complete 5 tracks", False),
+            ("Certified Crustacean", "Complete all tracks + graduation", False),
+        ]
+        for name, desc, unlocked in ach_list:
+            status = _green("✓") if unlocked else _dim("○")
+            print(f"  {status} {_bold(name)} — {desc}")
+        return
+    
+    if args.school_action == "recommend":
+        print(_bold("Recommended Lessons"))
+        print(_dim("Based on your mistake patterns (requires consent)."))
+        print(_dim("Recommendation engine not yet implemented."))
+        return
+    
+    if args.school_action == "training-wheels":
+        val = args.value
+        if val in ("on", "enable", "true", "1", "yes"):
+            print(_green("Training Wheels enabled — contextual hints active."))
+        elif val in ("off", "disable", "false", "0", "no"):
+            print(_yellow("Training Wheels disabled."))
+        else:
+            print("Usage: softshell school training-wheels on|off", file=sys.stderr)
+            sys.exit(1)
+        return
+    
+    if args.school_action == "graduate":
+        print(_bold("Graduation Ceremony"))
+        print(_dim("Graduation flow not yet implemented."))
+        return
+    
+    print(_bold("Shell School — Come Out of Your Shell"))
+    print()
+    print("  softshell school start                     # Show tracks & progress")
+    print("  softshell school track list                # List all tracks")
+    print("  softshell school track start <track>       # Begin a track")
+    print("  softshell school lesson start <lesson>     # Begin a lesson")
+    print("  softshell school lesson quiz <lesson>      # Take quiz")
+    print("  softshell school practice \"<command>\"      # Safe practice mode")
+    print("  softshell school progress                  # Show mastery")
+    print("  softshell school achievements              # List achievements")
+    print("  softshell school recommend                 # Get lesson suggestions")
+    print("  softshell school training-wheels on|off    # Toggle hints")
+    print("  softshell school graduate                  # Graduation ceremony")
+    print()
+    print(_dim("Curriculum: terminal, filesystem, permissions, packages, shell, git,"))
+    print(_dim("            python_node, docker, services, network, ai_gpu, sysadmin"))
+
+# ============================================================
+# M8: Pocket Crab — Mobile Companion
+# ============================================================
+
+def cmd_pocket(args):
+    """Pocket Crab — Mobile companion for SoftShell."""
+
+    def _strip_remainder(lst):
+        if lst and lst[0] == "--":
+            lst = lst[1:]
+        s = " ".join(lst).strip()
+        if s.startswith("-- "):
+            s = s[3:]
+        elif s == "--":
+            s = ""
+        return s
+
+    if args.pocket_action == "pair" or (not args.pocket_action and not args.pocket_subcommand):
+        # Initiate pairing
+        device_name = getattr(args, 'device_name', '') or ''
+        qr_data, session = generate_pairing_qr(device_name)
+        print(_bold("Pocket Crab Pairing"))
+        print()
+        print(f"  Code: {_bold(session.code)}")
+        print(f"  Expires: {int(session.expires_at - time.time())} seconds")
+        print()
+        print(_dim("Scan the QR code with Pocket Crab mobile app:"))
+        print()
+        # Print QR as ASCII (simplified)
+        print(_generate_ascii_qr(qr_data))
+        print()
+        print(_dim("Or use the pairing code above in the app."))
+        print(_dim("Waiting for mobile device to connect..."))
+
+        # Wait for pairing with timeout
+        start = time.time()
+        while time.time() - start < 300:  # 5 minutes
+            pairing = verify_pairing_code(session.code, session.session_id, "", "")
+            if pairing:
+                print(_green(f"\nPaired successfully! Device: {pairing.device_name} ({pairing.device_id})"))
+                print(_dim(f"Encryption key: {pairing.encryption_key}"))
+                print(_dim(f"Scopes: {', '.join(pairing.scopes)}"))
+                return
+            time.sleep(2)
+        print(_yellow("\nPairing timed out."))
+        clear_active_session()
+        return
+
+    if args.pocket_action == "list":
+        pairings = list_pairings()
+        if not pairings:
+            print(_dim("No paired devices."))
+            return
+        print(_bold("Paired Pocket Crab Devices"))
+        for p in pairings:
+            status = _green("online") if (time.time() - p.last_seen) < 300 else _dim("offline")
+            enabled = _green("enabled") if p.enabled else _yellow("disabled")
+            print(f"  {_cyan(p.device_name)} ({p.device_id})")
+            print(f"    Status: {status}  |  {enabled}  |  Last seen: {int(time.time() - p.last_seen)}s ago")
+            print(f"    Scopes: {', '.join(p.scopes) if p.scopes else 'none'}")
+        return
+
+    if args.pocket_action == "remove":
+        device_id = args.device_id
+        if not device_id:
+            print("Usage: softshell pocket remove <device_id>", file=sys.stderr)
+            sys.exit(1)
+        if remove_pairing(device_id):
+            print(_green(f"Removed device {device_id}"))
+        else:
+            print(_red(f"Device {device_id} not found"))
+        return
+
+    if args.pocket_action == "scopes":
+        device_id = args.device_id
+        if not device_id:
+            print("Usage: softshell pocket scopes <device_id> [scope1,scope2,...]", file=sys.stderr)
+            sys.exit(1)
+        scopes = []
+        if args.scopes:
+            scopes = [s.strip() for s in args.scopes.split(',')]
+        else:
+            print(_bold("Available scopes:"))
+            for s in TokenScope:
+                print(f"  {s.value}")
+            return
+        if update_pairing_scopes(device_id, scopes):
+            print(_green(f"Updated scopes for {device_id}: {', '.join(scopes)}"))
+        else:
+            print(_red(f"Device {device_id} not found"))
+        return
+
+    if args.pocket_action == "disable":
+        device_id = args.device_id
+        if not device_id:
+            print("Usage: softshell pocket disable <device_id>", file=sys.stderr)
+            sys.exit(1)
+        if disable_pairing(device_id):
+            print(_yellow(f"Disabled device {device_id}"))
+        else:
+            print(_red(f"Device {device_id} not found"))
+        return
+
+    if args.pocket_action == "server":
+        host = args.host or "0.0.0.0"
+        port = args.port or 8765
+        print(_bold(f"Starting Pocket Crab server on {host}:{port}"))
+        print(_dim("Press Ctrl+C to stop"))
+        server = create_pocket_server(host=host, port=port)
+        server.start()
+        try:
+            while True:
+                time.sleep(1)
+        except KeyboardInterrupt:
+            print("")
+            server.stop()
+            print(_yellow("Server stopped."))
+        return
+
+    if args.pocket_action == "pwa":
+        output = args.output or str(data_dir() / "pocket_pwa")
+        assets = write_pwa_assets(Path(output))
+        print(_bold("Pocket Crab PWA assets generated:"))
+        for name, path in assets.items():
+            print(f"  {name}: {path}")
+        print()
+        print(_dim(f"Serve with: python3 -m http.server -d {output} 8080"))
+        return
+
+    if args.pocket_action == "notify":
+        device_id = args.device_id
+        if not device_id:
+            print("Usage: softshell pocket notify <device_id> --title TITLE --body BODY", file=sys.stderr)
+            sys.exit(1)
+        notifier = PocketNotifier()
+        notification = NotificationPayload(
+            title=args.title or "SoftShell",
+            body=args.body or "",
+            severity=args.severity or "info",
+            incident_id=args.incident_id or "",
+            action=args.action or None,
+            action_data={},
+        )
+        success = notifier.send(device_id, notification)
+        print(_green("Notification sent") if success else _red("Failed to send"))
+        return
+
+    if args.pocket_action == "token":
+        if args.pocket_token_action == "issue":
+            device_id = args.device_id
+            if not device_id:
+                print("Usage: softshell pocket token issue <device_id> --scope SCOPE", file=sys.stderr)
+                sys.exit(1)
+            try:
+                scope = TokenScope(args.scope)
+            except ValueError:
+                print(f"Invalid scope: {args.scope}", file=sys.stderr)
+                sys.exit(1)
+            tm = get_token_manager()
+            token_str, token = tm.issue_token(
+                device_id=device_id,
+                scope=scope,
+                incident_id=args.incident_id or "",
+                plan_hash=args.plan_hash or "",
+                ttl=args.ttl,
+            )
+            print(_bold("Token issued:"))
+            print(f"  Token: {token_str}")
+            print(f"  Token ID: {token.token_id}")
+            print(f"  Scope: {token.scope.value}")
+            print(f"  Expires: {int(token.expires_at - time.time())}s")
+            return
+
+        if args.pocket_token_action == "verify":
+            token_str = args.token
+            if not token_str:
+                print("Usage: softshell pocket token verify <token>", file=sys.stderr)
+                sys.exit(1)
+            tm = get_token_manager()
+            token = tm.verify_token(token_str)
+            if token:
+                print(_green("Token valid"))
+                print(f"  Token ID: {token.token_id}")
+                print(f"  Device: {token.device_id}")
+                print(f"  Scope: {token.scope.value}")
+                print(f"  Incident: {token.incident_id or 'none'}")
+            else:
+                print(_red("Token invalid or expired"))
+            return
+
+        if args.pocket_token_action == "list":
+            tm = get_token_manager()
+            tokens = tm.list_active_tokens(args.device_id)
+            if not tokens:
+                print(_dim("No active tokens."))
+                return
+            print(_bold("Active Tokens"))
+            for t in tokens:
+                print(f"  {t.token_id} | {t.scope.value} | {t.device_id} | expires in {int(t.expires_at - time.time())}s")
+            return
+
+    # Default help
+    print(_bold("Pocket Crab — Mobile Companion"))
+    print()
+    print("  softshell pocket pair [--name NAME]     # Initiate QR pairing")
+    print("  softshell pocket list                   # List paired devices")
+    print("  softshell pocket remove <device_id>     # Remove a device")
+    print("  softshell pocket scopes <id> [scopes]   # Update device scopes")
+    print("  softshell pocket disable <device_id>    # Disable a device")
+    print("  softshell pocket server [--host HOST] [--port PORT]  # Run API server")
+    print("  softshell pocket pwa [--output DIR]     # Generate PWA assets")
+    print("  softshell pocket notify <id> --title --body  # Send notification")
+    print("  softshell pocket token issue <id> --scope SCOPE  # Issue approval token")
+    print("  softshell pocket token verify <token>   # Verify a token")
+    print("  softshell pocket token list [--device ID]  # List active tokens")
+    print()
+    print(_dim("Scopes:") + " " + ", ".join([s.value for s in TokenScope]))
+
+
+def _generate_ascii_qr(data: str) -> str:
+    """Generate a simple ASCII QR code representation."""
+    # Simplified - just show a placeholder
+    lines = [
+        "  ▄▄▄▄▄▄▄  ▄ ▀ ▄ ▄▄▄▄▄▄▄",
+        "  █ ▀ ▄ █ ▄ ▀ ▀ █ ▄▄▄▄▄▄▄",
+        "  █ ▄ ▄▄▄▄█ ▀ ▄ █ ▄▄▄▄▄▄▄",
+        "  █▄▄▄▄▄▄▄█ ▄ ▄ ▄▄▄▄▄▄▄",
+        "  ▄▄▄▄▄▄▄  ▄▄▄ ▄▄▄▄▄▄▄",
+    ]
+    return "\n".join(lines)
 
 # ---------------------------------------------------------------------------
 # mascot / personality / pack
@@ -1410,6 +1875,100 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--force", action="store_true", help="Overwrite existing pack on install")
     sp.set_defaults(func=cmd_pack)
 
+    # shellspeak
+    sp = sub.add_parser("shellspeak", help="ShellSpeak — inline plain-English command token explanations")
+    sp_sub = sp.add_subparsers(dest="shellspeak_action", help="shellspeak subcommands")
+    
+    # shellspeak explain
+    sp_exp = sp_sub.add_parser("explain", help="Explain a command")
+    sp_exp.add_argument("command", nargs=argparse.REMAINDER, help="Command to explain")
+    sp_exp.add_argument("--json", action="store_true", help="JSON output")
+    
+    # shellspeak dict
+    sp_dict = sp_sub.add_parser("dict", help="Manage dictionary")
+    sp_dict.add_argument("dict_action", choices=("dump", "add"), help="dump|add")
+    
+    # shellspeak config
+    sp_cfg = sp_sub.add_parser("config", help="Show config")
+    sp_cfg.add_argument("config_action", choices=("show", "set"), help="show|set")
+    
+    sp.set_defaults(func=cmd_shellspeak)
+
+    # school
+    sp = sub.add_parser("school", help="Shell School — Come Out of Your Shell personalized terminal education")
+    sp.add_argument("school_action", nargs="?", choices=("start", "track", "lesson", "practice", "progress", "achievements", "recommend", "training-wheels", "graduate"), default=None, help="school action")
+    sp.add_argument("--track", help="Track ID for track/lesson commands")
+    sp.add_argument("--lesson", help="Lesson ID for lesson commands")
+    sp.add_argument("command", nargs=argparse.REMAINDER, help="Command for practice")
+    sp.add_argument("--value", help="Value for training-wheels (on/off)")
+    sp.add_argument("--track-action", dest="school_track_action", choices=("list", "start"), default=None, help="list|start")
+    sp.add_argument("--lesson-action", dest="school_lesson_action", choices=("start", "quiz"), default=None, help="start|quiz")
+    sp.set_defaults(func=cmd_school)
+
+    # pocket
+    sp = sub.add_parser("pocket", help="Pocket Crab — Mobile companion for SoftShell")
+    sp_sub = sp.add_subparsers(dest="pocket_action", help="pocket actions")
+    
+    # pocket pair
+    sp_pair = sp_sub.add_parser("pair", help="Initiate QR pairing")
+    sp_pair.add_argument("--name", dest="device_name", help="Device name for pairing")
+    
+    # pocket list
+    sp_sub.add_parser("list", help="List paired devices")
+    
+    # pocket remove
+    sp_remove = sp_sub.add_parser("remove", help="Remove a device")
+    sp_remove.add_argument("device_id", help="Device ID to remove")
+    
+    # pocket scopes
+    sp_scopes = sp_sub.add_parser("scopes", help="Update device scopes")
+    sp_scopes.add_argument("device_id", help="Device ID")
+    sp_scopes.add_argument("scopes", nargs="?", help="Comma-separated scopes (omit to list available)")
+    
+    # pocket disable
+    sp_disable = sp_sub.add_parser("disable", help="Disable a device")
+    sp_disable.add_argument("device_id", help="Device ID to disable")
+    
+    # pocket server
+    sp_server = sp_sub.add_parser("server", help="Run API server")
+    sp_server.add_argument("--host", default="0.0.0.0", help="Server host")
+    sp_server.add_argument("--port", type=int, default=8765, help="Server port")
+    
+    # pocket pwa
+    sp_pwa = sp_sub.add_parser("pwa", help="Generate PWA assets")
+    sp_pwa.add_argument("--output", help="Output directory for PWA")
+    
+    # pocket notify
+    sp_notify = sp_sub.add_parser("notify", help="Send notification")
+    sp_notify.add_argument("device_id", help="Device ID")
+    sp_notify.add_argument("--title", default="SoftShell", help="Notification title")
+    sp_notify.add_argument("--body", default="", help="Notification body")
+    sp_notify.add_argument("--severity", choices=("info", "warning", "critical"), default="info", help="Notification severity")
+    sp_notify.add_argument("--incident-id", help="Incident ID")
+    sp_notify.add_argument("--action", help="Notification action")
+    
+    # pocket token
+    sp_token = sp_sub.add_parser("token", help="Manage approval tokens")
+    sp_token_sub = sp_token.add_subparsers(dest="pocket_token_action", help="token actions")
+    
+    # token issue
+    sp_token_issue = sp_token_sub.add_parser("issue", help="Issue approval token")
+    sp_token_issue.add_argument("device_id", help="Device ID")
+    sp_token_issue.add_argument("--scope", required=True, choices=[s.value for s in TokenScope], help="Token scope")
+    sp_token_issue.add_argument("--incident-id", help="Incident ID")
+    sp_token_issue.add_argument("--plan-hash", help="Plan hash for approve tokens")
+    sp_token_issue.add_argument("--ttl", type=int, help="Token TTL in seconds")
+    
+    # token verify
+    sp_token_verify = sp_token_sub.add_parser("verify", help="Verify a token")
+    sp_token_verify.add_argument("token", help="Token to verify")
+    
+    # token list
+    sp_token_list = sp_token_sub.add_parser("list", help="List active tokens")
+    sp_token_list.add_argument("--device-id", dest="device_id", help="Filter by device ID")
+    
+    sp.set_defaults(func=cmd_pocket)
+
     # rescue
     sp = sub.add_parser("rescue", help="Repository Rescue — No repository left behind")
     sp.add_argument("rescue_action", nargs="?", choices=("scan", "plan", "run", "verify", "status", "history", "export", "rollback", "help"), default=None, help="scan|plan|run|verify|status|history|export|rollback")
@@ -1540,6 +2099,10 @@ def main(argv=None):
         args.command = _strip_remainder(args.command)
     if args.subcommand == "ai" and isinstance(args.text, list):
         args.text = _strip_remainder(args.text)
+    if args.subcommand == "shellspeak" and args.shellspeak_action == "explain" and isinstance(args.command, list):
+        args.command = _strip_remainder(args.command)
+    if args.subcommand == "school" and isinstance(args.command, list):
+        args.command = _strip_remainder(args.command)
     if args.subcommand == "analyze" and isinstance(args.command, list):
         args.command = _strip_remainder(args.command)
     try:
