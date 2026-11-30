@@ -141,6 +141,22 @@ class PocketNotifier:
                 count += 1
         return count
 
+    def broadcast_incident(self, incident: dict, filter_online: bool = True) -> int:
+        """Broadcast a ShellWatch incident as a notification."""
+        # Determine severity label
+        severity_map = {"high": "critical", "medium": "warning", "low": "info"}
+        severity = severity_map.get(incident.get("severity", "medium"), "info")
+        
+        notification = NotificationPayload(
+            title=f"SoftShell: {incident.get('app', 'System')} alert",
+            body=incident.get("evidence", "")[:200],
+            severity=severity,
+            incident_id=incident.get("id", ""),
+            action="view",
+            action_data={"incident_id": incident.get("id", "")},
+        )
+        return self.broadcast(notification, filter_online)
+
 
 # Global notifier instance
 _notifier: Optional[PocketNotifier] = None
@@ -156,3 +172,9 @@ def get_notifier() -> PocketNotifier:
 def set_notifier(notifier: PocketNotifier) -> None:
     global _notifier
     _notifier = notifier
+
+
+def broadcast_incident(incident: dict, filter_online: bool = True) -> int:
+    """Convenience function to broadcast a ShellWatch incident to all paired Pocket devices."""
+    notifier = get_notifier()
+    return notifier.broadcast_incident(incident, filter_online)

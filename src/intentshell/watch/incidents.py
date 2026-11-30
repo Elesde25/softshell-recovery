@@ -92,6 +92,18 @@ def create_incident(app: str, kind: str, evidence: str, severity: str = "medium"
                 return r
     recs.append(inc)
     save_incidents(recs)
+    
+    # Broadcast to Pocket Crab devices if enabled
+    try:
+        from .config import load_watch_config
+        from intentshell.pocket import broadcast_incident
+        cfg = load_watch_config()
+        if cfg.pocket_enabled:
+            broadcast_incident(inc, filter_online=True)
+    except Exception:
+        # Non-blocking: Pocket notification failures should not affect incident creation
+        pass
+    
     return inc
 
 def get_incident(inc_id: str) -> Optional[Dict]:

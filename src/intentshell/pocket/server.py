@@ -31,6 +31,8 @@ from .pairing import (
     disable_pairing,
     get_active_session,
     clear_active_session,
+    _get_connectivity_host,
+    _get_tailscale_ip,
 )
 from .tokens import (
     PocketTokenManager,
@@ -314,12 +316,16 @@ class PocketServer:
         self,
         host: str = "0.0.0.0",
         port: int = 8765,
+        connectivity_mode: str = "auto",
         shellwatch_bridge: Optional[Callable] = None,
         rescue_bridge: Optional[Callable] = None,
         schoolspeak_bridge: Optional[Callable] = None,
     ):
+        # Always bind to 0.0.0.0 to accept connections from all interfaces
+        # The connectivity_mode affects the advertised host in QR codes and API
         self.host = host
         self.port = port
+        self.connectivity_mode = connectivity_mode
         self.shellwatch_bridge = shellwatch_bridge
         self.rescue_bridge = rescue_bridge
         self.schoolspeak_bridge = schoolspeak_bridge
@@ -415,7 +421,8 @@ class PocketServer:
 def create_pocket_server(
     host: str = "0.0.0.0",
     port: int = 8765,
+    connectivity_mode: str = "auto",
     **bridges
 ) -> PocketServer:
     """Factory function to create PocketServer."""
-    return PocketServer(host=host, port=port, **bridges)
+    return PocketServer(host=host, port=port, connectivity_mode=connectivity_mode, **bridges)

@@ -3,6 +3,11 @@
 Uses short-lived pairing codes displayed as QR codes. The mobile app
 scans the QR code, establishes an encrypted channel, and registers
 as a trusted peer for scoped approvals and notifications.
+
+Connectivity modes:
+- local: Direct LAN connection (default, works on same network)
+- tailscale: Tailscale mesh VPN (encrypted, works across networks, zero-config)
+- auto: Prefer Tailscale if available, fallback to local
 """
 from __future__ import annotations
 
@@ -11,6 +16,7 @@ import hashlib
 import json
 import os
 import secrets
+import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -44,6 +50,7 @@ class PairingSession:
     expires_at: float
     device_name: str = ""     # Optional: provided by mobile
     public_key: str = ""      # Mobile's public key (base64)
+    connectivity_mode: str = "auto"  # local, tailscale, auto
 
 
 # In-memory pairing sessions (single active at a time)
@@ -75,44 +82,15 @@ def _save_pairings(pairings: dict[str, PocketPairing]) -> None:
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
-def generate_pairing_qr(device_name: str = "") -> tuple[str, PairingSession]:
-    """Generate a new pairing QR code and session.
-
-    Returns:
-        (qr_data_base64, session) - QR data for display, and session object
-    """
-    global _active_session
-
-    # Generate 6-digit pairing code
-    code = f"{secrets.randbelow(1000000):06d}"
-    session_id = secrets.token_urlsafe(16)
-
-    # QR payload contains everything mobile needs to connect
-    qr_payload = {
-        "v": 1,                          # protocol version
-        "type": "pair",
-        "host": _get_local_host(),
-        "port": _get_pocket_port(),
-        "code": code,
-        "session_id": session_id,
-        "timestamp": time.time(),
-    }
-
-    qr_json = json.dumps(qr_payload, separators=(",", ":"))
-    qr_data_b64 = base64.urlsafe_b64encode(qr_json.encode()).decode()
-
-    # Create session
-    session = PairingSession(
-        session_id=session_id,
-        code=code,
-        qr_data=qr_data_b64,
-        created_at=time.time(),
-        expires_at=time.time() + 300,  # 5 minutes
-        device_name=device_name,
-    )
-    _active_session = session
-
-    return qr_data_b64, session
+def _get_tailscale_ip() -> Optional[str]:
+    """Get the Tailscale IP address if Tailscale is running."""
+    try:
+        result = subprocess.run(["tailscale", "ip", "-4"], capture_output=True, text=True, timeout=5)
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    except Exception:
+        pass
+    return None
 
 
 def _get_local_host() -> str:
@@ -129,10 +107,84 @@ def _get_local_host() -> str:
         return "localhost"
 
 
+def _get_connectivity_host(mode: str = "auto") -> str:
+    """Get the host address based on connectivity mode.
+
+    Args:
+        mode: "local", "tailscale", or "auto"
+    """
+    if mode in ("tailscale", "auto"):
+        ts_ip = _get_tailscale_ip()
+        if ts_ip:
+            return ts_ip
+    if mode == "tailscale":
+        # Tailscale requested but not available
+        return "tailscale-unavailable"
+    return _get_local_host()
+
+
 def _get_pocket_port() -> int:
     """Get the Pocket Crab server port."""
     # Default port - configurable via config later
     return 8765
+
+
+def get_connectivity_info() -> dict:
+    """Get connectivity information for Pocket Crab."""
+    ts_ip = _get_tailscale_ip()
+    local_ip = _get_local_host()
+
+    return {
+        "tailscale_available": ts_ip is not None,
+        "tailscale_ip": ts_ip,
+        "local_ip": local_ip,
+        "recommended_mode": "tailscale" if ts_ip else "local",
+    }
+
+
+def generate_pairing_qr(device_name: str = "", connectivity_mode: str = "auto") -> tuple[str, PairingSession]:
+    """Generate a new pairing QR code and session.
+
+    Returns:
+        (qr_data_base64, session) - QR data for display, and session object
+    """
+    global _active_session
+
+    # Generate 6-digit pairing code
+    code = f"{secrets.randbelow(1000000):06d}"
+    session_id = secrets.token_urlsafe(16)
+
+    # Determine host based on connectivity mode
+    host = _get_connectivity_host(connectivity_mode)
+
+    # QR payload contains everything mobile needs to connect
+    qr_payload = {
+        "v": 1,                          # protocol version
+        "type": "pair",
+        "host": host,
+        "port": _get_pocket_port(),
+        "code": code,
+        "session_id": session_id,
+        "timestamp": time.time(),
+        "connectivity_mode": connectivity_mode,
+    }
+
+    qr_json = json.dumps(qr_payload, separators=(",", ":"))
+    qr_data_b64 = base64.urlsafe_b64encode(qr_json.encode()).decode()
+
+    # Create session
+    session = PairingSession(
+        session_id=session_id,
+        code=code,
+        qr_data=qr_data_b64,
+        created_at=time.time(),
+        expires_at=time.time() + 300,  # 5 minutes
+        device_name=device_name,
+        connectivity_mode=connectivity_mode,
+    )
+    _active_session = session
+
+    return qr_data_b64, session
 
 
 def verify_pairing_code(code: str, session_id: str, device_public_key: str, device_name: str = "") -> Optional[PocketPairing]:

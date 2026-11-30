@@ -69,6 +69,102 @@ class PocketTokenManager:
         self.secret_key = secret_key or self._get_or_create_secret()
         self._nonce_store: dict[str, float] = {}  # nonce -> expiry
         self._token_store: dict[str, ApprovalToken] = {}  # token_id -> token
+        self._db_path = data_dir() / "pocket_tokens.db"
+        self._init_db()
+        self._load_from_db()
+
+    def _init_db(self) -> None:
+        """Initialize SQLite database for token persistence."""
+        import sqlite3
+        self._db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS tokens (
+                    token_id TEXT PRIMARY KEY,
+                    device_id TEXT NOT NULL,
+                    scope TEXT NOT NULL,
+                    incident_id TEXT,
+                    plan_hash TEXT,
+                    created_at REAL NOT NULL,
+                    expires_at REAL NOT NULL,
+                    nonce TEXT NOT NULL,
+                    used INTEGER NOT NULL DEFAULT 0,
+                    metadata TEXT
+                )
+            """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS nonces (
+                    nonce TEXT PRIMARY KEY,
+                    expires_at REAL NOT NULL
+                )
+            """)
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_tokens_device ON tokens(device_id)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_tokens_expires ON tokens(expires_at)")
+
+    def _load_from_db(self) -> None:
+        """Load tokens and nonces from database."""
+        import sqlite3
+        now = time.time()
+        with sqlite3.connect(self._db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            # Load nonces
+            for row in conn.execute("SELECT nonce, expires_at FROM nonces WHERE expires_at > ?", (now,)):
+                self._nonce_store[row['nonce']] = row['expires_at']
+            # Load tokens
+            for row in conn.execute("SELECT * FROM tokens WHERE expires_at > ?", (now,)):
+                token = ApprovalToken(
+                    token_id=row['token_id'],
+                    device_id=row['device_id'],
+                    scope=TokenScope(row['scope']),
+                    incident_id=row['incident_id'] or '',
+                    plan_hash=row['plan_hash'] or '',
+                    created_at=row['created_at'],
+                    expires_at=row['expires_at'],
+                    nonce=row['nonce'],
+                    used=bool(row['used']),
+                    metadata=json.loads(row['metadata']) if row['metadata'] else {},
+                )
+                self._token_store[token.token_id] = token
+                if not token.used:
+                    self._nonce_store[token.nonce] = token.expires_at
+
+    def _save_token(self, token: ApprovalToken) -> None:
+        """Save token to database."""
+        import sqlite3
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute("""
+                INSERT OR REPLACE INTO tokens
+                (token_id, device_id, scope, incident_id, plan_hash,
+                 created_at, expires_at, nonce, used, metadata)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                token.token_id, token.device_id, token.scope.value,
+                token.incident_id, token.plan_hash,
+                token.created_at, token.expires_at,
+                token.nonce, int(token.used),
+                json.dumps(token.metadata),
+            ))
+
+    def _save_nonce(self, nonce: str, expires_at: float) -> None:
+        """Save nonce to database."""
+        import sqlite3
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO nonces (nonce, expires_at) VALUES (?, ?)",
+                (nonce, expires_at),
+            )
+
+    def _delete_token(self, token_id: str) -> None:
+        """Delete token from database."""
+        import sqlite3
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute("DELETE FROM tokens WHERE token_id = ?", (token_id,))
+
+    def _delete_nonce(self, nonce: str) -> None:
+        """Delete nonce from database."""
+        import sqlite3
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute("DELETE FROM nonces WHERE nonce = ?", (nonce,))
 
     def _get_or_create_secret(self) -> bytes:
         """Get or create the token signing secret."""
@@ -159,8 +255,22 @@ class PocketTokenManager:
         token_string = base64.urlsafe_b64encode(payload_bytes).decode() + "." + signature
 
         # Store for verification
+        token = ApprovalToken(
+            token_id=token_id,
+            device_id=device_id,
+            scope=scope,
+            incident_id=incident_id,
+            plan_hash=plan_hash,
+            created_at=now,
+            expires_at=now + ttl,
+            nonce=nonce,
+            used=False,
+            metadata=metadata or {},
+        )
         self._token_store[token_id] = token
         self._nonce_store[nonce] = token.expires_at
+        self._save_token(token)
+        self._save_nonce(nonce, token.expires_at)
 
         return token_string, token
 
@@ -208,7 +318,9 @@ class PocketTokenManager:
 
             # Mark nonce as used
             del self._nonce_store[nonce]
+            self._delete_nonce(nonce)
             token.used = True
+            self._save_token(token)
 
             return token
 
@@ -250,7 +362,9 @@ class PocketTokenManager:
             # Remove nonce to prevent replay
             if token.nonce in self._nonce_store:
                 del self._nonce_store[token.nonce]
+                self._delete_nonce(token.nonce)
             del self._token_store[token_id]
+            self._delete_token(token_id)
             return True
         return False
 

@@ -34,10 +34,13 @@ from .shellspeak import ShellSpeakFormatter, ShellSpeakConfig, VerbosityLevel
 from .pocket import (PocketPairing, generate_pairing_qr, verify_pairing_code,
                          get_pairing, list_pairings, remove_pairing,
                          update_pairing_scopes, disable_pairing, clear_active_session,
+                         get_connectivity_info,
                          PocketTokenManager, TokenScope, get_token_manager,
                          PocketNotifier, NotificationPayload,
                          PocketServer, create_pocket_server,
                          PocketPWA, generate_pwa_manifest, write_pwa_assets)
+from .os_adapters import (get_adapter, get_platform_name, OSCapabilities,
+                           PackageManagerType, ServiceManagerType)
 from .context import Context
 
 # ---------------------------------------------------------------------------
@@ -1105,7 +1108,8 @@ def cmd_pocket(args):
     if args.pocket_action == "pair" or (not args.pocket_action and not args.pocket_subcommand):
         # Initiate pairing
         device_name = getattr(args, 'device_name', '') or ''
-        qr_data, session = generate_pairing_qr(device_name)
+        connectivity_mode = getattr(args, 'connectivity_mode', 'auto')
+        qr_data, session = generate_pairing_qr(device_name, connectivity_mode)
         print(_bold("Pocket Crab Pairing"))
         print()
         print(f"  Code: {_bold(session.code)}")
@@ -1119,15 +1123,20 @@ def cmd_pocket(args):
         print(_dim("Or use the pairing code above in the app."))
         print(_dim("Waiting for mobile device to connect..."))
 
-        # Wait for pairing with timeout
+        # Wait for pairing with timeout - poll for new pairings
         start = time.time()
+        known_devices = set(p.device_id for p in list_pairings())
         while time.time() - start < 300:  # 5 minutes
-            pairing = verify_pairing_code(session.code, session.session_id, "", "")
-            if pairing:
-                print(_green(f"\nPaired successfully! Device: {pairing.device_name} ({pairing.device_id})"))
-                print(_dim(f"Encryption key: {pairing.encryption_key}"))
-                print(_dim(f"Scopes: {', '.join(pairing.scopes)}"))
-                return
+            current_devices = set(p.device_id for p in list_pairings())
+            new_devices = current_devices - known_devices
+            if new_devices:
+                device_id = new_devices.pop()
+                pairing = get_pairing(device_id)
+                if pairing:
+                    print(_green(f"\nPaired successfully! Device: {pairing.device_name} ({pairing.device_id})"))
+                    print(_dim(f"Encryption key: {pairing.encryption_key}"))
+                    print(_dim(f"Scopes: {', '.join(pairing.scopes)}"))
+                    return
             time.sleep(2)
         print(_yellow("\nPairing timed out."))
         clear_active_session()
@@ -1145,6 +1154,17 @@ def cmd_pocket(args):
             print(f"  {_cyan(p.device_name)} ({p.device_id})")
             print(f"    Status: {status}  |  {enabled}  |  Last seen: {int(time.time() - p.last_seen)}s ago")
             print(f"    Scopes: {', '.join(p.scopes) if p.scopes else 'none'}")
+        return
+
+    if args.pocket_action == "connectivity":
+        info = get_connectivity_info()
+        print(_bold("Pocket Crab Connectivity"))
+        print()
+        print(f"  Tailscale: {'Available' if info['tailscale_available'] else 'Not available'}")
+        if info['tailscale_ip']:
+            print(f"  Tailscale IP: {info['tailscale_ip']}")
+        print(f"  Local IP: {info['local_ip']}")
+        print(f"  Recommended mode: {info['recommended_mode']}")
         return
 
     if args.pocket_action == "remove":
@@ -1191,9 +1211,10 @@ def cmd_pocket(args):
     if args.pocket_action == "server":
         host = args.host or "0.0.0.0"
         port = args.port or 8765
-        print(_bold(f"Starting Pocket Crab server on {host}:{port}"))
+        connectivity_mode = getattr(args, 'connectivity_mode', 'auto')
+        print(_bold(f"Starting Pocket Crab server on {host}:{port} (mode: {connectivity_mode})"))
         print(_dim("Press Ctrl+C to stop"))
-        server = create_pocket_server(host=host, port=port)
+        server = create_pocket_server(host=host, port=port, connectivity_mode=connectivity_mode)
         server.start()
         try:
             while True:
@@ -1301,6 +1322,343 @@ def cmd_pocket(args):
     print("  softshell pocket token verify <token>   # Verify a token")
     print("  softshell pocket token list [--device ID]  # List active tokens")
     print()
+# ============================================================
+# M9-M11: OS Adapters — Cross-platform support
+# ============================================================
+
+def cmd_os(args):
+    """OS Adapter — Cross-platform system information and operations."""
+    adapter = get_adapter()
+    
+    if args.os_action == "info" or (not args.os_action and not args.os_subcommand):
+        caps = adapter.get_capabilities()
+        print(_bold("OS Capabilities"))
+        print()
+        print(f"  Platform:       {caps.platform}")
+        print(f"  Architecture:   {caps.architecture}")
+        print(f"  Kernel:         {caps.kernel_version}")
+        if caps.distribution:
+            print(f"  Distribution:   {caps.distribution} {caps.distribution_version}")
+        print()
+        print(f"  Package Managers: {', '.join([p.value for p in caps.package_managers]) if caps.package_managers else 'none'}")
+        print(f"  Service Manager:  {caps.service_manager.value if caps.service_manager else 'none'}")
+        print(f"  Systemd:          {'yes' if caps.has_systemd else 'no'}")
+        print(f"  Launchd:          {'yes' if caps.has_launchd else 'no'}")
+        print(f"  Windows Services: {'yes' if caps.has_windows_services else 'no'}")
+        print(f"  Docker:           {'yes' if caps.supports_docker else 'no'}")
+        print(f"  Podman:           {'yes' if caps.supports_podman else 'no'}")
+        print(f"  Snap:             {'yes' if caps.supports_snap else 'no'}")
+        print(f"  Flatpak:          {'yes' if caps.supports_flatpak else 'no'}")
+        print(f"  Nix:              {'yes' if caps.supports_nix else 'no'}")
+        if caps.gpu_vendors:
+            print(f"  GPUs:             {', '.join(caps.gpu_vendors)}")
+        print()
+        print(f"  CPU:              {caps.cpu_info.get('model', 'unknown')}")
+        print(f"  Memory:           {caps.memory_total_gb:.1f} GB")
+        return
+
+    if args.os_action == "pm":
+        # Package manager operations
+        adapter = get_adapter()
+        pms = adapter.get_package_managers()
+        if not pms:
+            print(_dim("No package managers available."))
+            return
+        
+        if args.pm_action == "list" or not args.pm_action:
+            print(_bold("Available Package Managers"))
+            for pm in pms:
+                available = _green("available") if pm.is_available() else _red("unavailable")
+                print(f"  {pm.name} ({pm.type.value}) - {available}")
+            return
+        
+        pm = adapter.get_primary_package_manager()
+        if not pm:
+            print(_red("No primary package manager available."))
+            return
+        
+        if args.pm_action == "search":
+            query = args.query
+            if not query:
+                print("Usage: softshell os pm search <query>", file=sys.stderr)
+                sys.exit(1)
+            results = pm.search(query)
+            for pkg in results[:20]:
+                status = _green("installed") if pkg.installed else _dim("available")
+                print(f"  {pkg.name} {pkg.version} - {status}")
+                if pkg.description:
+                    print(f"    {pkg.description}")
+            return
+        
+        if args.pm_action == "info":
+            name = args.package
+            if not name:
+                print("Usage: softshell os pm info <package>", file=sys.stderr)
+                sys.exit(1)
+            info = pm.get_package_info(name)
+            if info:
+                print(_bold(f"Package: {info.name}"))
+                print(f"  Version:     {info.version}")
+                print(f"  Installed:   {'yes' if info.installed else 'no'}")
+                print(f"  Manager:     {info.manager.value}")
+                if info.description:
+                    print(f"  Description: {info.description}")
+                if info.dependencies:
+                    print(f"  Dependencies: {', '.join(info.dependencies)}")
+            else:
+                print(_dim(f"Package '{name}' not found."))
+            return
+        
+        print(_dim("PM commands: list, search, info"))
+        return
+
+    if args.os_action == "service":
+        adapter = get_adapter()
+        sms = adapter.get_service_managers()
+        if not sms:
+            print(_dim("No service managers available."))
+            return
+        
+        if args.service_action == "list" or not args.service_action:
+            print(_bold("Available Service Managers"))
+            for sm in sms:
+                available = _green("available") if sm.is_available() else _red("unavailable")
+                print(f"  {sm.name} ({sm.type.value}) - {available}")
+            return
+        
+        sm = adapter.get_primary_service_manager()
+        if not sm:
+            print(_red("No primary service manager available."))
+            return
+        
+        if args.service_action == "status":
+            name = args.service
+            if not name:
+                print("Usage: softshell os service status <service>", file=sys.stderr)
+                sys.exit(1)
+            info = sm.get_service(name)
+            if info:
+                print(_bold(f"Service: {info.name}"))
+                print(f"  Status:  {info.status}")
+                print(f"  Enabled: {'yes' if info.enabled else 'no'}")
+                if info.pid:
+                    print(f"  PID:       {info.pid}")
+                if info.description:
+                    print(f"  Description: {info.description}")
+            else:
+                print(_dim(f"Service '{name}' not found."))
+            return
+        
+        if args.service_action in ("start", "stop", "restart", "enable", "disable"):
+            name = args.service
+            if not name:
+                print(f"Usage: softshell os service {args.service_action} <service>", file=sys.stderr)
+                sys.exit(1)
+            action = args.service_action
+            method = getattr(sm, action)
+            success, output = method(name)
+            print(_green("Success") if success else _red("Failed"))
+            if output:
+                print(output)
+            return
+        
+        if args.service_action == "logs":
+            name = args.service
+            if not name:
+                print("Usage: softshell os service logs <service> [--lines N]", file=sys.stderr)
+                sys.exit(1)
+            success, output = sm.logs(name, args.lines or 50)
+            if success:
+                print(output)
+            else:
+                print(_red(f"Failed: {output}"))
+            return
+        
+        print(_dim("Service commands: list, status, start, stop, restart, enable, disable, logs"))
+        return
+
+    if args.os_action == "process":
+        adapter = get_adapter()
+        if args.process_action == "list" or not args.process_action:
+            pattern = args.pattern or ""
+            processes = adapter.list_processes(pattern)
+            if not processes:
+                print(_dim("No matching processes."))
+                return
+            print(_bold(f"Processes ({len(processes)})"))
+            print(f"  {'PID':>6}  {'USER':<12}  {'CPU%':>6}  {'MEM%':>6}  COMMAND")
+            for p in processes[:50]:
+                print(f"  {p.pid:>6}  {p.user:<12}  {p.cpu_percent:>6.1f}  {p.memory_mb:>6.1f}  {p.name}")
+            if len(processes) > 50:
+                print(_dim(f"  ... and {len(processes) - 50} more"))
+            return
+        
+        if args.process_action == "info":
+            pid = args.pid
+            if not pid:
+                print("Usage: softshell os process info <pid>", file=sys.stderr)
+                sys.exit(1)
+            p = get_adapter().get_process(pid)
+            if p:
+                print(_bold(f"Process: {p.name} (PID {p.pid})"))
+                print(f"  User:    {p.user}")
+                print(f"  CPU:     {p.cpu_percent:.1f}%")
+                print(f"  Memory:  {p.memory_mb:.1f} MB")
+            else:
+                print(_dim(f"Process {pid} not found."))
+            return
+        
+        if args.process_action == "kill":
+            pid = args.pid
+            if not pid:
+                print("Usage: softshell os process kill <pid> [--signal SIG]", file=sys.stderr)
+                sys.exit(1)
+            sig = args.signal or 15
+            success, output = get_adapter().kill_process(pid, sig)
+            print(_green("Success") if success else _red("Failed"))
+            if output:
+                print(output)
+            return
+        
+        print(_dim("Process commands: list, info, kill"))
+        return
+
+    if args.os_action == "disk":
+        adapter = get_adapter()
+        path = args.path or "/"
+        success, info = adapter.get_disk_usage(path)
+        if success:
+            print(_bold(f"Disk Usage: {path}"))
+            print(f"  Total: {info['total'] / (1024**3):.1f} GB")
+            print(f"  Used:  {info['used'] / (1024**3):.1f} GB ({info['percent']:.1f}%)")
+            print(f"  Free:  {info['free'] / (1024**3):.1f} GB")
+        else:
+            print(_red(f"Failed: {info.get('error', 'unknown error')}"))
+        return
+
+    if args.os_action == "memory":
+        adapter = get_adapter()
+        success, info = adapter.get_memory_info()
+        if success:
+            print(_bold("Memory Info"))
+            for k, v in info.items():
+                if isinstance(v, (int, float)):
+                    if 'kb' in k.lower() or 'bytes' in k.lower():
+                        print(f"  {k}: {v / (1024**3):.2f} GB")
+                    else:
+                        print(f"  {k}: {v}")
+                else:
+                    print(f"  {k}: {v}")
+        else:
+            print(_red(f"Failed: {info.get('error', 'unknown error')}"))
+        return
+
+    if args.os_action == "cpu":
+        adapter = get_adapter()
+        success, info = adapter.get_cpu_info()
+        if success:
+            print(_bold("CPU Info"))
+            for k, v in info.items():
+                print(f"  {k}: {v}")
+        else:
+            print(_red(f"Failed: {info.get('error', 'unknown error')}"))
+        return
+
+    if args.os_action == "gpu":
+        adapter = get_adapter()
+        success, info = adapter.get_gpu_info()
+        if success and info.get('gpus'):
+            print(_bold("GPU Info"))
+            for i, gpu in enumerate(info['gpus']):
+                print(f"  GPU {i}: {gpu.get('name', 'unknown')}")
+                for k, v in gpu.items():
+                    if k != 'name':
+                        print(f"    {k}: {v}")
+        else:
+            print(_dim("No GPU info available."))
+        return
+
+    if args.os_action == "network":
+        adapter = get_adapter()
+        interfaces = adapter.get_network_interfaces()
+        if interfaces:
+            print(_bold("Network Interfaces"))
+            for iface in interfaces:
+                print(f"  {iface.get('name', 'unknown')}")
+                for addr in iface.get('addresses', []):
+                    print(f"    {addr.get('family', '')} {addr.get('address', '')}/{addr.get('prefixlen', '')}")
+        else:
+            print(_dim("No network interfaces found."))
+        return
+
+    if args.os_action == "shells":
+        adapter = get_adapter()
+        shells = adapter.get_shell_paths()
+        if shells:
+            print(_bold("Available Shells"))
+            for name, path in shells.items():
+                print(f"  {name}: {path}")
+        else:
+            print(_dim("No shells found."))
+        return
+
+    if args.os_action == "editor":
+        adapter = get_adapter()
+        editor = adapter.get_editor_path()
+        if editor:
+            print(_green(f"Editor: {editor}"))
+        else:
+            print(_dim("No editor found."))
+        return
+
+    if args.os_action == "env":
+        adapter = get_adapter()
+        if args.env_action == "get":
+            key = args.key
+            if not key:
+                print("Usage: softshell os env get <key>", file=sys.stderr)
+                sys.exit(1)
+            print(adapter.get_env(key))
+        elif args.env_action == "set":
+            if not args.key or args.value is None:
+                print("Usage: softshell os env set <key> <value>", file=sys.stderr)
+                sys.exit(1)
+            adapter.set_env(args.key, args.value)
+            print(_green(f"Set {args.key}={args.value}"))
+        else:
+            print(_dim("Env commands: get, set"))
+        return
+
+    if args.os_action == "system":
+        adapter = get_adapter()
+        print(_bold("System Info"))
+        print(f"  Hostname:  {adapter.get_host_name()}")
+        print(f"  Username:  {adapter.get_user_name()}")
+        print(f"  Root:      {'yes' if adapter.is_root() else 'no'}")
+        print(f"  Uptime:    {adapter.get_uptime():.0f}s")
+        load = adapter.get_load_average()
+        print(f"  Load:      {load[0]:.2f}, {load[1]:.2f}, {load[2]:.2f}")
+        return
+
+    # Default help
+    print(_bold("OS Adapter — Cross-platform system operations"))
+    print()
+    print("  softshell os info                    # Show OS capabilities")
+    print("  softshell os pm list|search|info     # Package manager operations")
+    print("  softshell os service list|status|... # Service operations")
+    print("  softshell os process list|info|kill  # Process operations")
+    print("  softshell os disk [path]             # Disk usage")
+    print("  softshell os memory                  # Memory info")
+    print("  softshell os cpu                     # CPU info")
+    print("  softshell os gpu                     # GPU info")
+    print("  softshell os network                 # Network interfaces")
+    print("  softshell os shells                  # Available shells")
+    print("  softshell os editor                  # Default editor")
+    print("  softshell os env get|set             # Environment variables")
+    print("  softshell os system                  # System info")
+    print()
+    print(_dim("Cross-platform operations via unified OS adapter layer."))
+
     print(_dim("Scopes:") + " " + ", ".join([s.value for s in TokenScope]))
 
 
@@ -1912,9 +2270,13 @@ def build_parser() -> argparse.ArgumentParser:
     # pocket pair
     sp_pair = sp_sub.add_parser("pair", help="Initiate QR pairing")
     sp_pair.add_argument("--name", dest="device_name", help="Device name for pairing")
+    sp_pair.add_argument("--mode", dest="connectivity_mode", choices=("auto", "local", "tailscale"), default="auto", help="Connectivity mode: auto (prefer Tailscale), local (LAN only), tailscale (Tailscale VPN)")
     
     # pocket list
     sp_sub.add_parser("list", help="List paired devices")
+    
+    # pocket connectivity
+    sp_connectivity = sp_sub.add_parser("connectivity", help="Show connectivity info")
     
     # pocket remove
     sp_remove = sp_sub.add_parser("remove", help="Remove a device")
@@ -1933,6 +2295,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_server = sp_sub.add_parser("server", help="Run API server")
     sp_server.add_argument("--host", default="0.0.0.0", help="Server host")
     sp_server.add_argument("--port", type=int, default=8765, help="Server port")
+    sp_server.add_argument("--mode", dest="connectivity_mode", choices=("auto", "local", "tailscale"), default="auto", help="Connectivity mode: auto (prefer Tailscale), local (LAN only), tailscale (Tailscale VPN)")
     
     # pocket pwa
     sp_pwa = sp_sub.add_parser("pwa", help="Generate PWA assets")
@@ -1968,6 +2331,30 @@ def build_parser() -> argparse.ArgumentParser:
     sp_token_list.add_argument("--device-id", dest="device_id", help="Filter by device ID")
     
     sp.set_defaults(func=cmd_pocket)
+
+# os
+    sp = sub.add_parser("os", help="OS Adapter — Cross-platform system operations")
+    sp.add_argument("os_action", nargs="?", choices=("info", "pm", "service", "process", "disk", "memory", "cpu", "gpu", "network", "shells", "editor", "env", "system"), default=None, help="os action")
+    # pm sub-actions
+    sp.add_argument("--pm-action", dest="pm_action", choices=("list", "search", "info"), default=None, help="pm action")
+    sp.add_argument("--query", help="Search query for pm search")
+    sp.add_argument("--package", help="Package name for pm info")
+    # service sub-actions
+    sp.add_argument("--service-action", dest="service_action", choices=("list", "status", "start", "stop", "restart", "enable", "disable", "logs"), default=None, help="service action")
+    sp.add_argument("--service", help="Service name")
+    sp.add_argument("--lines", type=int, default=50, help="Lines for service logs")
+    # process sub-actions
+    sp.add_argument("--process-action", dest="process_action", choices=("list", "info", "kill"), default=None, help="process action")
+    sp.add_argument("--pattern", help="Pattern for process list")
+    sp.add_argument("--pid", type=int, help="Process ID")
+    sp.add_argument("--signal", type=int, default=15, help="Signal for kill (default 15=SIGTERM)")
+    # disk
+    sp.add_argument("--path", help="Path for disk usage (default: /)")
+    # env
+    sp.add_argument("--env-action", dest="env_action", choices=("get", "set"), default=None, help="env action")
+    sp.add_argument("--key", help="Environment variable key")
+    sp.add_argument("--value", help="Environment variable value")
+    sp.set_defaults(func=cmd_os)
 
     # rescue
     sp = sub.add_parser("rescue", help="Repository Rescue — No repository left behind")
