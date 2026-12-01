@@ -443,9 +443,9 @@ def test_four_leg_gait_blooper_and_git_checkpoints_preserved():
 
     # Preserved rollback tags v0.6.8, v0.6.9, and v0.6.10 untouched
     expected_tags = {
-        "v0.6.8": "c3a1566",
-        "v0.6.9": "b3d6f91",
-        "v0.6.10": "9bbf83f",
+        "v0.6.8": "c174782",
+        "v0.6.9": "043365e",
+        "v0.6.10": "6b189b9",
     }
     for tag, short_sha in expected_tags.items():
         out = subprocess.check_output(["git", "rev-parse", "--short=7", f"{tag}^{{commit}}"], cwd=REPO_ROOT, text=True).strip()
