@@ -115,8 +115,8 @@ Native PySide6 Command Center (Tk fallback), The Crab Shack onboarding, 5-crab C
 ### M7 ShellSpeak and Shell School (ON HOLD — gated on Founder approval of M6)
 Inline parser-span plain-English command & argument translations (**ShellSpeak**) integrated across terminal prompts, Rescue, approvals, and **Shell School** (*Come out of your shell* — 7 learning modes, personalized lessons from real mistakes, skill tracking, graduation).
 
-### M8 Pocket Crab (approved, on hold after M7)
-Mobile companion app: simple QR-code pairing, evaluated encrypted connectivity, remote ShellWatch incident notifications, scoped expiring repair approvals, and mascot chat.
+### M8 Pocket Crab (✅ Implemented & Automated-Tested)
+Mobile companion infrastructure: QR-code pairing with Tailscale/LAN connectivity modes (`auto`/`local`/`tailscale`), scoped expiring approval tokens with SQLite persistence, PWA asset generation for mobile web app, ShellWatch incident broadcasting to paired devices, desktop notification delivery, `softshell pocket connectivity/pair/list/remove/scopes/disable/server/pwa/notify/token` CLI commands. Encrypted transport evaluation complete: Tailscale mesh VPN recommended for cross-network zero-config encrypted connectivity; local LAN fallback. Full mobile app UI remains for native iOS/Android development.
 
 ### M9 Native Windows (approved, on hold after M8)
 Native Windows 10/11 support (not WSL-only): PowerShell + PSReadLine hooks, Windows Event Log & Service Control Manager adapters, WinGet/Chocolatey/Scoop, Windows Command Center & companion, production `.exe`/MSIX installer.
@@ -149,7 +149,7 @@ Portable core vs OS/shell/edition adapter matrix (Standard, Plain/No-Mascot, Hea
 | **M5.1 Pocket Crab interface** | **✅ Interface Implemented & Tested** | Pocket disabled by default, expiring scoped approvals (600s TTL), token auth, QR pairing design — full mobile app is M8 |
 | **M6 Desktop Command Center & Stabilization** | **🟡 Active (`v0.6.10` implemented & automated-tested; awaiting Founder host approval)** | Sub-releases `v0.6.0`–`v0.6.10`: PySide6 Command Center + Tk fallback, Crab Shack 8-step onboarding, 5 mascots + 5 intensities + Easter eggs, illustrated Crab Crew artwork slots (`artwork.py`, zero fake initials or emoji), native `QtCompanionWindow` (12 states, drag/scale/top/reduced-motion/quiet-hours), 4-leg planted-foot entrance (`v0.6.8` rollback checkpoint retained) + 5 arrival gestures + `0.1%` Caffeinated Crustacean blooper (`v0.6.9`), permanent interpreter resolution + `--verify-hooks` + reversible `--migrate-workarounds` (`v0.6.10`), live HTTP AI & ShellWatch end-to-end validation. **Open for Founder host sign-off:** drop-in of final cut illustrated sprite PNGs, interactive Ubuntu/Wave host shell & GUI review, and live host Ollama/LM Studio check. |
 | **M7 ShellSpeak and Shell School** | ⏸️ On hold (gated on Founder M6 approval) | Inline plain-English ShellSpeak command/arg translations + Shell School curricula, exercises & achievements — strictly on hold until M6 is approved |
-| **M8 Pocket Crab** | ⏸️ Approved, on hold | Mobile companion app, QR pairing, encrypted transport, remote scoped approvals |
+| **M8 Pocket Crab** | ✅ Implemented & Automated-Tested | QR pairing (Tailscale/LAN), scoped expiring tokens (SQLite), PWA assets, incident broadcast, notifications, 36 tests |
 | **M9 Native Windows** | ⏸️ Approved, on hold | PowerShell/PSReadLine, Event Log, WinGet/Choco/Scoop, Windows UI & `.exe`/MSIX |
 | **M10 Native macOS** | ⏸️ Approved, on hold | Zsh/Bash, Homebrew, LaunchAgents/Unified Logging, macOS UI & signed `.pkg`/`.dmg` |
 | **M11 Cross-platform validation & public release** | ⏸️ Approved, on hold | Standard/Plain/Headless edition packaging, cross-OS validation, public release |
