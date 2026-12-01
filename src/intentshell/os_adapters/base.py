@@ -18,6 +18,7 @@ class PackageManagerType(str, Enum):
     WINGET = "winget"
     CHOCO = "choco"
     SCOOP = "scoop"
+    PORT = "port"
     PIP = "pip"
     NPM = "npm"
     CARGO = "cargo"

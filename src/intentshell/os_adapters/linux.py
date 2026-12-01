@@ -353,7 +353,35 @@ class LinuxAdapter(OSAdapter):
         managers = []
         if shutil.which("apt"):
             managers.append(APTManager())
-        # Add others as needed
+        if shutil.which("pip3") or shutil.which("pip"):
+            from .base import PackageManagerType
+            class PipManager(LinuxPackageManager):
+                def __init__(self):
+                    super().__init__(PackageManagerType.PIP, "pip", "pip3" if shutil.which("pip3") else "pip")
+                def list_installed(self):
+                    try:
+                        result = subprocess.run([self._cmd, "list", "--format=json"], capture_output=True, text=True, timeout=30)
+                        packages = []
+                        if result.returncode == 0:
+                            import json
+                            for item in json.loads(result.stdout):
+                                packages.append(PackageInfo(name=item["name"], version=item["version"], installed=True, manager=PackageManagerType.PIP))
+                        return packages
+                    except Exception:
+                        return []
+                def search(self, query: str):
+                    return []
+                def get_package_info(self, name: str):
+                    return None
+                def install(self, packages, **kwargs):
+                    return False, "Not implemented"
+                def remove(self, packages, **kwargs):
+                    return False, "Not implemented"
+                def update(self, packages=None):
+                    return False, "Not implemented"
+                def upgrade(self):
+                    return False, "Not implemented"
+            managers.append(PipManager())
         return managers
 
     def get_service_managers(self) -> list[ServiceManager]:
@@ -376,24 +404,21 @@ class LinuxAdapter(OSAdapter):
 
     def list_processes(self, pattern: str = "") -> list[ProcessInfo]:
         try:
-            cmd = ["ps", "aux"]
-            if pattern:
-                cmd = ["ps", "aux"]
-                result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
-                processes = []
-                for line in result.stdout.strip().split('\n')[1:]:
-                    parts = line.split(None, 10)
-                    if len(parts) >= 11:
-                        if pattern and pattern not in parts[10]:
-                            continue
-                        processes.append(ProcessInfo(
-                            pid=int(parts[1]),
-                            name=parts[10].split()[0],
-                            cpu_percent=float(parts[2]),
-                            memory_mb=float(parts[3]) * 1024,  # %MEM * total_mem / 100
-                            user=parts[0],
-                        ))
-                return processes
+            result = subprocess.run(["ps", "aux"], capture_output=True, text=True, timeout=10)
+            processes = []
+            for line in result.stdout.strip().split('\n')[1:]:
+                parts = line.split(None, 10)
+                if len(parts) >= 11:
+                    if pattern and pattern not in parts[10]:
+                        continue
+                    processes.append(ProcessInfo(
+                        pid=int(parts[1]),
+                        name=parts[10].split()[0],
+                        cpu_percent=float(parts[2]),
+                        memory_mb=float(parts[3]) * 1024,  # %MEM * total_mem / 100
+                        user=parts[0],
+                    ))
+            return processes
         except Exception:
             pass
         return []
@@ -489,11 +514,20 @@ class LinuxAdapter(OSAdapter):
 
     def get_cpu_info(self) -> tuple[bool, dict]:
         try:
+            model = ""
+            try:
+                with open("/proc/cpuinfo") as f:
+                    for line in f:
+                        if line.startswith("model name"):
+                            model = line.split(":", 1)[1].strip()
+                            break
+            except Exception:
+                pass
             with open("/proc/stat") as f:
                 line = f.readline()
                 if line.startswith("cpu "):
                     parts = line.split()
-                    return True, {
+                    result = {
                         "user": int(parts[1]),
                         "nice": int(parts[2]),
                         "system": int(parts[3]),
@@ -502,6 +536,10 @@ class LinuxAdapter(OSAdapter):
                         "irq": int(parts[6]),
                         "softirq": int(parts[7]),
                     }
+                    if model:
+                        result["model"] = model
+                        result["name"] = model
+                    return True, result
         except Exception as e:
             return False, {"error": str(e)}
 
