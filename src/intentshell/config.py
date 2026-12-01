@@ -102,6 +102,7 @@ class AIConfig:
 MASCOTS = ("sebashian", "crabigail", "shellvis", "clawrence", "shelly")
 INTENSITIES = ("sweet_supportive", "professional", "crabby", "extra_salty", "unhinged_crustacean")
 
+EDITIONS = ("standard", "plain", "headless")
 MASCOT_ALIASES = {
     "seb": "sebashian", "crab": "sebashian", "sebashian": "sebashian",
     "abby": "crabigail", "crabigail": "crabigail",
@@ -120,6 +121,11 @@ class CompanionConfig:
     y: int | None = None             # optional persisted desktop drag y-coordinate
 
 @dataclass
+
+@dataclass
+class EditionConfig:
+    edition: str = "standard"        # standard | plain | headless
+
 class EntranceConfig:
     enabled: bool = False            # disabled by default to preserve <2ms startup
     animated: bool = True            # animated vs static
@@ -151,6 +157,7 @@ class Config:
     smart_confidence_threshold: float = 0.85
     permissions: dict = field(default_factory=lambda: dict(DEFAULT_POLICIES))
     ai: AIConfig = field(default_factory=AIConfig)
+    edition: EditionConfig = field(default_factory=EditionConfig)
     personality: PersonalityConfig = field(default_factory=PersonalityConfig)
     entrance: EntranceConfig = field(default_factory=EntranceConfig)
     companion: CompanionConfig = field(default_factory=CompanionConfig)
@@ -180,6 +187,27 @@ class Config:
 
 # --------------------------------------------------------------------------
 # TOML subset parsing (fallback when tomllib is unavailable)
+
+    def is_standard_edition(self) -> bool:
+        """Check if running in standard edition (full features)."""
+        return self.edition.edition == "standard"
+
+    def is_plain_edition(self) -> bool:
+        """Check if running in plain edition (no mascots/artwork/companion)."""
+        return self.edition.edition == "plain"
+
+    def is_headless_edition(self) -> bool:
+        """Check if running in headless edition (CLI only)."""
+        return self.edition.edition == "headless"
+
+    def edition_disables_mascots(self) -> bool:
+        """Check if current edition disables mascot/personality features."""
+        return self.edition.edition in ("plain", "headless")
+
+    def edition_disables_gui(self) -> bool:
+        """Check if current edition disables GUI features."""
+        return self.edition.edition == "headless"
+
 # --------------------------------------------------------------------------
 
 def _parse_toml_subset(text: str) -> dict:
@@ -300,6 +328,13 @@ def _apply_env_overrides(cfg: Config) -> Config:
         cfg.personality.intensity = env["SOFTSHELL_INTENSITY"]
     if env.get("SOFTSHELL_PROFANITY") in ("1", "true", "yes", "0", "false", "no"):
         cfg.personality.profanity = env["SOFTSHELL_PROFANITY"] in ("1", "true", "yes")
+    # Edition env override
+    if env.get("SOFTSHELL_EDITION") in EDITIONS:
+        cfg.edition.edition = env["SOFTSHELL_EDITION"]
+    elif env.get("SOFTSHELL_PLAIN_UI") in ("1", "true", "yes"):
+        cfg.edition.edition = "plain"
+    elif env.get("SOFTSHELL_HEADLESS") in ("1", "true", "yes"):
+        cfg.edition.edition = "headless"
     return cfg
 
 
@@ -423,6 +458,13 @@ def _merge(cfg: Config, data: dict) -> None:
             except (TypeError, ValueError):
                 pass
 
+    # Edition
+    ed = data.get("edition")
+    if isinstance(ed, dict):
+        e = cfg.edition
+        if isinstance(ed.get("edition"), str) and ed["edition"] in EDITIONS:
+            e.edition = ed["edition"]
+
 
 # --------------------------------------------------------------------------
 # Writing
@@ -493,6 +535,7 @@ def _preserve_update_text(existing: str, cfg: Config) -> str:
     desired["entrance.blooper_probability"] = _toml_val(cfg.entrance.blooper_probability)
     desired["crab_shack"] = _toml_val(cfg.crab_shack)
     desired["crab_prompt"] = _toml_val(cfg.crab_prompt)
+    desired["edition.edition"] = _toml_str(cfg.edition.edition)
 
     lines = existing.splitlines()
     out_lines: list[str] = []
@@ -684,6 +727,11 @@ def save_config(cfg: Config, path: str | Path | None = None) -> Path:
         f"blooper_enabled = {_toml_val(cfg.entrance.blooper_enabled)}",
         f"blooper_probability = {_toml_val(cfg.entrance.blooper_probability)}",
         "",
+        "",
+        "# Edition — standard (full), plain (no mascots/artwork), headless (CLI only)",
+        "[edition]",
+        f"edition = {_toml_str(cfg.edition.edition)}   # standard | plain | headless",
+        "",
     ]
     p.write_text("\n".join(lines), encoding="utf-8")
     return p
@@ -736,6 +784,10 @@ mascot = "sebashian"   # sebashian|crabigail|shellvis|clawrence|shelly — defau
 intensity = "crabby"   # sweet_supportive|professional|crabby(default)|extra_salty|unhinged_crustacean — profanity independent opt-in
 profanity = false   # opt-in only, independent of intensity — default off
 enabled = true
+
+# Edition — standard (full), plain (no mascots/artwork), headless (CLI only)
+[edition]
+edition = "standard"   # standard | plain | headless
 """
 
 # keep linters quiet about the unused import in some builds

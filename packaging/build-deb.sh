@@ -1,71 +1,123 @@
 #!/usr/bin/env bash
-# Build SoftShell .deb package (transitional intentshell kept for compat)
-# Usage: ./packaging/build-deb.sh 0.2.0 [all|amd64]
+# Build SoftShell .deb packages for editions (standard, plain, headless)
+# Usage: ./packaging/build-deb.sh 0.6.11 [all|amd64] [standard|plain|headless|all]
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${1:-0.2.0}"
+VERSION="${1:-0.6.11}"
 ARCH="${2:-all}"
+EDITION="${3:-all}"
 DIST_DIR="$PROJECT_ROOT/dist"
-# New official package name
-PKG_NAME="softshell"
-PKG_DIR="$DIST_DIR/${PKG_NAME}_${VERSION}_${ARCH}"
 
-echo "Building ${PKG_NAME} ${VERSION} (${ARCH}) -> $DIST_DIR"
+EDITIONS=("standard" "plain" "headless")
+if [[ "$EDITION" == "all" ]]; then
+    BUILD_EDITIONS=("${EDITIONS[@]}")
+else
+    BUILD_EDITIONS=("$EDITION")
+fi
 
-rm -rf "$PKG_DIR"
-mkdir -p "$PKG_DIR/DEBIAN" "$PKG_DIR/usr/bin" "$PKG_DIR/usr/share/softshell/shell" "$PKG_DIR/usr/share/softshell/src" "$PKG_DIR/usr/share/doc/$PKG_NAME" "$PKG_DIR/usr/share/lintian/overrides"
-# Legacy path kept as symlink dir for backward compat
-mkdir -p "$PKG_DIR/usr/share/intentshell"
+echo "Building SoftShell ${VERSION} (${ARCH}) for editions: ${BUILD_EDITIONS[*]} -> $DIST_DIR"
 
-cat > "$PKG_DIR/DEBIAN/control" <<EOF
+mkdir -p "$DIST_DIR"
+
+for ED in "${BUILD_EDITIONS[@]}"; do
+    echo ""
+    echo "=== Building edition: $ED ==="
+
+    PKG_NAME="softshell"
+    if [[ "$ED" != "standard" ]]; then
+        PKG_NAME="softshell-${ED}"
+    fi
+    PKG_DIR="$DIST_DIR/${PKG_NAME}_${VERSION}_${ARCH}"
+
+    rm -rf "$PKG_DIR"
+    mkdir -p "$PKG_DIR/DEBIAN" "$PKG_DIR/usr/bin" "$PKG_DIR/usr/share/softshell/shell" "$PKG_DIR/usr/share/softshell/src" "$PKG_DIR/usr/share/doc/$PKG_NAME" "$PKG_DIR/usr/share/lintian/overrides"
+    mkdir -p "$PKG_DIR/usr/share/intentshell"
+
+    # Edition-specific dependencies and descriptions
+    case "$ED" in
+        standard)
+            DEPENDS="python3 (>= 3.9), bash | zsh, coreutils"
+            RECOMMENDS="lsof, procps, git, python3-pyside6 | python3-tk, python3-psutil"
+            SUGGESTS="python3-pyside6, python3-tk, python3-psutil, python3-pip"
+            DESCRIPTION="SoftShell — Hard commands. Soft landing.
+ SoftShell understands intent, corrects common command mistakes,
+ diagnoses failures, and safely resolves problems inside Bash and Zsh.
+ It provides deterministic corrections, contextual inspection, optional
+ local AI reasoning, natural-language commands, and adaptive learning.
+ Full edition: mascots, artwork, companion, personality, entrance animations.
+ .
+ Formerly IntentShell. Works inside existing terminal emulators without
+ paid APIs. Terminal problems making you crabby?"
+            ;;
+        plain)
+            DEPENDS="python3 (>= 3.9), bash | zsh, coreutils"
+            RECOMMENDS="lsof, procps, git"
+            SUGGESTS="python3-pip"
+            DESCRIPTION="SoftShell (Plain Edition) — Core corrections & ShellSpeak only.
+ This edition provides deterministic corrections, contextual inspection,
+ optional local AI reasoning, natural-language commands, and adaptive learning.
+ No mascots, artwork, companion, personality, or entrance animations.
+ .
+ Works inside existing terminal emulators without paid APIs."
+            ;;
+        headless)
+            DEPENDS="python3 (>= 3.9), bash | zsh, coreutils"
+            RECOMMENDS="lsof, procps, git"
+            SUGGESTS="python3-pip"
+            DESCRIPTION="SoftShell (Headless Edition) — CLI only, no GUI.
+ This edition provides deterministic corrections, contextual inspection,
+ optional local AI reasoning, natural-language commands, and adaptive learning.
+ No mascots, artwork, companion, personality, entrance animations, or GUI.
+ Optimized for servers and headless environments.
+ .
+ Works inside existing terminal emulators without paid APIs."
+            ;;
+    esac
+
+    cat > "$PKG_DIR/DEBIAN/control" <<EOF
 Package: $PKG_NAME
 Version: $VERSION
 Section: utils
 Priority: optional
 Architecture: $ARCH
 Maintainer: SoftShell <hello@softshell.example>
-Depends: python3 (>= 3.9), bash | zsh, coreutils
-Recommends: lsof, procps, git, python3-pyside6 | python3-tk, python3-psutil
-Suggests: python3-pyside6, python3-tk, python3-psutil, python3-pip
+Depends: $DEPENDS
+Recommends: $RECOMMENDS
+Suggests: $SUGGESTS
 Conflicts: intentshell
 Replaces: intentshell
 Provides: intentshell
-Description: SoftShell — Hard commands. Soft landing.
- SoftShell understands intent, corrects common command mistakes,
- diagnoses failures, and safely resolves problems inside Bash and Zsh.
- It provides deterministic corrections, contextual inspection, optional
- local AI reasoning, natural-language commands, and adaptive learning.
- .
- Formerly IntentShell. Works inside existing terminal emulators without
- paid APIs. Terminal problems making you crabby?
+Description: $DESCRIPTION
 Homepage: https://github.com/softshell/softshell
 EOF
 
-# Copy payload to new location
-cp -r "$PROJECT_ROOT/src" "$PKG_DIR/usr/share/softshell/"
-cp -r "$PROJECT_ROOT/shell" "$PKG_DIR/usr/share/softshell/"
-cp -r "$PROJECT_ROOT/docs" "$PKG_DIR/usr/share/softshell/" 2>/dev/null || true
-[[ -f "$PROJECT_ROOT/README.md" ]] && cp "$PROJECT_ROOT/README.md" "$PKG_DIR/usr/share/softshell/" || true
-[[ -f "$PROJECT_ROOT/pyproject.toml" ]] && cp "$PROJECT_ROOT/pyproject.toml" "$PKG_DIR/usr/share/softshell/" || true
-[[ -f "$PROJECT_ROOT/LICENSE" ]] && cp "$PROJECT_ROOT/LICENSE" "$PKG_DIR/usr/share/softshell/" || true
+    # Copy payload
+    cp -r "$PROJECT_ROOT/src" "$PKG_DIR/usr/share/softshell/"
+    cp -r "$PROJECT_ROOT/shell" "$PKG_DIR/usr/share/softshell/"
+    cp -r "$PROJECT_ROOT/docs" "$PKG_DIR/usr/share/softshell/" 2>/dev/null || true
+    [[ -f "$PROJECT_ROOT/README.md" ]] && cp "$PROJECT_ROOT/README.md" "$PKG_DIR/usr/share/softshell/" || true
+    [[ -f "$PROJECT_ROOT/pyproject.toml" ]] && cp "$PROJECT_ROOT/pyproject.toml" "$PKG_DIR/usr/share/softshell/" || true
+    [[ -f "$PROJECT_ROOT/LICENSE" ]] && cp "$PROJECT_ROOT/LICENSE" "$PKG_DIR/usr/share/softshell/" || true
 
-# Legacy symlink: /usr/share/intentshell -> softshell (so old hooks keep working)
-ln -s softshell "$PKG_DIR/usr/share/intentshell-legacy-link" 2>/dev/null || true
-# Instead of symlink dir (dpkg-deb dislikes dir->symlink), create real compat wrapper files + src symlink
-mkdir -p "$PKG_DIR/usr/share/intentshell/shell"
-ln -snf ../softshell/src "$PKG_DIR/usr/share/intentshell/src"
-for f in intentshell.bash intentshell.zsh setup-shell.sh teardown-shell.sh; do
-  if [[ -f "$PROJECT_ROOT/shell/$f" ]]; then
-    cp "$PROJECT_ROOT/shell/$f" "$PKG_DIR/usr/share/intentshell/shell/$f"
-  fi
-done
+    # Legacy symlink for backward compat
+    ln -s softshell "$PKG_DIR/usr/share/intentshell-legacy-link" 2>/dev/null || true
+    mkdir -p "$PKG_DIR/usr/share/intentshell/shell"
+    ln -snf ../softshell/src "$PKG_DIR/usr/share/intentshell/src"
+    for f in intentshell.bash intentshell.zsh setup-shell.sh teardown-shell.sh; do
+      if [[ -f "$PROJECT_ROOT/shell/$f" ]]; then
+        cp "$PROJECT_ROOT/shell/$f" "$PKG_DIR/usr/share/intentshell/shell/$f"
+      fi
+    done
 
-# Wrappers: both /usr/bin/intent and /usr/bin/softshell
-# Strictly resolve and validate package-managed Debian Python + /usr/share/softshell/src
-# (never fall back to Homebrew, Conda, pyenv, or unvalidated PATH python3).
-for bin in intent softshell; do
-cat > "$PKG_DIR/usr/bin/$bin" <<'PYEOF'
+    # Wrappers: both /usr/bin/intent and /usr/bin/softshell (and edition-specific)
+    for bin in intent softshell; do
+        if [[ "$ED" != "standard" ]]; then
+            BIN_NAME="${bin}-${ED}"
+        else
+            BIN_NAME="${bin}"
+        fi
+    cat > "$PKG_DIR/usr/bin/$BIN_NAME" <<'PYEOF'
 #!/usr/bin/env bash
 # SoftShell Debian package launcher — pins validated /usr/bin/python3 + /usr/share/softshell/src
 set -euo pipefail
@@ -109,29 +161,36 @@ else
   exec "$_SS_PY" -m intentshell "$@"
 fi
 PYEOF
-  chmod 755 "$PKG_DIR/usr/bin/$bin"
-done
-# Remove the temp link artifact if present
-rm -f "$PKG_DIR/usr/share/intentshell-legacy-link" 2>/dev/null || true
+      chmod 755 "$PKG_DIR/usr/bin/$BIN_NAME"
+    done
 
-# Cleanup __pycache__ from package
-find "$PKG_DIR/usr/share" -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
-find "$PKG_DIR/usr/share" -name "*.pyc" -delete 2>/dev/null || true
+    # Create symlinks for standard edition (softshell -> softshell-standard, etc.)
+    if [[ "$ED" != "standard" ]]; then
+        ln -sf "softshell-${ED}" "$PKG_DIR/usr/bin/softshell"
+        ln -sf "intent-${ED}" "$PKG_DIR/usr/bin/intent"
+    fi
 
-# Docs
-cp "$PROJECT_ROOT/README.md" "$PKG_DIR/usr/share/doc/$PKG_NAME/README.md" 2>/dev/null || true
-cat > "$PKG_DIR/usr/share/doc/$PKG_NAME/changelog.Debian" <<EOF
+    # Remove the temp link artifact if present
+    rm -f "$PKG_DIR/usr/share/intentshell-legacy-link" 2>/dev/null || true
+
+    # Cleanup __pycache__ from package
+    find "$PKG_DIR/usr/share" -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+    find "$PKG_DIR/usr/share" -name "*.pyc" -delete 2>/dev/null || true
+
+    # Docs
+    cp "$PROJECT_ROOT/README.md" "$PKG_DIR/usr/share/doc/$PKG_NAME/README.md" 2>/dev/null || true
+    cat > "$PKG_DIR/usr/share/doc/$PKG_NAME/changelog.Debian" <<EOF
 $PKG_NAME ($VERSION) stable; urgency=medium
 
-  * SoftShell rebrand: Hard commands. Soft landing.
+  * SoftShell ${ED} edition: Hard commands. Soft landing.
   * Phase 2 validation pass: 59/59 checks, tar flag fix, typo bias,
     startup +2ms, archive canonical flags, LIMITATIONS documented.
   * Backward compat: intent CLI and /usr/share/intentshell path kept.
 
  -- SoftShell <hello@softshell.example>  $(date -R)
 EOF
-gzip -9n "$PKG_DIR/usr/share/doc/$PKG_NAME/changelog.Debian" 2>/dev/null || true
-cat > "$PKG_DIR/usr/share/doc/$PKG_NAME/copyright" <<'EOF'
+    gzip -9n "$PKG_DIR/usr/share/doc/$PKG_NAME/changelog.Debian" 2>/dev/null || true
+    cat > "$PKG_DIR/usr/share/doc/$PKG_NAME/copyright" <<'EOF'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Source: https://github.com/softshell/softshell
 
@@ -157,8 +216,8 @@ License: MIT
  THE SOFTWARE.
 EOF
 
-# postinst: install shell hooks for the installing user (support both paths)
-cat > "$PKG_DIR/DEBIAN/postinst" <<'EOF'
+    # postinst: install shell hooks for the installing user
+    cat > "$PKG_DIR/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
 if [ -x /usr/share/softshell/shell/setup-shell.sh ]; then
@@ -172,7 +231,7 @@ echo "Check: intent status  |  softshell status  |  intent doctor"
 exit 0
 EOF
 
-cat > "$PKG_DIR/DEBIAN/prerm" <<'EOF'
+    cat > "$PKG_DIR/DEBIAN/prerm" <<'EOF'
 #!/bin/sh
 set -e
 case "${1:-}" in
@@ -187,7 +246,7 @@ esac
 exit 0
 EOF
 
-cat > "$PKG_DIR/DEBIAN/postrm" <<'EOF'
+    cat > "$PKG_DIR/DEBIAN/postrm" <<'EOF'
 #!/bin/sh
 set -e
 if [ "$1" = "purge" ]; then
@@ -197,19 +256,19 @@ fi
 exit 0
 EOF
 
-chmod 755 "$PKG_DIR/DEBIAN/postinst" "$PKG_DIR/DEBIAN/prerm" "$PKG_DIR/DEBIAN/postrm"
+    chmod 755 "$PKG_DIR/DEBIAN/postinst" "$PKG_DIR/DEBIAN/prerm" "$PKG_DIR/DEBIAN/postrm"
 
-cat > "$PKG_DIR/usr/share/lintian/overrides/$PKG_NAME" <<'EOF'
+    cat > "$PKG_DIR/usr/share/lintian/overrides/$PKG_NAME" <<'EOF'
 softshell: extra-license-file
 softshell: no-manual-page
 EOF
 
-mkdir -p "$DIST_DIR"
-dpkg-deb --build --root-owner-group "$PKG_DIR" 2>&1
-echo "Built $PKG_DIR.deb"
-ls -lh "$DIST_DIR"/*.deb 2>/dev/null | tail -10
+    dpkg-deb --build --root-owner-group "$PKG_DIR" 2>&1
+    echo "Built $PKG_DIR.deb"
+    ls -lh "$DIST_DIR"/*.deb 2>/dev/null | tail -5
+done
 
-# Also build legacy-transitional dummy for upgrade path
+# Also build legacy-transitional dummy for upgrade path (standard edition only)
 LEGACY_PKG="intentshell"
 LEGACY_DIR="$DIST_DIR/${LEGACY_PKG}_${VERSION}_${ARCH}"
 rm -rf "$LEGACY_DIR"
@@ -231,3 +290,7 @@ chmod 755 "$LEGACY_DIR/DEBIAN/postinst"
 dpkg-deb --build --root-owner-group "$LEGACY_DIR" 2>&1
 echo "Built $LEGACY_DIR.deb"
 ls -lh "$DIST_DIR"/*.deb 2>/dev/null | tail -10
+
+echo ""
+echo "=== All editions built ==="
+ls -lh "$DIST_DIR"/*.deb

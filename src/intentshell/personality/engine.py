@@ -271,6 +271,9 @@ class PersonalityEngine:
             return ""
         if self.quiet():
             return ""
+        # Edition check: plain/headless editions disable mascot quips
+        if self.cfg.edition_disables_mascots():
+            return ""
         mascot = self.mascot()
         intensity = self.intensity()
         cat = category.lower().strip()

@@ -87,15 +87,20 @@ def cmd_status(args):
     print(_bold("SoftShell") + f" {_dim(__version__)}")
     print()
     print(f"  Status:    {(_red('disabled') if disabled else _green('enabled'))}  ({_dim('autonomy: ' + cfg.autonomy)})")
-    try:
-        from .personality.engine import get_engine
-        eng = get_engine(cfg)
-        print(f"  Mascot:    {_cyan(eng.mascot())}  {_dim('(' + eng.intensity() + (' + profanity' if eng.profanity_allowed() else '') + ')')}")
-        g = eng.greeting()
-        if g:
-            print(f"  {_dim(g)}")
-    except Exception:
-        pass
+    print(f"  Edition:   {_cyan(cfg.edition.edition)}")
+    # Edition-aware mascot display
+    if not cfg.edition_disables_mascots():
+        try:
+            from .personality.engine import get_engine
+            eng = get_engine(cfg)
+            print(f"  Mascot:    {_cyan(eng.mascot())}  {_dim('(' + eng.intensity() + (' + profanity' if eng.profanity_allowed() else '') + ')')}")
+            g = eng.greeting()
+            if g:
+                print(f"  {_dim(g)}")
+        except Exception:
+            pass
+    else:
+        print(f"  Mascot:    {_dim('disabled (plain/headless edition)')}")
     print(f"  Shell:     {_dim(os.environ.get('SHELL', 'unknown'))}")
     try:
         from .runtime import resolve_runtime
@@ -1092,6 +1097,58 @@ def cmd_school(args):
 # M8: Pocket Crab — Mobile Companion
 # ============================================================
 
+
+# ============================================================
+# M11: Edition Management
+# ============================================================
+
+def cmd_edition(args):
+    """SoftShell edition — standard (full), plain (no mascots/artwork), headless (CLI only)."""
+    from .config import load_config, save_config, EDITIONS
+    
+    cfg = load_config()
+    
+    if args.edition_action == "show" or not args.edition_action:
+        print(_bold("SoftShell Edition"))
+        print()
+        current = cfg.edition.edition
+        print(f"  Current: {_cyan(current)}")
+        print()
+        print("  Available editions:")
+        print(f"    {_green('standard')}  — Full features: mascots, artwork, companion, personality, entrance animations")
+        print(f"    {_yellow('plain')}     — No mascots/artwork/companion/personality; core corrections & ShellSpeak only")
+        print(f"    {_red('headless')}   — CLI only; no GUI, no TTY animations, no mascots, no artwork")
+        print()
+        print(_dim("Use: softshell edition set <standard|plain|headless>"))
+        print(_dim("Or set SOFTSHELL_EDITION env var (standard|plain|headless)"))
+        return
+    
+    if args.edition_action == "set":
+        if not args.edition_value:
+            print("Usage: softshell edition set <standard|plain|headless>", file=sys.stderr)
+            sys.exit(1)
+        
+        if args.edition_value not in EDITIONS:
+            print(f"Invalid edition: {args.edition_value}. Must be one of: {', '.join(EDITIONS)}", file=sys.stderr)
+            sys.exit(1)
+        
+        old_edition = cfg.edition.edition
+        cfg.edition.edition = args.edition_value
+        save_config(cfg)
+        print(_green(f"Edition changed: {old_edition} → {args.edition_value}"))
+        print(_dim("Changes take effect on next SoftShell invocation."))
+        return
+    
+    print(_bold("SoftShell Edition"))
+    print()
+    print("  softshell edition show                    # Show current edition")
+    print("  softshell edition set <standard|plain|headless>  # Set edition")
+    print()
+    print(_dim("Editions:"))
+    print(_dim("  standard — Full features (mascots, artwork, companion, personality)"))
+    print(_dim("  plain    — Core only (no mascots/artwork/companion/personality)"))
+    print(_dim("  headless — CLI only (no GUI, no TTY animations)"))
+
 def cmd_pocket(args):
     """Pocket Crab — Mobile companion for SoftShell."""
 
@@ -1901,6 +1958,16 @@ def _print_tk_missing_help(error_msg: str):
         print(f"Desktop import failed: {error_msg}", file=sys.stderr)
 
 def cmd_desktop(args):
+    # Edition check: headless edition disables GUI entirely
+    from .config import load_config
+    cfg = load_config()
+    if cfg.is_headless_edition() and not getattr(args, "no_gui", False):
+        print("Headless edition: GUI disabled. Use 'softshell desktop --no-gui' for headless check.", file=sys.stderr)
+        sys.exit(1)
+    if cfg.is_plain_edition() and getattr(args, "companion", False):
+        print("Plain edition: Companion disabled. Use standard edition for companion features.", file=sys.stderr)
+        sys.exit(1)
+
     # If invoked via a shadowed non-GUI Python (e.g. Homebrew/Conda without PySide6/_tkinter),
     # delegate to a validated GUI-capable installation interpreter (such as /usr/bin/python3) when available.
     if (
@@ -2262,6 +2329,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--track-action", dest="school_track_action", choices=("list", "start"), default=None, help="list|start")
     sp.add_argument("--lesson-action", dest="school_lesson_action", choices=("start", "quiz"), default=None, help="start|quiz")
     sp.set_defaults(func=cmd_school)
+
+
+    # edition
+    sp = sub.add_parser("edition", help="SoftShell edition — standard (full), plain (no mascots/artwork), headless (CLI only)")
+    sp.add_argument("edition_action", nargs="?", choices=("show", "set"), default="show", help="show|set")
+    sp.add_argument("edition_value", nargs="?", choices=("standard", "plain", "headless"), help="Edition to set")
+    sp.set_defaults(func=cmd_edition)
 
     # pocket
     sp = sub.add_parser("pocket", help="Pocket Crab — Mobile companion for SoftShell")

@@ -126,10 +126,17 @@ def artwork_search_dirs() -> List[Path]:
     return dirs
 
 
-def is_artwork_enabled() -> bool:
+def is_artwork_enabled(cfg: Config | None = None) -> bool:
     """Return False when plain/no-mascot mode explicitly disables character chrome."""
+    # Check environment variable first (for backward compatibility)
     if os.environ.get("SOFTSHELL_PLAIN_UI", "").strip().lower() in ("1", "true", "yes"):
         return False
+    if os.environ.get("SOFTSHELL_HEADLESS", "").strip().lower() in ("1", "true", "yes"):
+        return False
+    # Check edition config if provided
+    if cfg is not None:
+        if cfg.edition_disables_mascots():
+            return False
     return True
 
 
@@ -198,6 +205,7 @@ def resolve_mascot_asset(
     state: Optional[str] = None,
     *,
     strict_slot: bool = False,
+    cfg: Config | None = None,
 ) -> Optional[ResolvedAsset]:
     """Resolve an illustrated mascot asset file if available.
 
@@ -205,7 +213,7 @@ def resolve_mascot_asset(
     character/state artwork. Duplicate copies of neutral art or another state
     remain pending and are never presented as expression illustrations.
     """
-    if not is_artwork_enabled():
+    if not is_artwork_enabled(cfg):
         return None
 
     mid = (mascot or "").strip().lower()
@@ -605,9 +613,9 @@ def state_artwork_inventory(*, force_refresh: bool = False) -> Dict[str, object]
     return inventory
 
 
-def resolve_mascot_state_artwork(mascot: str, state: str) -> Optional[ResolvedAsset]:
+def resolve_mascot_state_artwork(mascot: str, state: str, cfg: Config | None = None) -> Optional[ResolvedAsset]:
     """Resolve only a verified distinct state illustration for this mascot."""
-    if not is_artwork_enabled():
+    if not is_artwork_enabled(cfg):
         return None
     mid = (mascot or "").strip().lower()
     st = (state or "").strip().lower()
@@ -629,7 +637,7 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def artwork_status() -> Dict[str, object]:
+def artwork_status(cfg: Config | None = None) -> Dict[str, object]:
     """Inspect installed Crab Crew artwork slots and approved reference sheets."""
     per_mascot: Dict[str, Dict[str, object]] = {}
     total_slots_present = 0
@@ -674,7 +682,7 @@ def artwork_status() -> Dict[str, object]:
         for m in MASCOT_SPECS
     }
     return {
-        "artwork_enabled": is_artwork_enabled(),
+        "artwork_enabled": is_artwork_enabled(cfg),
         "search_dirs": [str(d) for d in artwork_search_dirs()],
         "ready_mascots": ready_mascots,
         "all_mascots_have_art": len(ready_mascots) == len(MASCOT_SPECS),
