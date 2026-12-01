@@ -1,0 +1,31 @@
+{
+  "secrets": {
+    "passed": true,
+    "issues": []
+  },
+  "redaction": {
+    "passed": true,
+    "issues": []
+  },
+  "dangerous_patterns": {
+    "passed": true,
+    "issues": []
+  },
+  "reproducibility": {
+    "passed": true,
+    "issues": []
+  },
+  "permissions": {
+    "passed": true,
+    "issues": []
+  },
+  "dependencies": {
+    "passed": true,
+    "issues": []
+  },
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "warnings": 0
+  }
+}

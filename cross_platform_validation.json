@@ -1,0 +1,311 @@
+{
+  "host": {
+    "platform": "Linux",
+    "release": "7.3.0-11-generic",
+    "architecture": "x86_64",
+    "python": "3.14.8"
+  },
+  "os_adapters": [
+    {
+      "name": "Linux",
+      "platform_name": "linux",
+      "tests": {
+        "get_capabilities": {
+          "passed": true,
+          "platform": "linux",
+          "architecture": "x86_64",
+          "kernel_version": "7.3.0-11-generic",
+          "package_managers": [
+            "apt",
+            "brew",
+            "pip",
+            "npm",
+            "cargo"
+          ],
+          "service_manager": "systemd"
+        },
+        "get_package_managers": {
+          "passed": true,
+          "count": 2,
+          "types": [
+            "apt",
+            "pip"
+          ]
+        },
+        "get_service_managers": {
+          "passed": true,
+          "count": 1,
+          "types": [
+            "systemd"
+          ]
+        },
+        "list_processes": {
+          "passed": true,
+          "count": 615
+        },
+        "get_disk_usage": {
+          "passed": true,
+          "has_total": true
+        },
+        "get_memory_info": {
+          "passed": true,
+          "success": true,
+          "native_platform": true
+        },
+        "get_cpu_info": {
+          "passed": true,
+          "success": true,
+          "native_platform": true
+        },
+        "get_shell_paths": {
+          "passed": true,
+          "shells": [
+            "bash",
+            "sh"
+          ]
+        },
+        "get_config_dir": {
+          "passed": true,
+          "path": "/home/elesde/.config/testapp"
+        },
+        "check_command_exists": {
+          "passed": true,
+          "bash_exists": true
+        },
+        "run_command": {
+          "passed": true,
+          "code": 0
+        }
+      }
+    },
+    {
+      "name": "Windows",
+      "platform_name": "windows",
+      "tests": {
+        "get_capabilities": {
+          "passed": true,
+          "platform": "windows",
+          "architecture": "x86_64",
+          "kernel_version": "#12-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 10:05:00 UTC 2026",
+          "package_managers": [
+            "pip",
+            "npm",
+            "cargo"
+          ],
+          "service_manager": "windows_service"
+        },
+        "get_package_managers": {
+          "passed": true,
+          "count": 0,
+          "types": []
+        },
+        "get_service_managers": {
+          "passed": true,
+          "count": 1,
+          "types": [
+            "windows_service"
+          ]
+        },
+        "list_processes": {
+          "passed": true,
+          "count": 0
+        },
+        "get_disk_usage": {
+          "passed": true,
+          "has_total": true
+        },
+        "get_memory_info": {
+          "passed": true,
+          "success": false,
+          "native_platform": false
+        },
+        "get_cpu_info": {
+          "passed": true,
+          "success": false,
+          "native_platform": false
+        },
+        "get_shell_paths": {
+          "passed": true,
+          "shells": [
+            "bash"
+          ]
+        },
+        "get_config_dir": {
+          "passed": true,
+          "path": "/home/elesde/AppData/Roaming/testapp"
+        },
+        "check_command_exists": {
+          "passed": true,
+          "bash_exists": true
+        },
+        "run_command": {
+          "passed": true,
+          "code": 0
+        }
+      }
+    },
+    {
+      "name": "macOS",
+      "platform_name": "macos",
+      "tests": {
+        "get_capabilities": {
+          "passed": true,
+          "platform": "macos",
+          "architecture": "x86_64",
+          "kernel_version": "7.3.0-11-generic",
+          "package_managers": [
+            "brew",
+            "pip",
+            "npm",
+            "cargo"
+          ],
+          "service_manager": "launchd"
+        },
+        "get_package_managers": {
+          "passed": true,
+          "count": 1,
+          "types": [
+            "brew"
+          ]
+        },
+        "get_service_managers": {
+          "passed": true,
+          "count": 1,
+          "types": [
+            "launchd"
+          ]
+        },
+        "list_processes": {
+          "passed": true,
+          "count": 615
+        },
+        "get_disk_usage": {
+          "passed": true,
+          "has_total": true
+        },
+        "get_memory_info": {
+          "passed": true,
+          "success": false,
+          "native_platform": false
+        },
+        "get_cpu_info": {
+          "passed": true,
+          "success": false,
+          "native_platform": false
+        },
+        "get_shell_paths": {
+          "passed": true,
+          "shells": [
+            "bash",
+            "sh"
+          ]
+        },
+        "get_config_dir": {
+          "passed": true,
+          "path": "/home/elesde/Library/Application Support/testapp"
+        },
+        "check_command_exists": {
+          "passed": true,
+          "bash_exists": true
+        },
+        "run_command": {
+          "passed": true,
+          "code": 0
+        }
+      }
+    }
+  ],
+  "editions": [
+    {
+      "edition": "standard",
+      "tests": {
+        "load_config": {
+          "passed": true,
+          "edition": "standard"
+        },
+        "is_standard": {
+          "passed": true,
+          "value": true
+        },
+        "is_plain": {
+          "passed": true,
+          "value": false
+        },
+        "is_headless": {
+          "passed": true,
+          "value": false
+        },
+        "disables_mascots": {
+          "passed": true,
+          "value": false
+        },
+        "disables_gui": {
+          "passed": true,
+          "value": false
+        }
+      }
+    },
+    {
+      "edition": "plain",
+      "tests": {
+        "load_config": {
+          "passed": true,
+          "edition": "plain"
+        },
+        "is_standard": {
+          "passed": true,
+          "value": false
+        },
+        "is_plain": {
+          "passed": true,
+          "value": true
+        },
+        "is_headless": {
+          "passed": true,
+          "value": false
+        },
+        "disables_mascots": {
+          "passed": true,
+          "value": true
+        },
+        "disables_gui": {
+          "passed": true,
+          "value": false
+        }
+      }
+    },
+    {
+      "edition": "headless",
+      "tests": {
+        "load_config": {
+          "passed": true,
+          "edition": "headless"
+        },
+        "is_standard": {
+          "passed": true,
+          "value": false
+        },
+        "is_plain": {
+          "passed": true,
+          "value": false
+        },
+        "is_headless": {
+          "passed": true,
+          "value": true
+        },
+        "disables_mascots": {
+          "passed": true,
+          "value": true
+        },
+        "disables_gui": {
+          "passed": true,
+          "value": true
+        }
+      }
+    }
+  ],
+  "summary": {
+    "passed": 52,
+    "failed": 0
+  }
+}
