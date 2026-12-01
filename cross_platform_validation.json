@@ -41,7 +41,7 @@
         },
         "list_processes": {
           "passed": true,
-          "count": 615
+          "count": 630
         },
         "get_disk_usage": {
           "passed": true,
@@ -177,7 +177,7 @@
         },
         "list_processes": {
           "passed": true,
-          "count": 615
+          "count": 630
         },
         "get_disk_usage": {
           "passed": true,
