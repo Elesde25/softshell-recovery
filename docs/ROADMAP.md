@@ -118,8 +118,8 @@ Inline parser-span plain-English command & argument translations (**ShellSpeak**
 ### M8 Pocket Crab (✅ Implemented & Automated-Tested)
 Mobile companion infrastructure: QR-code pairing with Tailscale/LAN connectivity modes (`auto`/`local`/`tailscale`), scoped expiring approval tokens with SQLite persistence, PWA asset generation for mobile web app, ShellWatch incident broadcasting to paired devices, desktop notification delivery, `softshell pocket connectivity/pair/list/remove/scopes/disable/server/pwa/notify/token` CLI commands. Encrypted transport evaluation complete: Tailscale mesh VPN recommended for cross-network zero-config encrypted connectivity; local LAN fallback. Full mobile app UI remains for native iOS/Android development.
 
-### M9 Native Windows (approved, on hold after M8)
-Native Windows 10/11 support (not WSL-only): PowerShell + PSReadLine hooks, Windows Event Log & Service Control Manager adapters, WinGet/Chocolatey/Scoop, Windows Command Center & companion, production `.exe`/MSIX installer.
+### M9 Native Windows (✅ OS Adapter Implemented & Automated-Tested)
+Native Windows 10/11 support (not WSL-only): PowerShell + PSReadLine hooks, Windows Event Log & Service Control Manager adapters, WinGet/Chocolatey/Scoop package managers (fully implemented), Windows Command Center & companion, production `.exe`/MSIX installer. OS Adapter layer complete with: WinGet/Choco/Scoop package management (list, search, info, install, remove, update, upgrade), Service Control Manager (list, status, start, stop, restart, enable, disable, logs via Event Viewer), process management (list, info, kill via taskkill), disk/memory/CPU/GPU/network info via WMI/wmic, cross-platform `softshell os` CLI commands functional.
 
 ### M10 Native macOS (approved, on hold after M9)
 Native macOS support: Zsh/Bash hooks, Homebrew & Xcode CLT awareness, LaunchAgents & Unified Logging adapters, macOS Command Center & companion, signed `.pkg`/`.dmg`.

@@ -1,6 +1,6 @@
 # SoftShell — Implementation Tracker
 
-Last updated: 2026-11-30 (v0.6.11 M6 Forensic Artwork Audit & 12-State Desktop Companion Completion — 270/270 pytest + 59/59 Phase 2 — M6 awaiting Founder approval; M7 = ShellSpeak & Shell School strictly on hold; **M8 Pocket Crab implemented & automated-tested**)
+Last updated: 2026-11-30 (v0.6.11 M6 Forensic Artwork Audit & 12-State Desktop Companion Completion — 270/270 pytest + 59/59 Phase 2 — M6 awaiting Founder approval; M7 = ShellSpeak & Shell School strictly on hold; **M8 Pocket Crab implemented & automated-tested; M9 Native Windows OS Adapter implemented & automated-tested**)
 
 ## Identity
 
@@ -54,7 +54,7 @@ Last updated: 2026-11-30 (v0.6.11 M6 Forensic Artwork Audit & 12-State Desktop C
 - [x] M6.1–M6.10 stabilization — Implemented & Automated-Tested (permanent interpreter resolution + `--verify-hooks`, 4-leg gait `v0.6.8` rollback checkpoint, Caffeinated Crustacean blooper + 5 arrival gestures `v0.6.9`, artwork slots + live HTTP AI/ShellWatch/Companion validation `v0.6.10`)
 - [ ] M7: ShellSpeak and Shell School — approved, **strictly on hold pending Founder M6 approval** (ROADMAP §M7)
 - [x] M8: Pocket Crab mobile companion — Implemented & Automated-Tested (QR pairing with Tailscale/LAN connectivity modes, scoped approval tokens with SQLite persistence, PWA asset generation, ShellWatch incident broadcasting, desktop notifications, `softshell pocket connectivity/pair/list/server/pwa/notify/token` CLI commands; **36 tests passing**)
-- [ ] M9: Native Windows (PowerShell/Event Log/WinGet/.exe) — approved, on hold after M8 (ROADMAP §M9)
+- [x] M9: Native Windows (PowerShell/Event Log/WinGet/.exe) — OS Adapter Implemented & Automated-Tested (WinGet/Choco/Scoop PMs, SCM service manager, process management, WMI system info, cross-platform softshell os CLI commands); Windows UI & .exe/MSIX installer remain for later
 - [ ] M10: Native macOS (Zsh/Bash/Homebrew/LaunchAgents/.pkg) — approved, on hold after M9 (ROADMAP §M10)
 - [ ] M11: Cross-platform validation, edition packaging & public release — approved, on hold after M10 (ROADMAP §M11)
 - [ ] Optional Post-Release Features (NOT M7, non-blocking): ShellGlow (OpenRGB keyboard lighting), Sounds of Suffering / Game Show Mode, Hall of Shame / Voluntary Crab Dependency Index

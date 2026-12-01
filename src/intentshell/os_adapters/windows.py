@@ -45,35 +45,122 @@ class WingetManager(WindowsPackageManager):
     def __init__(self):
         super().__init__(PackageManagerType.WINGET, "WinGet", "winget")
 
-    def list_installed(self) -> list:
+    def list_installed(self) -> list[PackageInfo]:
         try:
             result = subprocess.run(
                 ["winget", "list", "--accept-source-agreements"],
-                capture_output=True, text=True, timeout=30
+                capture_output=True, text=True, timeout=60
             )
-            # Parse winget output
             packages = []
+            if result.returncode == 0:
+                lines = result.stdout.strip().split('\n')
+                # Skip header lines (first 2-3 lines typically)
+                for line in lines[2:]:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    # winget list format: Name  Version  Source  Id
+                    parts = line.split()
+                    if len(parts) >= 2:
+                        name = parts[0]
+                        version = parts[1]
+                        packages.append(PackageInfo(
+                            name=name,
+                            version=version,
+                            installed=True,
+                            manager=PackageManagerType.WINGET
+                        ))
             return packages
         except Exception:
             return []
 
-    def search(self, query: str) -> list:
-        return []
+    def search(self, query: str) -> list[PackageInfo]:
+        try:
+            result = subprocess.run(
+                ["winget", "search", query, "--accept-source-agreements"],
+                capture_output=True, text=True, timeout=30
+            )
+            packages = []
+            if result.returncode == 0:
+                lines = result.stdout.strip().split('\n')
+                for line in lines[2:]:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    parts = line.split()
+                    if len(parts) >= 2:
+                        name = parts[0]
+                        packages.append(PackageInfo(
+                            name=name,
+                            manager=PackageManagerType.WINGET
+                        ))
+            return packages
+        except Exception:
+            return []
 
-    def get_package_info(self, name: str) -> Optional:
+    def get_package_info(self, name: str) -> Optional[PackageInfo]:
+        try:
+            result = subprocess.run(
+                ["winget", "show", name, "--accept-source-agreements"],
+                capture_output=True, text=True, timeout=30
+            )
+            if result.returncode == 0:
+                info = PackageInfo(name=name, manager=PackageManagerType.WINGET)
+                for line in result.stdout.split('\n'):
+                    line = line.strip()
+                    if ':' in line:
+                        key, val = line.split(':', 1)
+                        key = key.strip().lower()
+                        val = val.strip()
+                        if key == 'version':
+                            info.version = val
+                            info.installed = True
+                        elif key == 'description':
+                            info.description = val
+                        elif key == 'id':
+                            info.name = val
+                return info
+        except Exception:
+            pass
         return None
 
     def install(self, packages: list[str], **kwargs) -> tuple[bool, str]:
-        return False, "Not implemented"
+        cmd = ["winget", "install", "--accept-source-agreements", "--accept-package-agreements"] + packages
+        if kwargs.get("source"):
+            cmd.extend(["--source", kwargs["source"]])
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def remove(self, packages: list[str], **kwargs) -> tuple[bool, str]:
-        return False, "Not implemented"
+        cmd = ["winget", "uninstall"] + packages
+        if kwargs.get("purge"):
+            cmd.append("--purge")
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def update(self, packages: list[str] | None = None) -> tuple[bool, str]:
-        return False, "Not implemented"
+        try:
+            result = subprocess.run(["winget", "upgrade", "--accept-source-agreements"], capture_output=True, text=True, timeout=120)
+            if result.returncode != 0:
+                return False, result.stderr
+            if packages:
+                return self.install(packages)
+            return True, result.stdout
+        except Exception as e:
+            return False, str(e)
 
     def upgrade(self) -> tuple[bool, str]:
-        return False, "Not implemented"
+        try:
+            result = subprocess.run(["winget", "upgrade", "--all", "--accept-source-agreements", "--accept-package-agreements"], capture_output=True, text=True, timeout=300)
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
 
 class ChocoManager(WindowsPackageManager):
@@ -82,26 +169,111 @@ class ChocoManager(WindowsPackageManager):
     def __init__(self):
         super().__init__(PackageManagerType.CHOCO, "Chocolatey", "choco")
 
-    def list_installed(self) -> list:
-        return []
+    def list_installed(self) -> list[PackageInfo]:
+        try:
+            result = subprocess.run(
+                ["choco", "list", "--local-only", "--limit-output"],
+                capture_output=True, text=True, timeout=60
+            )
+            packages = []
+            if result.returncode == 0:
+                for line in result.stdout.strip().split('\n'):
+                    line = line.strip()
+                    if not line:
+                        continue
+                    # choco list --local-only --limit-output format: name|version
+                    parts = line.split('|')
+                    if len(parts) >= 2:
+                        name = parts[0]
+                        version = parts[1]
+                        packages.append(PackageInfo(
+                            name=name,
+                            version=version,
+                            installed=True,
+                            manager=PackageManagerType.CHOCO
+                        ))
+            return packages
+        except Exception:
+            return []
 
-    def search(self, query: str) -> list:
-        return []
+    def search(self, query: str) -> list[PackageInfo]:
+        try:
+            result = subprocess.run(
+                ["choco", "search", query, "--limit-output"],
+                capture_output=True, text=True, timeout=30
+            )
+            packages = []
+            if result.returncode == 0:
+                for line in result.stdout.strip().split('\n'):
+                    line = line.strip()
+                    if not line:
+                        continue
+                    parts = line.split('|')
+                    if len(parts) >= 1:
+                        name = parts[0]
+                        version = parts[1] if len(parts) > 1 else ""
+                        packages.append(PackageInfo(
+                            name=name,
+                            version=version,
+                            manager=PackageManagerType.CHOCO
+                        ))
+            return packages
+        except Exception:
+            return []
 
-    def get_package_info(self, name: str) -> Optional:
+    def get_package_info(self, name: str) -> Optional[PackageInfo]:
+        try:
+            result = subprocess.run(
+                ["choco", "info", name],
+                capture_output=True, text=True, timeout=30
+            )
+            if result.returncode == 0:
+                info = PackageInfo(name=name, manager=PackageManagerType.CHOCO)
+                for line in result.stdout.split('\n'):
+                    if ':' in line:
+                        key, val = line.split(':', 1)
+                        key = key.strip().lower()
+                        val = val.strip()
+                        if key == 'version':
+                            info.version = val
+                        elif key == 'description':
+                            info.description = val
+                        elif key == 'id':
+                            info.name = val
+                return info
+        except Exception:
+            pass
         return None
 
     def install(self, packages: list[str], **kwargs) -> tuple[bool, str]:
-        return False, "Not implemented"
+        cmd = ["choco", "install", "-y"] + packages
+        if kwargs.get("source"):
+            cmd.extend(["--source", kwargs["source"]])
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def remove(self, packages: list[str], **kwargs) -> tuple[bool, str]:
-        return False, "Not implemented"
+        cmd = ["choco", "uninstall", "-y"] + packages
+        if kwargs.get("force"):
+            cmd.append("--force")
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def update(self, packages: list[str] | None = None) -> tuple[bool, str]:
-        return False, "Not implemented"
+        try:
+            result = subprocess.run(["choco", "upgrade", "all", "-y"], capture_output=True, text=True, timeout=300)
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def upgrade(self) -> tuple[bool, str]:
-        return False, "Not implemented"
+        return self.update()
 
 
 class ScoopManager(WindowsPackageManager):
@@ -110,26 +282,115 @@ class ScoopManager(WindowsPackageManager):
     def __init__(self):
         super().__init__(PackageManagerType.SCOOP, "Scoop", "scoop")
 
-    def list_installed(self) -> list:
-        return []
+    def list_installed(self) -> list[PackageInfo]:
+        try:
+            result = subprocess.run(
+                ["scoop", "list"],
+                capture_output=True, text=True, timeout=30
+            )
+            packages = []
+            if result.returncode == 0:
+                lines = result.stdout.strip().split('\n')
+                # Skip header
+                for line in lines[2:]:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    # scoop list format: name  version  status
+                    parts = line.split()
+                    if len(parts) >= 2:
+                        name = parts[0]
+                        version = parts[1]
+                        packages.append(PackageInfo(
+                            name=name,
+                            version=version,
+                            installed=True,
+                            manager=PackageManagerType.SCOOP
+                        ))
+            return packages
+        except Exception:
+            return []
 
-    def search(self, query: str) -> list:
-        return []
+    def search(self, query: str) -> list[PackageInfo]:
+        try:
+            result = subprocess.run(
+                ["scoop", "search", query],
+                capture_output=True, text=True, timeout=30
+            )
+            packages = []
+            if result.returncode == 0:
+                lines = result.stdout.strip().split('\n')
+                for line in lines[1:]:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    parts = line.split()
+                    if len(parts) >= 1:
+                        name = parts[0]
+                        packages.append(PackageInfo(
+                            name=name,
+                            manager=PackageManagerType.SCOOP
+                        ))
+            return packages
+        except Exception:
+            return []
 
-    def get_package_info(self, name: str) -> Optional:
+    def get_package_info(self, name: str) -> Optional[PackageInfo]:
+        try:
+            result = subprocess.run(
+                ["scoop", "info", name],
+                capture_output=True, text=True, timeout=30
+            )
+            if result.returncode == 0:
+                info = PackageInfo(name=name, manager=PackageManagerType.SCOOP)
+                for line in result.stdout.split('\n'):
+                    line = line.strip()
+                    if ':' in line:
+                        key, val = line.split(':', 1)
+                        key = key.strip().lower()
+                        val = val.strip()
+                        if key == 'version':
+                            info.version = val
+                        elif key == 'description':
+                            info.description = val
+                return info
+        except Exception:
+            pass
         return None
 
     def install(self, packages: list[str], **kwargs) -> tuple[bool, str]:
-        return False, "Not implemented"
+        cmd = ["scoop", "install"] + packages
+        if kwargs.get("global"):
+            cmd.append("--global")
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def remove(self, packages: list[str], **kwargs) -> tuple[bool, str]:
-        return False, "Not implemented"
+        cmd = ["scoop", "uninstall"] + packages
+        if kwargs.get("purge"):
+            cmd.append("--purge")
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def update(self, packages: list[str] | None = None) -> tuple[bool, str]:
-        return False, "Not implemented"
+        try:
+            if packages:
+                cmd = ["scoop", "update"] + packages
+            else:
+                cmd = ["scoop", "update", "*"]
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def upgrade(self) -> tuple[bool, str]:
-        return False, "Not implemented"
+        return self.update()
 
 
 class WindowsServiceManager(ServiceManager):
@@ -161,32 +422,126 @@ class WindowsServiceControlManager(WindowsServiceManager):
     def is_available(self) -> bool:
         return sys.platform == "win32" or shutil.which("sc") is not None
 
-    def list_services(self, pattern: str = "") -> list:
-        return []
+    def _parse_sc_query(self, output: str) -> list[ServiceInfo]:
+        services = []
+        current = {}
+        for line in output.split('\n'):
+            line = line.strip()
+            if line.startswith('SERVICE_NAME:'):
+                if current:
+                    services.append(self._make_service_info(current))
+                current = {'name': line.split(':', 1)[1].strip()}
+            elif line.startswith('DISPLAY_NAME:'):
+                current['display_name'] = line.split(':', 1)[1].strip()
+            elif line.startswith('TYPE'):
+                current['type'] = line.split(':', 1)[1].strip()
+            elif line.startswith('STATE'):
+                # STATE: RUNNING / STOPPED
+                state_part = line.split(':', 1)[1].strip()
+                if 'RUNNING' in state_part:
+                    current['status'] = 'running'
+                elif 'STOPPED' in state_part:
+                    current['status'] = 'stopped'
+                else:
+                    current['status'] = 'unknown'
+            elif line.startswith('PID'):
+                try:
+                    current['pid'] = int(line.split(':', 1)[1].strip())
+                except Exception:
+                    pass
+        if current:
+            services.append(self._make_service_info(current))
+        return services
 
-    def get_service(self, name: str) -> Optional:
-        return None
+    def _make_service_info(self, data: dict) -> ServiceInfo:
+        return ServiceInfo(
+            name=data.get('name', ''),
+            display_name=data.get('display_name', ''),
+            status=data.get('status', 'unknown'),
+            type=data.get('type', ''),
+            pid=data.get('pid', 0),
+        )
+
+    def list_services(self, pattern: str = "") -> list[ServiceInfo]:
+        try:
+            result = subprocess.run(
+                ["sc", "query", "state=", "all"],
+                capture_output=True, text=True, timeout=30
+            )
+            services = self._parse_sc_query(result.stdout)
+            if pattern:
+                services = [s for s in services if pattern.lower() in s.name.lower() or pattern.lower() in s.display_name.lower()]
+            return services
+        except Exception:
+            return []
+
+    def get_service(self, name: str) -> Optional[ServiceInfo]:
+        try:
+            result = subprocess.run(
+                ["sc", "query", name],
+                capture_output=True, text=True, timeout=10
+            )
+            services = self._parse_sc_query(result.stdout)
+            return services[0] if services else None
+        except Exception:
+            return None
+
+    def _run_sc(self, action: str, name: str) -> tuple[bool, str]:
+        try:
+            result = subprocess.run(
+                ["sc", action, name],
+                capture_output=True, text=True, timeout=30
+            )
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def start(self, name: str) -> tuple[bool, str]:
-        return False, "Not implemented"
+        return self._run_sc("start", name)
 
     def stop(self, name: str) -> tuple[bool, str]:
-        return False, "Not implemented"
+        return self._run_sc("stop", name)
 
     def restart(self, name: str) -> tuple[bool, str]:
-        return False, "Not implemented"
+        stop = self.stop(name)
+        if not stop[0]:
+            return stop
+        return self.start(name)
 
     def enable(self, name: str) -> tuple[bool, str]:
-        return False, "Not implemented"
+        # On Windows, 'config start= auto' enables at boot
+        try:
+            result = subprocess.run(
+                ["sc", "config", name, "start=", "auto"],
+                capture_output=True, text=True, timeout=30
+            )
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def disable(self, name: str) -> tuple[bool, str]:
-        return False, "Not implemented"
+        try:
+            result = subprocess.run(
+                ["sc", "config", name, "start=", "disabled"],
+                capture_output=True, text=True, timeout=30
+            )
+            return result.returncode == 0, result.stdout + result.stderr
+        except Exception as e:
+            return False, str(e)
 
     def status(self, name: str) -> tuple[bool, str]:
-        return False, "Not implemented"
+        return self._run_sc("query", name)
 
     def logs(self, name: str, lines: int = 50) -> tuple[bool, str]:
-        return False, "Not implemented"
+        # Use wevtutil to query Windows Event Log for service events
+        try:
+            result = subprocess.run(
+                ["wevtutil", "qe", "System", "/q:*[System[Provider[@Name='Service Control Manager'] and EventID=7036]]", "/c:{}".format(lines), "/rd:true", "/f:text"],
+                capture_output=True, text=True, timeout=30
+            )
+            return result.returncode == 0, result.stdout
+        except Exception as e:
+            return False, str(e)
 
 
 class WindowsAdapter(OSAdapter):
@@ -258,21 +613,92 @@ class WindowsAdapter(OSAdapter):
                 return sm
         return None
 
-    def list_processes(self, pattern: str = "") -> list:
-        return []
+    def list_processes(self, pattern: str = "") -> list[ProcessInfo]:
+        try:
+            # Use tasklist on Windows
+            result = subprocess.run(
+                ["tasklist", "/FO", "CSV", "/NH"],
+                capture_output=True, text=True, timeout=30
+            )
+            processes = []
+            if result.returncode == 0:
+                import csv
+                from io import StringIO
+                reader = csv.reader(StringIO(result.stdout))
+                for row in reader:
+                    if len(row) >= 5:
+                        name = row[0].strip('"')
+                        pid = int(row[1])
+                        mem_str = row[4].strip('"').replace(',', '').replace(' K', '')
+                        try:
+                            memory_kb = int(mem_str)
+                        except Exception:
+                            memory_kb = 0
+                        user = row[6].strip('"') if len(row) > 6 else ""
+                        if pattern and pattern.lower() not in name.lower():
+                            continue
+                        processes.append(ProcessInfo(
+                            pid=pid,
+                            name=name,
+                            cpu_percent=0.0,  # tasklist doesn't show CPU by default
+                            memory_mb=memory_kb / 1024,
+                            user=user,
+                        ))
+            return processes
+        except Exception:
+            return []
 
     def get_process(self, pid: int) -> Optional[ProcessInfo]:
+        try:
+            result = subprocess.run(
+                ["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"],
+                capture_output=True, text=True, timeout=10
+            )
+            if result.returncode == 0 and result.stdout.strip():
+                import csv
+                from io import StringIO
+                reader = csv.reader(StringIO(result.stdout))
+                for row in reader:
+                    if len(row) >= 5:
+                        name = row[0].strip('"')
+                        pid_val = int(row[1])
+                        mem_str = row[4].strip('"').replace(',', '').replace(' K', '')
+                        memory_kb = int(mem_str) if mem_str.isdigit() else 0
+                        user = row[6].strip('"') if len(row) > 6 else ""
+                        return ProcessInfo(
+                            pid=pid_val,
+                            name=name,
+                            cpu_percent=0.0,
+                            memory_mb=memory_kb / 1024,
+                            user=user,
+                        )
+        except Exception:
+            pass
         return None
 
     def kill_process(self, pid: int, signal: int = 15) -> tuple[bool, str]:
         try:
             # On Windows, signal is not used the same way
+            # /F forces termination
             subprocess.run(["taskkill", "/PID", str(pid), "/F"], check=True)
             return True, f"Killed PID {pid}"
         except Exception as e:
             return False, str(e)
 
     def get_port_owner(self, port: int) -> Optional[ProcessInfo]:
+        try:
+            result = subprocess.run(
+                ["netstat", "-ano"],
+                capture_output=True, text=True, timeout=10
+            )
+            for line in result.stdout.split('\n'):
+                if f":{port} " in line and "LISTENING" in line:
+                    parts = line.split()
+                    if len(parts) >= 5:
+                        pid = int(parts[-1])
+                        return self.get_process(pid)
+        except Exception:
+            pass
         return None
 
     def get_disk_usage(self, path: str = "C:\\") -> tuple[bool, dict]:
@@ -288,16 +714,99 @@ class WindowsAdapter(OSAdapter):
             return False, {"error": str(e)}
 
     def get_memory_info(self) -> tuple[bool, dict]:
+        try:
+            # Use wmic to get memory info
+            result = subprocess.run(
+                ["wmic", "OS", "get", "TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory", "/format:csv"],
+                capture_output=True, text=True, timeout=10
+            )
+            if result.returncode == 0:
+                lines = result.stdout.strip().split('\n')
+                if len(lines) >= 2:
+                    # CSV format: Node,FreePhysicalMemory,FreeVirtualMemory,TotalVirtualMemorySize,TotalVisibleMemorySize
+                    parts = lines[1].split(',')
+                    if len(parts) >= 5:
+                        free_phys_kb = int(parts[1]) if parts[1].isdigit() else 0
+                        total_phys_kb = int(parts[4]) if parts[4].isdigit() else 0
+                        free_virt_kb = int(parts[2]) if parts[2].isdigit() else 0
+                        total_virt_kb = int(parts[3]) if parts[3].isdigit() else 0
+                        return True, {
+                            "total_physical_mb": total_phys_kb / 1024,
+                            "free_physical_mb": free_phys_kb / 1024,
+                            "used_physical_mb": (total_phys_kb - free_phys_kb) / 1024,
+                            "total_virtual_mb": total_virt_kb / 1024,
+                            "free_virtual_mb": free_virt_kb / 1024,
+                        }
+        except Exception:
+            pass
         return False, {}
 
     def get_cpu_info(self) -> tuple[bool, dict]:
+        try:
+            result = subprocess.run(
+                ["wmic", "cpu", "get", "Name,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed", "/format:csv"],
+                capture_output=True, text=True, timeout=10
+            )
+            if result.returncode == 0:
+                lines = result.stdout.strip().split('\n')
+                if len(lines) >= 2:
+                    parts = lines[1].split(',')
+                    if len(parts) >= 5:
+                        return True, {
+                            "name": parts[1].strip(),
+                            "cores": int(parts[2]) if parts[2].isdigit() else 0,
+                            "logical_processors": int(parts[3]) if parts[3].isdigit() else 0,
+                            "max_clock_mhz": int(parts[4]) if parts[4].isdigit() else 0,
+                        }
+        except Exception:
+            pass
         return False, {}
 
     def get_gpu_info(self) -> tuple[bool, dict]:
+        try:
+            result = subprocess.run(
+                ["wmic", "path", "win32_VideoController", "get", "Name,AdapterRAM,DriverVersion", "/format:csv"],
+                capture_output=True, text=True, timeout=10
+            )
+            if result.returncode == 0:
+                lines = result.stdout.strip().split('\n')
+                gpus = []
+                for line in lines[1:]:
+                    parts = line.split(',')
+                    if len(parts) >= 4:
+                        gpus.append({
+                            "name": parts[1].strip(),
+                            "adapter_ram_bytes": int(parts[2]) if parts[2].isdigit() else 0,
+                            "driver_version": parts[3].strip(),
+                        })
+                return True, {"gpus": gpus}
+        except Exception:
+            pass
         return False, {}
 
     def get_network_interfaces(self) -> list[dict]:
-        return []
+        try:
+            result = subprocess.run(
+                ["ipconfig", "/all"],
+                capture_output=True, text=True, timeout=10
+            )
+            interfaces = []
+            current = {}
+            for line in result.stdout.split('\n'):
+                line = line.strip()
+                if 'adapter' in line.lower() and ':' in line:
+                    if current:
+                        interfaces.append(current)
+                    current = {"name": line.replace(':', '').strip()}
+                elif 'IPv4 Address' in line and ':' in line:
+                    current["ipv4"] = line.split(':', 1)[1].strip()
+                elif 'Physical Address' in line and ':' in line:
+                    current["mac"] = line.split(':', 1)[1].strip()
+            if current:
+                interfaces.append(current)
+            return interfaces
+        except Exception:
+            return []
 
     def check_command_exists(self, command: str) -> bool:
         # On Windows, try where command
@@ -381,7 +890,38 @@ class WindowsAdapter(OSAdapter):
         return platform.node()
 
     def get_uptime(self) -> float:
+        try:
+            # Use wmic to get boot time
+            result = subprocess.run(
+                ["wmic", "os", "get", "LastBootUpTime", "/format:csv"],
+                capture_output=True, text=True, timeout=10
+            )
+            if result.returncode == 0:
+                lines = result.stdout.strip().split('\n')
+                if len(lines) >= 2:
+                    boot_time_str = lines[1].split(',')[-1].strip()
+                    # Format: 20261130171125.000000-300
+                    # Parse and calculate uptime
+                    import datetime
+                    boot_time = datetime.datetime.strptime(boot_time_str[:14], "%Y%m%d%H%M%S")
+                    return (datetime.datetime.now() - boot_time).total_seconds()
+        except Exception:
+            pass
         return 0.0
 
     def get_load_average(self) -> tuple[float, float, float]:
+        # Windows doesn't have load average in the Unix sense
+        # Return CPU usage percentages instead
+        try:
+            result = subprocess.run(
+                ["wmic", "cpu", "get", "LoadPercentage", "/format:csv"],
+                capture_output=True, text=True, timeout=5
+            )
+            if result.returncode == 0:
+                lines = result.stdout.strip().split('\n')
+                if len(lines) >= 2:
+                    load = float(lines[1].split(',')[-1]) if lines[1].split(',')[-1].isdigit() else 0.0
+                    return (load / 100.0, load / 100.0, load / 100.0)
+        except Exception:
+            pass
         return (0.0, 0.0, 0.0)
