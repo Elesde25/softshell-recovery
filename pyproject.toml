@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "softshell"
 version = "0.6.11"
-description = "SoftShell — Hard commands. Soft landing. Intelligent, Self-Healing Linux Shell for Bash and Zsh"
+description = "SoftShell — Hard commands. Soft landing. Intelligent, Self-Healing Cross-Platform Shell for Bash, Zsh, PowerShell, and CMD"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "SoftShell" }]
@@ -18,6 +18,8 @@ classifiers = [
   "Intended Audience :: System Administrators",
   "License :: OSI Approved :: MIT License",
   "Operating System :: POSIX :: Linux",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: MacOS :: MacOS X",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
@@ -48,6 +50,11 @@ intentshell = [
   "desktop/assets/*.md",
   "desktop/assets/mascots/*/*.png",
   "desktop/assets/mascots/*/states/*.png",
+  "../shell/intentshell.bash",
+  "../shell/intentshell.zsh",
+  "../shell/intentshell.ps1",
+  "../shell/intentshell.cmd",
+  "../scripts/setup-windows.ps1",
 ]
 
 [tool.pytest.ini_options]
